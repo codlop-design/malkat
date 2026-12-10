@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { UserRound } from "lucide-react";
 import Link from "next/link";
 
@@ -12,6 +14,10 @@ type HeaderAuthControlProps = {
   serverUser: AuthUser | null;
   className?: string;
   loginClassName?: string;
+  loginLabel?: string;
+  loginStartIcon?: ReactNode;
+  loginEndIcon?: ReactNode;
+  animateAttention?: boolean;
   profileClassName?: string;
   onNavigate?: () => void;
   showName?: boolean;
@@ -22,11 +28,16 @@ export default function HeaderAuthControl({
   serverUser,
   className,
   loginClassName,
+  loginLabel = "تسجيل الدخول",
+  loginStartIcon,
+  loginEndIcon,
+  animateAttention = false,
   profileClassName,
   onNavigate,
   showName = true,
   nameClassName,
 }: HeaderAuthControlProps) {
+  const shouldReduceMotion = useReducedMotion();
   const { user: authUser, isAuthReady, isAuthTransitioning } = useAuth();
   const showLoader = isAuthTransitioning || !isAuthReady;
   const user = isAuthReady ? (authUser ?? serverUser) : null;
@@ -64,7 +75,7 @@ export default function HeaderAuthControl({
     );
   }
 
-  return (
+  const loginLink = (
     <Link
       href="/login"
       onClick={onNavigate}
@@ -74,7 +85,33 @@ export default function HeaderAuthControl({
         className,
       )}
     >
-      تسجيل الدخول
+      {loginStartIcon}
+      <span>{loginLabel}</span>
+      {loginEndIcon}
     </Link>
   );
+
+  if (animateAttention && !shouldReduceMotion) {
+    return (
+      <motion.div
+        initial={{ x: 0, rotate: 0, scale: 1 }}
+        animate={{
+          x: [0, -2.5, 2.5, -1.5, 1.5, 0],
+          rotate: [0, -0.5, 0.5, -0.25, 0.25, 0],
+          scale: [1, 1.012, 1, 1.008, 1],
+        }}
+        transition={{
+          duration: 0.85,
+          delay: 0.4,
+          repeat: Infinity,
+          repeatDelay: 8,
+          ease: [0.45, 0, 0.55, 1],
+        }}
+      >
+        {loginLink}
+      </motion.div>
+    );
+  }
+
+  return loginLink;
 }

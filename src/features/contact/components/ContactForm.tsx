@@ -1,7 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronsLeft, Loader2 } from "lucide-react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
+import { ArrowLeft, ChevronsLeft, Loader2 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -42,6 +49,7 @@ export default function ContactForm({
   organizationTypes,
   variant = "home",
 }: ContactFormProps) {
+  const shouldReduceMotion = useReducedMotion();
   const isPage = variant === "page";
   const messageId = isPage ? "contact-page-message" : "contact-home-message";
 
@@ -50,11 +58,68 @@ export default function ContactForm({
     control,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isValid },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues,
+    mode: "onChange",
   });
+
+  const zoneRef = useRef<HTMLDivElement>(null);
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const smoothX = useSpring(rawX, { stiffness: 260, damping: 20, mass: 0.6 });
+  const smoothY = useSpring(rawY, { stiffness: 260, damping: 20, mass: 0.6 });
+
+  const canRepel = !isValid && !isSubmitting && !shouldReduceMotion;
+
+  useEffect(() => {
+    if (!canRepel) {
+      rawX.set(0);
+      rawY.set(0);
+    }
+  }, [canRepel, rawX, rawY]);
+
+  function handleZonePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!canRepel || !zoneRef.current) return;
+
+    const zoneRect = zoneRef.current.getBoundingClientRect();
+    const restCenterX = isPage
+      ? zoneRect.right - Math.min(110, zoneRect.width / 2)
+      : zoneRect.left + zoneRect.width / 2;
+    const restCenterY = zoneRect.top + zoneRect.height / 2;
+
+    const dx = restCenterX + rawX.get() - event.clientX;
+    const dy = restCenterY + rawY.get() - event.clientY;
+    const distance = Math.hypot(dx, dy);
+    const radius = isPage ? 165 : 130;
+
+    if (distance >= radius) {
+      rawX.set(0);
+      rawY.set(0);
+      return;
+    }
+
+    const force = (radius - distance) / radius;
+    const nx = distance > 1 ? dx / distance : -1;
+    const ny = distance > 1 ? dy / distance : -0.4;
+
+    const maxX = isPage ? Math.min(180, Math.max(40, zoneRect.width - 230)) : 26;
+    const maxY = 28;
+
+    const nextX = isPage
+      ? Math.max(-maxX, Math.min(16, nx * force * 190))
+      : Math.max(-maxX, Math.min(maxX, nx * force * 42));
+    const nextY = Math.max(-maxY, Math.min(maxY, ny * force * 44));
+
+    rawX.set(nextX);
+    rawY.set(nextY);
+  }
+
+  function handleZonePointerLeave() {
+    rawX.set(0);
+    rawY.set(0);
+  }
 
   async function onSubmit(values: ContactFormValues) {
     const result = await submitFormWithNetworkCheck(() =>
@@ -92,7 +157,7 @@ export default function ContactForm({
         {isPage ? (
           <PhoneInput
             label="رقم الجوال *"
-            placeholder="ادخل رقم الجوال"
+            placeholder="5*******"
             disabled={isSubmitting}
             error={errors.phone?.message}
             {...register("phone")}
@@ -122,6 +187,7 @@ export default function ContactForm({
       ) : (
         <PhoneInput
           label="رقم الجوال *"
+          placeholder="5*******"
           disabled={isSubmitting}
           error={errors.phone?.message}
           {...register("phone")}
@@ -186,7 +252,7 @@ export default function ContactForm({
           disabled={isSubmitting}
           className={`${textareaClassName} ${
             isPage
-              ? "min-h-[140px] text-[#717171] placeholder:text-[#717171]"
+              ? "min-h-[140px] bg-white text-[#171717] placeholder:text-[#717171]"
               : "bg-white text-black placeholder:text-[#9CA3AF]"
           } ${errors.message ? " border-red-600" : ""}`}
           aria-invalid={errors.message ? true : undefined}
@@ -200,30 +266,113 @@ export default function ContactForm({
       </div>
 
       {isPage ? (
-        <div className="flex justify-start">
-          <SubmitButton
-            loading={isSubmitting}
-            className="h-[50px] w-[200px] rounded-full!"
+        <div
+          ref={zoneRef}
+          onPointerMove={handleZonePointerMove}
+          onPointerLeave={handleZonePointerLeave}
+          className="flex justify-start py-2"
+        >
+          <motion.div
+            className="w-full sm:w-auto"
+            style={canRepel ? { x: smoothX, y: smoothY } : undefined}
+            whileHover={
+              !canRepel && !shouldReduceMotion && !isSubmitting
+                ? { scale: 1.03, y: -2 }
+                : undefined
+            }
+            whileTap={
+              !canRepel && !shouldReduceMotion && !isSubmitting
+                ? { scale: 0.97 }
+                : undefined
+            }
+            transition={{ type: "spring", stiffness: 400, damping: 22 }}
           >
-            إرسال الرسالة
-          </SubmitButton>
+            <SubmitButton
+              loading={isSubmitting}
+              className="group relative mt-0! h-13! w-full overflow-hidden rounded-full! bg-primary bg-linear-to-l from-[#008075] to-[#006B62] px-8 text-base font-bold shadow-[0_10px_24px_rgba(0,128,117,0.26)] transition-shadow duration-200 hover:shadow-[0_14px_32px_rgba(0,128,117,0.36)] sm:w-[220px]"
+            >
+              {!shouldReduceMotion && !isSubmitting && (
+                <motion.span
+                  aria-hidden
+                  initial={{ x: "-120%" }}
+                  animate={{ x: ["-120%", "220%"] }}
+                  transition={{
+                    duration: 1.1,
+                    repeat: Infinity,
+                    repeatDelay: 4,
+                    ease: "easeInOut",
+                  }}
+                  className="pointer-events-none absolute inset-y-0 start-0 w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-2.5">
+                <span>{isSubmitting ? "جاري الإرسال..." : "إرسال الرسالة"}</span>
+                {!isSubmitting ? (
+                  <ArrowLeft
+                    className="size-4.5 transition-transform duration-200 group-hover:-translate-x-1"
+                    strokeWidth={2}
+                    aria-hidden
+                  />
+                ) : null}
+              </span>
+            </SubmitButton>
+          </motion.div>
         </div>
       ) : (
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          aria-busy={isSubmitting}
-          className="flex w-full items-center justify-center gap-3 rounded-xl bg-primary py-3.5 text-base font-medium text-white transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-70"
+        <div
+          ref={zoneRef}
+          onPointerMove={handleZonePointerMove}
+          onPointerLeave={handleZonePointerLeave}
+          className="py-2"
         >
-          <span>{isSubmitting ? "جاري الإرسال..." : "إرسال الرسالة"}</span>
-          <span className="flex size-8 items-center justify-center rounded-full bg-white/20">
-            {isSubmitting ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <ChevronsLeft className="size-4" strokeWidth={2.5} aria-hidden />
+          <motion.button
+            type="submit"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+            style={canRepel ? { x: smoothX, y: smoothY } : undefined}
+            whileHover={
+              !canRepel && !shouldReduceMotion && !isSubmitting
+                ? { scale: 1.02, y: -2 }
+                : undefined
+            }
+            whileTap={
+              !canRepel && !shouldReduceMotion && !isSubmitting
+                ? { scale: 0.98 }
+                : undefined
+            }
+            transition={{ type: "spring", stiffness: 400, damping: 22 }}
+            className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-primary bg-linear-to-l from-[#008075] to-[#006B62] py-3.5 text-base font-bold text-white shadow-[0_10px_24px_rgba(0,128,117,0.24)] transition-shadow duration-200 hover:shadow-[0_14px_30px_rgba(0,128,117,0.34)] disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {!shouldReduceMotion && !isSubmitting && (
+              <motion.span
+                aria-hidden
+                initial={{ x: "-120%" }}
+                animate={{ x: ["-120%", "220%"] }}
+                transition={{
+                  duration: 1.1,
+                  repeat: Infinity,
+                  repeatDelay: 4,
+                  ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute inset-y-0 start-0 w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent"
+              />
             )}
-          </span>
-        </button>
+            <span className="relative z-10">
+              {isSubmitting ? "جاري الإرسال..." : "إرسال الرسالة"}
+            </span>
+            <span className="relative z-10 flex size-8 items-center justify-center rounded-full bg-white/20">
+              {isSubmitting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <ChevronsLeft
+                  className="size-4 transition-transform duration-200 group-hover:-translate-x-1"
+                  strokeWidth={2.5}
+                  aria-hidden
+                />
+              )}
+            </span>
+          </motion.button>
+        </div>
       )}
     </>
   );
@@ -231,17 +380,29 @@ export default function ContactForm({
   if (isPage) {
     return (
       <div
-        className="rounded-2xl border border-[#E8E8E8] bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.05)] md:p-8"
+        className="relative overflow-hidden rounded-[26px] bg-linear-to-b from-[#F4FAF9]/85 via-white to-[#FAFDFC] p-6 md:p-8"
         dir="rtl"
       >
-        <h2 className="text-xl font-bold text-black md:text-2xl">
-          نموذج التواصل
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#454545] md:text-base">
-          أرسل لنا رسالتك وسنعاود التواصل معك في أقرب وقت.
-        </p>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-20 -end-20 size-56 rounded-full bg-primary/8 blur-3xl"
+        />
+
+        <div className="relative z-10 space-y-2">
+          <h2 className="text-xl font-bold tracking-tight text-[#171717] md:text-2xl">
+            نموذج التواصل
+          </h2>
+          <span
+            aria-hidden
+            className="block h-1 w-12 rounded-full bg-linear-to-l from-primary to-primary/40"
+          />
+          <p className="pt-1 text-sm leading-relaxed text-[#525252] md:text-base">
+            أرسل لنا رسالتك وسنعاود التواصل معك في أقرب وقت.
+          </p>
+        </div>
+
         <form
-          className="mt-6 flex flex-col gap-5"
+          className="relative z-10 mt-6 flex flex-col gap-5"
           onSubmit={handleSubmit(onSubmit)}
           noValidate
         >
@@ -255,7 +416,7 @@ export default function ContactForm({
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-[0_4px_32px_rgba(0,0,0,0.06)] md:p-8"
+      className="flex flex-col gap-5 rounded-[24px] border border-[#E5ECEA] bg-linear-to-b from-[#FAFDFC] to-white p-6 shadow-[0_14px_40px_rgba(14,63,58,0.07)] md:p-8"
     >
       {fields}
     </form>

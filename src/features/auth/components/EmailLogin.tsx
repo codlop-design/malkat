@@ -64,6 +64,8 @@ export default function EmailLogin({ onContinueWithPhone }: EmailLoginProps) {
         <InputField
           label="البريد الإلكتروني"
           type="email"
+          dir="ltr"
+          inputClassName="text-left placeholder:text-left"
           placeholder="ادخل البريد الإلكترونى"
           error={errors.email?.message}
           disabled={isSubmitting}
@@ -73,6 +75,9 @@ export default function EmailLogin({ onContinueWithPhone }: EmailLoginProps) {
         <InputField
           label="كلمة المرور"
           type="password"
+          dir="ltr"
+          eyeSide="right"
+          inputClassName="text-left placeholder:text-left"
           placeholder="ادخل كلمة المرور"
           error={errors.password?.message}
           disabled={isSubmitting}
@@ -81,7 +86,7 @@ export default function EmailLogin({ onContinueWithPhone }: EmailLoginProps) {
 
         <Link
           href="/forgot-password"
-          className="w-full text-end text-sm text-[#454545] hover:underline"
+          className="w-full text-start text-sm text-[#454545] hover:underline"
         >
           هل نسيت كلمة المرور؟
         </Link>

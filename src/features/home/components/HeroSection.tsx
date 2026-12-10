@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { fadeUp, staggerContainer } from "@/src/lib/motion";
 import type { HomeContentMediaSection } from "../types";
 
@@ -11,71 +12,172 @@ type HeroSectionProps = {
 };
 
 export default function HeroSection({ content }: HeroSectionProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   if (!content) {
     return null;
   }
 
   return (
-    <section className="bg-[#FFF8F0] py-12">
-      <div className="container">
-        <div className="flex flex-col-reverse md:flex-row gap-12 md:gap-0 items-center justify-between">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF8F0] via-[#FFF9F2] to-[#FFFDF9] py-12 md:py-16 lg:py-20">
+      {/* Ambient background glows */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-24 start-[5%] size-72 rounded-full bg-primary/10 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-24 end-[8%] size-80 rounded-full bg-[#FAD9B4]/45 blur-3xl"
+      />
+
+      {/* Subtle floating decorative accents */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { y: [0, -12, 0], rotate: [0, 18, 0] }
+          }
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-12 start-[8%] hidden size-5 rounded-lg border-2 border-primary/20 bg-primary/5 md:block"
+        />
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { y: [0, 10, 0], scale: [1, 1.2, 1] }
+          }
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute bottom-14 start-[42%] hidden size-3.5 rounded-full bg-primary/20 md:block"
+        />
+        <motion.div
+          animate={
+            shouldReduceMotion ? undefined : { rotate: 360 }
+          }
+          transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+          className="absolute top-10 end-[10%] hidden size-20 rounded-full border border-dashed border-primary/20 lg:block"
+        />
+      </div>
+
+      <div className="relative z-10 container">
+        <div className="flex flex-col-reverse items-center justify-between gap-10 md:flex-row md:gap-8 lg:gap-12">
           <motion.div
-            className="max-w-[500px] flex flex-col gap-6 text-center"
-            initial="hidden"
+            className="flex max-w-[540px] flex-col items-center gap-6 text-center md:items-start md:text-start"
+            initial={shouldReduceMotion ? "visible" : "hidden"}
             animate="visible"
-            variants={staggerContainer(0.14, 0.1)}
+            variants={staggerContainer(0.12, 0.08)}
           >
+            <motion.div
+              variants={fadeUp}
+              className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/85 px-4 py-1.5 text-xs font-semibold text-primary shadow-[0_4px_14px_rgba(0,128,117,0.06)] backdrop-blur-xs sm:text-sm"
+            >
+              <Sparkles className="size-3.5 text-primary" strokeWidth={2} aria-hidden />
+              <span>تعلّم • إبداع • تميّز</span>
+            </motion.div>
+
             <motion.h1
               variants={fadeUp}
-              className="text-[32px] md:text-[48px] font-medium leading-[40px] md:leading-[64px] text-black"
+              className="text-[32px] font-bold leading-[1.3] tracking-tight text-[#171717] sm:text-[40px] lg:text-[50px]"
             >
               {content.title}
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
-              className="text-base md:text-2xl text-[#454545]"
+              className="max-w-[490px] text-base leading-relaxed text-[#525252] sm:text-lg md:text-[21px]"
             >
               {content.description}
             </motion.p>
 
             <motion.div
               variants={fadeUp}
-              className="flex items-center justify-center flex-col md:flex-row md:gap-5 gap-3"
+              className="flex w-full flex-col items-center justify-center gap-3 pt-1 md:w-auto md:flex-row md:justify-start md:gap-4"
             >
-              <Link
-                href="/bundle-products"
-                className="bg-primary text-white py-3 px-6 rounded-full text-[18px] font-medium w-full md:w-auto"
+              <motion.div
+                className="w-full md:w-auto"
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.03, y: -2 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
               >
-                استكشف المحتوى
-              </Link>
+                <Link
+                  href="/bundle-products"
+                  className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-primary px-7 py-3.5 text-[17px] font-semibold text-white shadow-[0_6px_18px_rgba(0,128,117,0.22)] transition-shadow duration-200 hover:shadow-[0_10px_26px_rgba(0,128,117,0.34)] md:w-auto"
+                >
+                  {!shouldReduceMotion && (
+                    <motion.span
+                      aria-hidden
+                      initial={{ x: "-120%" }}
+                      animate={{ x: ["-120%", "220%"] }}
+                      transition={{
+                        duration: 1.1,
+                        repeat: Infinity,
+                        repeatDelay: 4,
+                        ease: "easeInOut",
+                      }}
+                      className="pointer-events-none absolute inset-y-0 start-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                    />
+                  )}
+                  <span className="relative z-10">استكشف المحتوى</span>
+                  <ArrowLeft
+                    className="relative z-10 size-5 transition-transform duration-200 group-hover:-translate-x-1"
+                    strokeWidth={2}
+                    aria-hidden
+                  />
+                </Link>
+              </motion.div>
 
-              <Link
-                href="/register-your-interest"
-                className="bg-transparent border border-black text-black text-[18px] font-medium py-3 w-full md:w-auto px-6 rounded-full"
+              <motion.div
+                className="w-full md:w-auto"
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.03, y: -2 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
               >
-                تسجيل اهتمامك
-              </Link>
+                <Link
+                  href="/register-your-interest"
+                  className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-full border border-black/80 bg-white/60 px-7 py-3.5 text-[17px] font-semibold text-[#171717] backdrop-blur-xs transition-all duration-300 hover:border-black hover:text-white hover:shadow-[0_8px_20px_rgba(0,0,0,0.12)] md:w-auto"
+                >
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-black transition-transform duration-300 ease-out group-hover:translate-x-0"
+                  />
+                  <span className="relative z-10">تسجيل اهتمامك</span>
+                </Link>
+              </motion.div>
             </motion.div>
-
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 48, scale: 0.88 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 40, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{
               duration: 0.7,
-              delay: 0.35,
+              delay: 0.25,
               ease: [0.22, 1, 0.36, 1],
             }}
+            className="relative flex w-full max-w-[440px] items-center justify-center md:max-w-[500px] lg:max-w-[580px]"
           >
-            <Image
-              src={content.image || "/hero.png"}
-              alt={content.title}
-              width={640}
-              height={640}
-              priority
+            {/* Soft radial halo behind illustration */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-primary/15 via-[#FDE6C4]/50 to-transparent blur-2xl"
             />
+            <motion.div
+              animate={shouldReduceMotion ? undefined : { y: [0, -10, 0] }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+              className="relative z-10"
+            >
+              <Image
+                src={content.image || "/hero.png"}
+                alt={content.title}
+                width={640}
+                height={640}
+                className="h-auto w-full object-contain drop-shadow-[0_20px_36px_rgba(0,0,0,0.08)]"
+                priority
+              />
+            </motion.div>
           </motion.div>
         </div>
       </div>

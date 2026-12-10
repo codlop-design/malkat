@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Loader2, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, Loader2, ShoppingBag, X } from "lucide-react";
 
 import { Button } from "@/src/components/ui/button";
 import {
@@ -27,6 +28,7 @@ const SideCart = ({ isLoading = false }: SideCartProps) => {
   const pathname = usePathname();
   const [prevPathname, setPrevPathname] = useState(pathname);
   const { itemCount, isHydrated } = useCart();
+  const shouldReduceMotion = useReducedMotion();
   const showSkeleton = isLoading || !isHydrated;
 
   if (pathname !== prevPathname) {
@@ -40,13 +42,14 @@ const SideCart = ({ isLoading = false }: SideCartProps) => {
     <Drawer direction="left" open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
         <Button
-          className="relative size-10 rounded-full border-primary p-0 hover:bg-primary/10"
+          className="relative h-10 gap-2 rounded-full border-primary/30 bg-[#E8F6F4]/60 px-3.5 text-primary shadow-xs transition-all hover:border-primary/60 hover:bg-[#E8F6F4] hover:text-primary sm:px-4"
           variant="outline"
           aria-busy={showSkeleton}
+          aria-label={itemCount > 0 ? `السلة (${itemCount})` : "السلة"}
         >
           {showSkeleton ? (
             <Loader2
-              className="size-5 animate-spin text-primary"
+              className="size-[18px] animate-spin text-primary"
               strokeWidth={1.8}
               aria-hidden
             />
@@ -57,7 +60,7 @@ const SideCart = ({ isLoading = false }: SideCartProps) => {
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="size-5"
+              className="size-[18px]"
               aria-hidden
             >
               <path
@@ -73,41 +76,93 @@ const SideCart = ({ isLoading = false }: SideCartProps) => {
               />
             </svg>
           )}
-          {itemCount > 0 ? (
-            <span className="absolute -top-1 -inset-e-1 flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">
-              {itemCount > 99 ? "99+" : itemCount}
-            </span>
-          ) : null}
-          <span className="sr-only">Cart</span>
+          <span className="text-sm font-semibold">السلة</span>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {itemCount > 0 ? (
+              <motion.span
+                key={itemCount}
+                initial={shouldReduceMotion ? false : { scale: 0.6, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={shouldReduceMotion ? undefined : { scale: 0.6, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 450, damping: 24 }}
+                className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white"
+              >
+                {itemCount > 99 ? "99+" : itemCount}
+              </motion.span>
+            ) : null}
+          </AnimatePresence>
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="h-full w-full! max-w-md! border-none! bg-white">
-        <DrawerHeader className="flex-row items-center justify-between p-6">
-          <DrawerTitle className="text-start text-base">
-            حقيبة التسوق الخاصة بى{" "}
-            <span className="text-muted-foreground">({itemCount})</span>
-          </DrawerTitle>
+      <DrawerContent className="flex h-full w-full! max-w-md! flex-col border-none! bg-white shadow-[0_24px_64px_rgba(14,63,58,0.18)] sm:rounded-e-[28px]">
+        <DrawerHeader className="flex-row items-center justify-between border-b border-[#E8ECEB] bg-linear-to-b from-[#F4FAF9] to-white px-6 py-5">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F6F4] text-primary ring-1 ring-primary/15">
+              <ShoppingBag className="size-5" strokeWidth={1.85} aria-hidden />
+            </span>
+            <div className="flex items-center gap-2">
+              <DrawerTitle className="text-start text-base font-bold text-[#171717] sm:text-lg">
+                حقيبة التسوق
+              </DrawerTitle>
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-bold text-white">
+                {itemCount}
+              </span>
+            </div>
+          </div>
+
           <DrawerClose asChild>
-            <Button variant="destructive" size="icon">
-              <X />
-              <span className="sr-only">إغلاق</span>
-            </Button>
+            <button
+              type="button"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#E5ECEA] bg-white text-[#525252] transition-colors hover:border-primary/30 hover:bg-[#E8F6F4] hover:text-primary"
+              aria-label="إغلاق"
+            >
+              <X className="size-4.5" strokeWidth={2} />
+            </button>
           </DrawerClose>
         </DrawerHeader>
-        <div className="no-scrollbar overflow-y-auto px-6">
-          {showSkeleton ? <SideCartSkeleton /> : <CartSections />}
+
+        <div className="no-scrollbar flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          {showSkeleton ? (
+            <SideCartSkeleton />
+          ) : itemCount === 0 ? (
+            <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-4 text-center">
+              <span className="flex size-16 items-center justify-center rounded-2xl bg-[#E8F6F4] text-primary ring-8 ring-[#F4FAF9]">
+                <ShoppingBag className="size-7" strokeWidth={1.75} aria-hidden />
+              </span>
+              <div className="space-y-1">
+                <p className="text-base font-bold text-[#171717]">
+                  حقيبة التسوق فارغة
+                </p>
+                <p className="text-sm text-[#666666]">
+                  أضف منتجاتك أو دوراتك المفضلة لتظهر هنا.
+                </p>
+              </div>
+              <DrawerClose asChild>
+                <Link
+                  href="/bundle-products"
+                  className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-[#F4FAF9] px-5 py-2.5 text-sm font-bold text-primary transition-colors hover:border-primary hover:bg-[#E8F6F4]"
+                >
+                  <span>تصفح المنتجات</span>
+                  <ArrowLeft className="size-4" strokeWidth={2} aria-hidden />
+                </Link>
+              </DrawerClose>
+            </div>
+          ) : (
+            <CartSections />
+          )}
         </div>
-        <DrawerFooter>
+
+        <DrawerFooter className="gap-2.5 border-t border-[#E8ECEB] bg-[#FAFDFC] px-6 py-5">
           <PlaceOrderButton
-            className="h-12 gap-2 rounded-2xl bg-primary py-3 text-white hover:bg-primary/90"
+            className="h-12 w-full gap-2 rounded-full bg-primary bg-linear-to-l from-[#008075] to-[#006B62] py-3 text-base font-bold text-white shadow-[0_8px_22px_rgba(0,128,117,0.24)] transition-all hover:shadow-[0_12px_28px_rgba(0,128,117,0.34)]"
             onSuccess={() => setOpen(false)}
           />
           <DrawerClose asChild>
             <Link
               href="/cart"
-              className="flex h-12 items-center justify-center rounded-2xl border border-primary px-2 py-3 text-base font-bold text-primary! hover:bg-primary/10"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-white px-4 text-sm font-bold text-primary transition-colors hover:border-primary hover:bg-[#E8F6F4]"
             >
-              عرض السلة
+              <span>عرض السلة</span>
+              <ArrowLeft className="size-4" strokeWidth={2} aria-hidden />
             </Link>
           </DrawerClose>
         </DrawerFooter>

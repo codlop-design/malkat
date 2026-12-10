@@ -6,13 +6,25 @@ import { forwardRef, useState, type InputHTMLAttributes } from "react";
 type InputFieldProps = {
   label: string;
   error?: string;
+  inputClassName?: string;
+  eyeSide?: "auto" | "right";
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className"> & {
     id?: string;
   };
 
 export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
   function InputField(
-    { label, error, id, type = "text", disabled, readOnly, ...inputProps },
+    {
+      label,
+      error,
+      id,
+      type = "text",
+      disabled,
+      readOnly,
+      inputClassName = "",
+      eyeSide = "auto",
+      ...inputProps
+    },
     ref,
   ) {
     const inputId = id ?? label.replace(/\s+/g, "-");
@@ -36,7 +48,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             type={inputType}
             disabled={disabled}
             readOnly={readOnly}
-            className={`w-full h-14 rounded-xl border text-[#717171] border-[#E5E5E5] p-3 text-sm outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-60${readOnly ? " cursor-not-allowed bg-[#F9FAFB] opacity-60" : ""}${isPassword ? " pe-12" : ""} ${error ? " border-red-600" : ""}`}
+            className={`w-full h-14 rounded-xl border text-[#717171] border-[#E5E5E5] p-3 text-sm outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-60${readOnly ? " cursor-not-allowed bg-[#F9FAFB] opacity-60" : ""}${isPassword ? (eyeSide === "right" ? " pr-12" : " pe-12") : ""} ${error ? " border-red-600" : ""} ${inputClassName}`}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${inputId}-error` : undefined}
             {...inputProps}
@@ -47,7 +59,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
               type="button"
               disabled={disabled}
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute cursor-pointer inset-e-3 top-1/2 -translate-y-1/2 text-[#454545] disabled:cursor-not-allowed disabled:opacity-60"
+              className={`absolute cursor-pointer ${eyeSide === "right" ? "right-3" : "inset-e-3"} top-1/2 -translate-y-1/2 text-[#454545] disabled:cursor-not-allowed disabled:opacity-60`}
               aria-label={
                 showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
               }

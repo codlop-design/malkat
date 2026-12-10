@@ -8,25 +8,23 @@ export const metadata = {
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="h-auto overflow-y-auto px-4 py-10 md:h-screen md:p-10">
-      <div className="mx-auto flex h-full max-w-2xl flex-col gap-10 md:gap-40">
-        <p className="text-center text-sm text-[#454545]">
-          <Link
-            href="/"
-            className="flex items-center gap-3 text-xl text-[#454545]"
-          >
-            <Image
-              src="/arrow-left-01-round.svg"
-              alt="العودة للرئيسية"
-              width={24}
-              height={24}
-            />
-            العودة للرئيسية
-          </Link>
-        </p>
-
-        <ForgotPasswordForm />
+    <div className="flex flex-col gap-6" dir="rtl">
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-[#F4FAF9] px-4 py-2 text-sm font-semibold text-primary transition-all duration-200 hover:border-primary/35 hover:bg-[#E8F6F4]"
+        >
+          <Image
+            src="/arrow-left-01-round.svg"
+            alt="العودة للرئيسية"
+            width={18}
+            height={18}
+          />
+          <span>العودة للرئيسية</span>
+        </Link>
       </div>
+
+      <ForgotPasswordForm />
     </div>
   );
 }

@@ -132,10 +132,10 @@ export default function ProductBundleModal({
               dir="rtl"
               onClick={(event) => event.stopPropagation()}
             >
-              <aside className="relative min-h-0 overflow-hidden bg-[#0E3F3A] text-white">
+              <aside className="group/aside relative min-h-0 overflow-hidden bg-[#0E3F3A] text-white">
                 <Image
                   src={bundleDetails.imageSrc}
-                  alt=""
+                  alt={bundleDetails.title}
                   fill
                   className="object-cover object-top"
                   sizes="480px"
@@ -144,41 +144,52 @@ export default function ProductBundleModal({
                 <div
                   className={`absolute inset-0 bg-linear-to-t ${meta.overlayClassName}`}
                 />
-                <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-7 lg:p-8">
-                  <span
-                    className={`mb-3 inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-xs font-bold backdrop-blur-sm lg:mb-4 ${meta.sideChipClassName}`}
-                  >
-                    <GraduationCap className="size-4" strokeWidth={1.8} />
-                    {meta.sideChip}
-                  </span>
-                  <h2
-                    id={`product-bundle-${bundleDetails.id}`}
-                    className="max-w-sm text-2xl font-black leading-tight sm:text-3xl lg:text-4xl"
-                  >
-                    {bundleDetails.title}
-                  </h2>
-                  <p className="mt-2 max-w-sm text-sm leading-7 text-white/82 lg:mt-3">
-                    {bundleDetails.subtitle}
-                  </p>
-                  <div
-                    className={`mt-4 grid gap-3 lg:mt-6 ${
-                      hasAgeGroup ? "grid-cols-2" : "grid-cols-1"
-                    }`}
-                  >
-                    {hasAgeGroup ? (
-                      <Metric
-                        icon={
-                          <UsersRound className="size-4" strokeWidth={1.8} />
-                        }
-                        label={bundleDetails.ageGroup ?? ""}
-                        className={meta.ageClassName}
-                      />
-                    ) : null}
-                    <Metric
-                      icon={<BookOpen className="size-4" strokeWidth={1.8} />}
-                      label={meta.countLabel(products.length)}
-                      className={meta.countClassName}
+                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-black/10" />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 -translate-x-[150%] -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 transition-all duration-700 ease-out group-hover/aside:translate-x-[280%] group-hover/aside:opacity-100 motion-reduce:hidden"
+                />
+
+                <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-7 lg:p-8">
+                  <span className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/15 bg-white/85 px-4 py-1.5 text-xs font-semibold text-primary shadow-[0_4px_14px_rgba(0,128,117,0.06)] backdrop-blur-xs sm:text-sm">
+                    <GraduationCap
+                      className="size-4 text-primary"
+                      strokeWidth={2}
+                      aria-hidden
                     />
+                    <span>{meta.sideChip}</span>
+                  </span>
+
+                  <div className="mt-auto pt-3 lg:pt-8">
+                    <h2
+                      id={`product-bundle-${bundleDetails.id}`}
+                      className="max-w-sm text-2xl font-black leading-tight tracking-tight sm:text-3xl lg:text-[34px]"
+                    >
+                      {bundleDetails.title}
+                    </h2>
+                    <p className="mt-2 max-w-sm text-sm leading-7 text-white/85 lg:mt-3">
+                      {bundleDetails.subtitle}
+                    </p>
+                    <div
+                      className={`mt-3 grid gap-3 lg:mt-6 ${
+                        hasAgeGroup ? "grid-cols-2" : "grid-cols-1"
+                      }`}
+                    >
+                      {hasAgeGroup ? (
+                        <Metric
+                          icon={
+                            <UsersRound className="size-4 shrink-0" strokeWidth={1.8} />
+                          }
+                          label={bundleDetails.ageGroup ?? ""}
+                          className={meta.ageClassName}
+                        />
+                      ) : null}
+                      <Metric
+                        icon={<BookOpen className="size-4 shrink-0" strokeWidth={1.8} />}
+                        label={meta.countLabel(products.length)}
+                        className={meta.countClassName}
+                      />
+                    </div>
                   </div>
                 </div>
               </aside>
@@ -260,7 +271,7 @@ function Metric({
 
 function BundleProductItem({ product }: { product: ProductBundleProduct }) {
   return (
-    <div className="flex h-[455px] w-[250px] shrink-0 snap-start sm:w-[268px] lg:w-[280px] [&>article]:w-full">
+    <div className="flex h-[425px] w-[250px] shrink-0 snap-start sm:w-[268px] lg:w-[280px] [&>article]:w-full">
       {product.category === "books" ? (
         <BookCard {...product} favouriteSyncMode="product" />
       ) : null}

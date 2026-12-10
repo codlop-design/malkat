@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import type { Swiper as SwiperType } from "swiper";
 import { useEffect, useRef } from "react";
 import { FreeMode } from "swiper/modules";
@@ -51,6 +52,7 @@ export default function CategoryFiltersClient<T extends string>({
   getHref,
   ariaLabel = "تصفية",
 }: CategoryFiltersProps<T>) {
+  const shouldReduceMotion = useReducedMotion();
   const swiperRef = useRef<SwiperType | null>(null);
   const activeIndex = categories.findIndex((c) => c.id === active);
 
@@ -85,32 +87,53 @@ export default function CategoryFiltersClient<T extends string>({
         {categories.map(({ id, icon, label, count }: CategoryFilterItem<T>) => {
           const isActive = active === id;
           return (
-            <SwiperSlide key={id} className="w-auto!">
-              <Link
-                href={getHref(id)}
-                scroll={false}
-                replace
-                role="tab"
-                aria-selected={isActive}
-                aria-label={`${label} (${count})`}
-                className={`relative flex shrink-0 items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-all duration-300 md:gap-3 md:px-5 md:py-3 md:text-base ${
-                  isActive
-                    ? "border border-transparent bg-primary text-white shadow-none"
-                    : "border border-[#E8E8E8] bg-white text-[#1F1F1F] shadow-[0_2px_10px_rgba(0,0,0,0.07)] hover:border-[#D4D4D4]"
-                }`}
+            <SwiperSlide key={id} className="w-auto! py-1!">
+              <motion.div
+                whileHover={
+                  shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }
+                }
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 420, damping: 24 }}
               >
-                <span className="flex items-center gap-2.5 md:gap-3">
-                  <CategoryFilterIcon icon={icon} />
-                  <span>{label}</span>
-                  <span
-                    className={`flex min-w-7 items-center justify-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors duration-300 ${
-                      isActive ? "bg-white/25 text-white" : "bg-[#E3F2FA] text-[#4A9BC4]"
-                    }`}
-                  >
-                    {count}
+                <Link
+                  href={getHref(id)}
+                  scroll={false}
+                  replace
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`${label} (${count})`}
+                  className={`relative flex shrink-0 items-center gap-2.5 overflow-hidden rounded-full border px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors duration-200 md:gap-3 md:px-5 md:py-2.5 md:text-base ${
+                    isActive
+                      ? "border-transparent text-white"
+                      : "border-[#E5ECEA] bg-[#F7FAF9] text-[#333333] hover:border-primary/35 hover:bg-[#E8F6F4]/70 hover:text-primary hover:shadow-[0_6px_16px_rgba(0,128,117,0.08)]"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId={`category-filter-pill-${ariaLabel}`}
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 380, damping: 30 }
+                      }
+                      className="absolute inset-0 z-0 rounded-full bg-primary bg-linear-to-l from-[#008075] to-[#006B62] shadow-[0_8px_20px_rgba(0,128,117,0.24)]"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5 md:gap-3">
+                    <CategoryFilterIcon icon={icon} />
+                    <span>{label}</span>
+                    <span
+                      className={`flex min-w-7 items-center justify-center rounded-full px-2.5 py-0.5 text-xs font-bold transition-colors duration-300 ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-white text-primary ring-1 ring-primary/15"
+                      }`}
+                    >
+                      {count}
+                    </span>
                   </span>
-                </span>
-              </Link>
+                </Link>
+              </motion.div>
             </SwiperSlide>
           );
         })}
