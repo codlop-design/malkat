@@ -16,16 +16,30 @@ export default async function AuthLayout({
   }
 
   return (
-    <main className="md:h-screen h-auto flex md:flex-row flex-col">
-      <div className="w-full md:w-1/2">{children}</div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0B3B36] px-4 py-10 sm:px-6">
+      <Image
+        src="/auth.jpg"
+        alt="منصة التعليم"
+        fill
+        priority
+        className="object-cover object-center"
+        sizes="100vw"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[#0B3B36]/30 bg-linear-to-br from-[#0E4A44]/35 via-[#0B3B36]/30 to-[#072925]/45"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-24 start-[10%] size-80 rounded-full bg-[#22B5A7]/20 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-24 end-[10%] size-80 rounded-full bg-[#008075]/25 blur-3xl"
+      />
 
-      <div className="w-full md:w-1/2 relative md:h-full h-[500px]">
-        <Image
-          src="/auth.jpg"
-          alt="منصة التعليم"
-          fill
-          className="w-full h-full object-cover"
-        />
+      <div className="relative z-10 w-full max-w-xl rounded-[28px] border border-white/25 bg-white/95 p-6 shadow-[0_28px_72px_rgba(0,0,0,0.32)] backdrop-blur-md sm:p-9">
+        {children}
       </div>
     </main>
   );

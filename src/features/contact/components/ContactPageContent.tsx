@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 import ContactFAQ from "@/src/features/contact/components/ContactFAQ";
 import ContactForm from "@/src/features/contact/components/ContactForm";
@@ -22,24 +22,38 @@ export default function ContactPageContent({
   contactTypes,
   organizationTypes,
 }: ContactPageContentProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <>
       <ContactIntro />
 
-      <section className="bg-[#FAFAFA] pb-14 md:pb-20">
+      <section className="relative overflow-hidden bg-linear-to-b from-white via-[#F4FAF9] to-white pt-2 pb-16 md:pb-22">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-10 start-[6%] size-72 rounded-full bg-primary/6 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-10 end-[6%] size-80 rounded-full bg-[#FAD9B4]/20 blur-3xl"
+        />
+
         <motion.div
-          className="container"
+          className="relative z-10 container"
           dir="rtl"
-          initial="hidden"
+          initial={shouldReduceMotion ? "visible" : "hidden"}
           whileInView="visible"
           viewport={motionViewport}
           variants={staggerContainer(0.1, 0.05)}
         >
-          <div className="grid gap-8 lg:grid-cols-[minmax(280px,1fr)_minmax(0,1.65fr)] lg:items-start">
+          <div className="grid gap-8 lg:grid-cols-[minmax(300px,1fr)_minmax(0,1.65fr)] lg:items-start">
             <motion.div variants={fadeUp} className="min-w-0">
               <ContactInfo contacts={data?.contacts} />
             </motion.div>
-            <motion.div variants={fadeUp} className="min-w-0">
+            <motion.div
+              variants={fadeUp}
+              className="min-w-0 rounded-[28px] border border-[#E5ECEA] bg-white p-1 shadow-[0_18px_48px_rgba(14,63,58,0.07)]"
+            >
               <ContactForm
                 contactTypes={contactTypes}
                 organizationTypes={organizationTypes}

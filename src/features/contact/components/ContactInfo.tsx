@@ -38,11 +38,15 @@ export default function ContactInfo({ contacts }: ContactInfoProps) {
       variants={staggerContainer(0.08, 0.05)}
       className="flex flex-col gap-4"
     >
-      <motion.div variants={fadeUp} className="text-right">
-        <h2 className="text-xl font-bold text-black md:text-2xl">
+      <motion.div variants={fadeUp} className="space-y-2 text-right">
+        <h2 className="text-xl font-bold tracking-tight text-[#171717] md:text-2xl">
           بيانات التواصل
         </h2>
-        <p className="mt-2 text-sm text-[#454545] md:text-base">
+        <span
+          aria-hidden
+          className="block h-1 w-12 rounded-full bg-linear-to-l from-primary to-primary/40"
+        />
+        <p className="pt-1 text-sm text-[#525252] md:text-base">
           يمكنك التواصل معنا من خلال
         </p>
       </motion.div>
@@ -51,20 +55,30 @@ export default function ContactInfo({ contacts }: ContactInfoProps) {
         <motion.article
           key={item.id}
           variants={fadeUp}
-          className="flex items-start gap-4 rounded-2xl border border-[#E8E8E8] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]"
+          className="group relative flex items-start gap-4 overflow-hidden rounded-[22px] border border-[#E5ECEA] bg-white p-5 shadow-[0_6px_22px_rgba(14,63,58,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_14px_34px_rgba(0,128,117,0.12)]"
         >
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#E8F6F4]">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 -translate-x-[150%] -skew-x-12 bg-linear-to-r from-transparent via-[#D8F3EF]/60 to-transparent opacity-0 transition-all duration-700 ease-out group-hover:translate-x-[280%] group-hover:opacity-100 motion-reduce:hidden"
+          />
+
+          <div className="relative z-1 flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#E8F6F4] text-primary ring-1 ring-primary/15 transition-all duration-300 group-hover:scale-105 group-hover:bg-primary group-hover:text-white">
             <item.icon
-              className="size-5 text-primary"
-              strokeWidth={1.75}
+              className="size-5"
+              strokeWidth={1.8}
               aria-hidden
             />
           </div>
-          <div className="min-w-0 flex-1 text-right">
-            <h3 className="text-base font-bold text-black">{item.title}</h3>
+          <div className="relative z-1 min-w-0 flex-1 text-right">
+            <h3 className="text-base font-bold text-[#171717] transition-colors group-hover:text-primary">
+              {item.title}
+            </h3>
             <ul className="mt-2 flex flex-col gap-2">
-              {item.lines.map((line) => (
-                <li key={line.text} className="wrap-break-words">
+              {item.lines.map((line, lineIndex) => (
+                <li
+                  key={`${item.id}-${line.icon ?? "text"}-${line.text}-${lineIndex}`}
+                  className="wrap-break-words"
+                >
                   {line.href ? (
                     <a
                       href={line.href}

@@ -20,9 +20,9 @@ export default function ServicesCategoryFilters({
   const active = parseServiceCategory(category);
 
   return (
-    <section className="bg-[#FAFAFA]">
+    <section className="bg-[#FAFAFA] pt-6 pb-2 md:pt-8">
       <div className="container">
-        <div className="mt-10 overflow-hidden rounded-2xl bg-[#F5F5F5] p-4 md:mt-12 lg:mt-14">
+        <div className="overflow-hidden rounded-[24px] border border-[#E5ECEA] bg-white p-3.5 shadow-[0_10px_32px_rgba(14,63,58,0.06)] sm:p-4 md:p-5">
           <ServicesCategoryFiltersClient
             active={active}
             categories={categories}

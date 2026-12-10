@@ -71,6 +71,8 @@ export default function RegisterForm() {
       <InputField
         label="البريد الإلكتروني"
         type="email"
+        dir="ltr"
+        inputClassName="text-left placeholder:text-left"
         placeholder="ادخل البريد الإلكترونى"
         error={errors.email?.message}
         disabled={isSubmitting}
@@ -80,6 +82,9 @@ export default function RegisterForm() {
       <InputField
         label="كلمة المرور"
         type="password"
+        dir="ltr"
+        eyeSide="right"
+        inputClassName="text-left placeholder:text-left"
         placeholder="ادخل كلمة المرور"
         error={errors.password?.message}
         disabled={isSubmitting}
@@ -89,6 +94,9 @@ export default function RegisterForm() {
       <InputField
         label="تأكيد كلمة المرور"
         type="password"
+        dir="ltr"
+        eyeSide="right"
+        inputClassName="text-left placeholder:text-left"
         placeholder="أعد إدخال كلمة المرور"
         error={errors.confirmPassword?.message}
         disabled={isSubmitting}
