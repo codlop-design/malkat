@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Heart, Lock, ShoppingBag, UserRound } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 
 import type { AuthUser } from "@/src/features/auth/types";
@@ -17,20 +17,9 @@ import OrdersTab, {
   type OrdersTabHandle,
 } from "@/src/features/auth/components/profile/OrdersTab";
 
-type ProfileTabId = "profile" | "password" | "favourites" | "orders";
-
-function parseProfileTab(value: string | null): ProfileTabId {
-  switch (value) {
-    case "profile":
-    case "password":
-    case "favourites":
-    case "orders":
-      return value;
-    default:
-      return "profile";
-  }
-}
-
+import { parseProfileTab } from "./profile/profileNavigation";
+import LearningProfileTab from "./profile/LearningProfileTab";
+import StudentRecordsTab from "./profile/StudentRecordsTab";
 export default function ProfilePageClient() {
   const router = useRouter();
   const pathname = usePathname();
@@ -99,13 +88,14 @@ export default function ProfilePageClient() {
   }
 
   async function handleLogout() {
-    await logout();
-    toast.success("تم تسجيل الخروج");
-    router.replace("/");
-  }
-
-  function handleNotReady() {
-    toast.message("قريباً", { description: "سيتم توفير هذا القسم قريباً" });
+    try {
+      await logout();
+      toast.success("تم تسجيل الخروج");
+      router.replace("/");
+      router.refresh();
+    } catch {
+      toast.error("تعذر تسجيل الخروج، حاول مرة أخرى");
+    }
   }
 
   function setSearchParam(key: string, value: string) {
@@ -125,31 +115,18 @@ export default function ProfilePageClient() {
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   }
 
-  const tabs = [
-    { id: "profile" as const, label: "الملف الشخصي", icon: UserRound },
-    ...(showPasswordTab
-      ? [{ id: "password" as const, label: "تغيير كلمة المرور", icon: Lock }]
-      : []),
-    { id: "favourites" as const, label: "المفضلة", icon: Heart },
-    { id: "orders" as const, label: "طلباتي", icon: ShoppingBag },
-  ];
+
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-[#F3F4F6] py-8 md:py-10">
-      <div className="container">
-        <p className="mb-6 text-sm text-[#6B7280]">الرئيسية / الملف الشخصي</p>
+    <div className="profile-page">
+      <div className="profile-shell">
+        <nav aria-label="مسار الصفحة" className="profile-breadcrumb"><Link href="/">الرئيسية</Link><span aria-hidden="true">‹</span><span>الملف الشخصي</span></nav>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[320px_1fr]">
+        <div className="profile-grid">
           <ProfileSidebar
-            tabs={tabs}
+
             activeTab={activeTab}
             onTabClick={(id) => {
-              if (
-                id === "profile" ||
-                id === "favourites" ||
-                id === "password" ||
-                id === "orders"
-              ) {
                 setSearchParam("tab", id);
                 if (id === "favourites") {
                   favouritesRef.current?.ensureLoaded();
@@ -157,15 +134,12 @@ export default function ProfilePageClient() {
                 if (id === "orders") {
                   ordersRef.current?.ensureLoaded();
                 }
-              } else {
-                handleNotReady();
-              }
             }}
             onLogout={handleLogout}
           />
 
-          {/* Right content */}
-          <section className="rounded-2xl bg-white p-6 md:p-8">
+
+          <section className="profile-content">
             <div className={activeTab === "profile" ? "block" : "hidden"}>
               <ProfileDetailsTab
                 user={profileUser}
@@ -174,7 +148,10 @@ export default function ProfilePageClient() {
                   setFetchedUser(next);
                 }}
               />
+              {showPasswordTab && <button type="button" className="mt-5 text-sm text-[#00655c] underline underline-offset-4" onClick={() => setSearchParam("tab", "password")}>تغيير كلمة المرور</button>}
             </div>
+            {activeTab === "programs" && <LearningProfileTab tab="programs" />}
+            {(activeTab === "certificates" || activeTab === "assessments") && <StudentRecordsTab key={activeTab} tab={activeTab} /> }
             <div className={activeTab === "favourites" ? "block" : "hidden"}>
               <FavouritesTab ref={favouritesRef} />
             </div>

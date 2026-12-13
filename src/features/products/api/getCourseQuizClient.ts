@@ -15,9 +15,13 @@ import type {
 export async function getCourseQuizClient(
   slug: string,
   lessonId: number,
+  target: "lesson" | "content" = "lesson",
 ): Promise<CourseQuizLoadResult | null> {
+  const endpoint = target === "content"
+    ? `/courses/${slug}/contents/${lessonId}/quiz`
+    : `/courses/${slug}/lessons/${lessonId}/quiz`;
   const { data, status } = await apiClient.get<CourseQuizApiResponse>(
-    `/courses/${slug}/lessons/${lessonId}/quiz`,
+    endpoint,
     { validateStatus: () => true },
   );
 
@@ -49,20 +53,26 @@ export async function submitCourseQuizClient(
   slug: string,
   lessonId: number,
   answers: CourseQuizAnswerPayload[],
+  target: "lesson" | "content" = "lesson",
 ): Promise<CourseQuizSubmitResult | null> {
   await ensureCsrfCookie();
 
   const requestBody = { answers };
 
+  const endpoint = target === "content"
+    ? `/courses/${slug}/contents/${lessonId}/quiz/submit`
+    : `/courses/${slug}/lessons/${lessonId}/quiz/submit`;
+
   console.log("[CourseQuiz] submit request", {
     slug,
     lessonId,
-    url: `/courses/${slug}/lessons/${lessonId}/quiz/submit`,
+    target,
+    url: endpoint,
     body: requestBody,
   });
 
   const { data, status } = await apiClient.post<CourseQuizSubmitApiResponse>(
-    `/courses/${slug}/lessons/${lessonId}/quiz/submit`,
+    endpoint,
     requestBody,
     { validateStatus: () => true },
   );

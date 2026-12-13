@@ -5,32 +5,29 @@ const IMAGE_ORIGIN =
 
 const nextConfig: NextConfig = {
   images: {
+    // Next.js blocks private IP fetches by default; allow Laravel's local image host only in dev.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
     remotePatterns: [
       {
         protocol: "https",
         hostname: IMAGE_ORIGIN,
         pathname: "/**",
       },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "8000",
+        pathname: "/**",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "8000",
+        pathname: "/**",
+      },
     ],
   },
 
-  async rewrites() {
-    const API_PROXY_TARGET =
-      process.env.API_PROXY_TARGET ?? "https://malkat-dashboard.codlop.sa";
-
-    return [
-      // Proxy Sanctum endpoints so csrf-cookie stays same-origin on localhost.
-      {
-        source: "/sanctum/:path*",
-        destination: `${API_PROXY_TARGET}/sanctum/:path*`,
-      },
-      // Proxy auth API only; keep non-auth endpoints using their original API URL.
-      {
-        source: "/auth-api/:path*",
-        destination: `${API_PROXY_TARGET}/api/:path*`,
-      },
-    ];
-  },
 };
 
 export default nextConfig;

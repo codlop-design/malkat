@@ -62,7 +62,7 @@ export default function ProfileDetailsTab({
 
     // If backend returned updated user, prefer it; otherwise fall back to optimistic merge.
     const nextUser =
-      result.user ??
+      (result.user ? { ...user, ...result.user } : undefined) ??
       ({
         ...user,
         name: values.name,
@@ -77,19 +77,18 @@ export default function ProfileDetailsTab({
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-lg font-bold text-black md:text-xl">
+      <div className="mb-6">
+        <h1 className="text-[22px] font-semibold leading-[33px] text-[#181d1c]">
           المعلومات الشخصية
         </h1>
-        <p className="text-sm text-[#6B7280]">الرئيسية / الملف الشخصي</p>
       </div>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="space-y-5"
+        className="profile-details-form space-y-4"
         noValidate
       >
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <InputField
             label="الاسم الكامل"
             placeholder="ادخل الاسم"
@@ -116,7 +115,7 @@ export default function ProfileDetailsTab({
           {...register("email")}
         />
 
-        <SubmitButton loading={isSubmitting} disabled={!isDirty} className="min-w-[200px]">
+        <SubmitButton loading={isSubmitting} disabled={!isDirty} className="h-12 w-full rounded-xl bg-[#00655c] sm:w-[211px]">
           حفظ البيانات
         </SubmitButton>
       </form>

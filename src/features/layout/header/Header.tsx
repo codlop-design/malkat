@@ -16,12 +16,16 @@ import SideMenu from "./SideMenu";
 import type { AuthUser } from "@/src/features/auth/types";
 import HeaderAuthControl from "@/src/features/auth/components/HeaderAuthControl";
 import SideCart from "../../cart/components/SideCart";
+import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import AccountActions from "./AccountActions";
 
 type HeaderProps = {
   authUser: AuthUser | null;
 };
 
 export default function Header({ authUser }: HeaderProps) {
+  const { user, isAuthReady } = useAuth();
+  const signedIn = isAuthReady && user !== null;
   const settings = useSettings();
   const logoSrc = settings?.logo ?? "/logo.png";
   const logoAlt = settings?.title ?? "Logo";
@@ -129,12 +133,14 @@ export default function Header({ authUser }: HeaderProps) {
             </div>
 
             <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-              <SideCart />
+              {signedIn ? <AccountActions /> : <SideCart />}
+              {!signedIn && (
               <HeaderAuthControl
                 serverUser={authUser}
                 showName={false}
                 loginClassName="inline-flex h-10 items-center justify-center px-4 sm:px-5 py-0 text-sm font-semibold shadow-xs transition-all duration-200 hover:bg-primary/90 hover:opacity-100 active:scale-[0.97]"
               />
+              )}
             </div>
           </div>
         </div>

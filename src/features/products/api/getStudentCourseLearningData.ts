@@ -1,0 +1,50 @@
+import "server-only";
+
+import { CATALOG_REVALIDATE_SECONDS } from "@/src/features/products/api/catalogList.types";
+import { mapCourseStagesResponse } from "@/src/features/products/mapCourseStages";
+import type { CourseStage } from "@/src/features/products/data/courseStages";
+import type {
+  CourseStagesApiResponse,
+  StudentCourseStagesSummaryApi,
+} from "@/src/features/products/types/courseStagesApi";
+import { getServerApiFetchOptions } from "@/src/lib/serverApiHeaders";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+export type StudentCourseLearningData = {
+  course: StudentCourseStagesSummaryApi;
+  stages: CourseStage[];
+};
+
+export async function getStudentCourseLearningData(
+  slug: string,
+): Promise<StudentCourseLearningData | null> {
+  if (!API_URL) return null;
+
+  try {
+    const fetchOptions = await getServerApiFetchOptions(
+      CATALOG_REVALIDATE_SECONDS,
+    );
+    const endpoint = `${API_URL}/courses/${encodeURIComponent(slug)}/stages?per_page=100`;
+    const response = await fetch(endpoint, fetchOptions);
+
+    if (!response.ok) return null;
+
+    const payload = (await response.json()) as CourseStagesApiResponse;
+    if (
+      payload.success !== true ||
+      !payload.course ||
+      payload.course.slug !== slug ||
+      payload.course.is_enrolled !== true
+    ) {
+      return null;
+    }
+
+    return {
+      course: payload.course,
+      stages: mapCourseStagesResponse(payload),
+    };
+  } catch {
+    return null;
+  }
+}

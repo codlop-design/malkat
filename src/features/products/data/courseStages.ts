@@ -4,12 +4,26 @@ export type CourseLesson = {
   title: string;
   subtitle: string;
   type: string;
+  typeLabel: string;
   description: string | null;
   isLocked: boolean;
   lockedMessage: string | null;
   hasQuiz: boolean;
   isPassed: boolean;
+  isCompleted: boolean;
+  completedAt: string | null;
   fileUrl: string | null;
+};
+
+export type CourseStageExam = {
+  id: number;
+  title: string;
+  isLocked: boolean;
+  isPassed: boolean;
+  needsReview: boolean;
+  status: string | null;
+  statusLabel: string | null;
+  feedback: string | null;
 };
 
 export type CourseStage = {
@@ -17,7 +31,16 @@ export type CourseStage = {
   number: number;
   title: string;
   isActive: boolean;
+  isFinalStage: boolean;
+  status: string;
+  statusLabel: string;
+  progressPercentage: number;
+  completedItems: number;
+  totalItems: number;
+  completedLessons: number;
+  totalLessons: number;
   lessons: CourseLesson[];
+  exam: CourseStageExam | null;
 };
 
 export type CourseQuizAnswer = {

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, ChevronDown, Facebook, Instagram } from "lucide-react";
+import { ChevronDown, Facebook, Instagram } from "lucide-react";
 import { useState } from "react";
 
 import { useSettings } from "@/src/features/settings";
@@ -28,8 +28,13 @@ const supportLinks: FooterLink[] = [
   { label: "اطلب خدمة", href: "/request-service" },
   { label: "اطلب شراكة", href: "/request-partnership" },
   { label: "تواصل معنا", href: "/contact" },
-  { label: "سياسة الخصوصية", href: "/privacy-policy" },
-  { label: "الشروط والأحكام", href: "/terms-conditions" },
+];
+
+const learningLinks: FooterLink[] = [
+  { label: "الكتب", href: "/products" },
+  { label: "الأنشطة والتدريبات", href: "/products" },
+  { label: "البرامج", href: "/products" },
+  { label: "الفعاليات", href: "/news" },
 ];
 
 const legalLinks: FooterLink[] = [
@@ -40,8 +45,8 @@ const legalLinks: FooterLink[] = [
 
 const columns: FooterColumn[] = [
   { title: "روابط سريعة", links: quickLinks },
+  { title: "المحتوى التعليمي", links: learningLinks },
   { title: "الدعم", links: supportLinks },
-  { title: "السياسات", links: legalLinks },
 ];
 
 type SocialLink = {
@@ -96,7 +101,7 @@ function FooterColumnBlock({ title, links }: FooterColumn) {
   const panelId = `footer-panel-${title.replace(/\s+/g, "-")}`;
 
   return (
-    <div className="border-b border-[#E5ECEA] min-[576px]:border-0">
+    <div className="border-b border-white/20 min-[576px]:border-0">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -105,15 +110,15 @@ function FooterColumnBlock({ title, links }: FooterColumn) {
         className="flex w-full items-center justify-between py-4 text-right min-[576px]:pointer-events-none min-[576px]:cursor-default min-[576px]:py-0"
       >
         <div className="flex flex-col items-start gap-2">
-          <h3 className="text-base font-bold text-[#171717]">{title}</h3>
+          <h3 className="text-base font-bold text-white">{title}</h3>
           <span
             aria-hidden
-            className="hidden h-0.5 w-8 rounded-full bg-primary/70 min-[576px]:block"
+            className="hidden h-0.5 w-8 rounded-full bg-white/70 min-[576px]:block"
           />
         </div>
         <ChevronDown
-          className={`size-5 shrink-0 text-[#525252] transition-transform duration-300 min-[576px]:hidden ${
-            open ? "rotate-180 text-primary" : ""
+          className={`size-5 shrink-0 text-white/80 transition-transform duration-300 min-[576px]:hidden ${
+            open ? "rotate-180 text-white" : ""
           }`}
           aria-hidden
         />
@@ -129,7 +134,7 @@ function FooterColumnBlock({ title, links }: FooterColumn) {
           <li key={link.href + link.label}>
             <Link
               href={link.href}
-              className="inline-flex items-center text-sm font-medium text-[#525252] transition-all duration-200 hover:-translate-x-1 hover:text-primary"
+              className="inline-flex items-center text-xs font-medium text-white/85 transition-colors hover:text-white"
             >
               {link.label}
             </Link>
@@ -150,15 +155,10 @@ export default function Footer() {
   const socialLinks = buildSocialLinks(settings?.social_media);
 
   return (
-    <footer className="relative overflow-hidden border-t border-primary/10 bg-linear-to-b from-[#F9FCFB] via-white to-[#F4FAF9] pt-7 pb-3">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-24 start-1/2 size-96 -translate-x-1/2 rounded-full bg-primary/5 blur-3xl"
-      />
-
-      <div className="relative z-10 container">
-        <div className="grid grid-cols-1 gap-0 min-[576px]:grid-cols-3 min-[576px]:gap-6 min-[992px]:grid-cols-[1.35fr_1fr_1fr_1fr] min-[992px]:gap-10">
-          <div className="mb-8 flex flex-col items-center gap-5 text-center min-[576px]:col-span-3 min-[576px]:mb-2 min-[992px]:col-span-1 min-[992px]:mb-0 min-[992px]:items-start min-[992px]:text-start">
+    <footer className="overflow-hidden bg-[#008075] pt-8 text-white">
+      <div className="container">
+        <div className="grid grid-cols-1 gap-0 min-[576px]:grid-cols-2 min-[576px]:gap-6 lg:grid-cols-4 lg:gap-10">
+          <div className="mb-8 flex flex-col items-center gap-4 text-center min-[576px]:col-span-2 min-[992px]:col-span-1 min-[992px]:mb-0">
             <Link
               href="/"
               className="inline-flex w-fit transition-opacity hover:opacity-90"
@@ -168,16 +168,16 @@ export default function Footer() {
                 alt={siteTitle}
                 width={160}
                 height={48}
-                className="h-11 w-auto object-contain"
+                className="h-10 w-auto object-contain brightness-0 invert"
               />
             </Link>
 
-            <p className="max-w-sm text-sm leading-7 text-[#525252]">
+            <p className="max-w-sm text-xs leading-5 text-white/85">
               {description}
             </p>
 
             {socialLinks.length > 0 ? (
-              <div className="flex flex-wrap items-center justify-center gap-2.5 min-[992px]:justify-start">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 {socialLinks.map(({ label, href, icon: Icon }) => (
                   <a
                     key={label}
@@ -185,7 +185,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex size-10 items-center justify-center rounded-full border border-primary/15 bg-white text-primary shadow-[0_4px_14px_rgba(0,128,117,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-primary hover:text-white hover:shadow-[0_10px_22px_rgba(0,128,117,0.22)]"
+                    className="flex size-9 items-center justify-center rounded-full bg-[#09a9bd] text-white transition-colors hover:bg-[#078b9b]"
                   >
                     {Icon === TikTokIcon || Icon === XIcon ? (
                       <Icon className="size-4.5" />
@@ -203,40 +203,16 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-5 border-t border-[#E5ECEA] pt-3">
-          <div className="flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-start">
-            <p className="text-sm text-[#525252]">
-              © {new Date().getFullYear()} جميع الحقوق محفوظة لدى{" "}
-              <span className="font-semibold text-[#171717]">{siteTitle}</span>.
-            </p>
-
-            <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
-              <p className="text-sm text-[#525252]">
-                صنع بكل حب{" "}
-                <span className="inline-block text-rose-600" aria-hidden>
-                  ❤
-                </span>{" "}
-                لدى شركة{" "}
-                <a
-                  href="https://codlop.sa"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-rose-600 transition-colors hover:text-rose-700 hover:underline"
-                >
-                  Codlop
-                </a>
-              </p>
-
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                aria-label="الذهاب لأعلى الصفحة"
-                title="الذهاب لأعلى الصفحة"
-                className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-white text-primary shadow-[0_4px_14px_rgba(0,128,117,0.1)] transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:bg-primary hover:text-white hover:shadow-[0_10px_22px_rgba(0,128,117,0.22)] active:scale-95"
-              >
-                <ArrowUp className="size-4.5" strokeWidth={2} aria-hidden />
-              </button>
-            </div>
+        <div className="mt-6 border-t border-white/40 py-5">
+          <div className="flex flex-col items-center gap-3 text-center text-xs text-white/90">
+            <nav aria-label="روابط قانونية" className="flex flex-wrap items-center justify-center gap-3">
+                {legalLinks.map((link) => (
+                  <Link key={link.href} href={link.href} className="transition-colors hover:text-white">
+                    {link.label}
+                  </Link>
+                ))}
+            </nav>
+            <p>جميع الحقوق محفوظة لدى {siteTitle} @{new Date().getFullYear()}.</p>
           </div>
         </div>
       </div>
