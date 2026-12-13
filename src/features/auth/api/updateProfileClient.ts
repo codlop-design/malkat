@@ -2,7 +2,7 @@ import axios from "axios";
 
 import { parseAuthUser } from "@/src/features/auth/parseUser";
 import type { AuthUser } from "@/src/features/auth/types";
-import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
+import { apiClient } from "@/src/lib/apiClient";
 
 type ApiResponse = {
   success?: boolean;
@@ -33,8 +33,6 @@ export async function updateProfile(payload: {
   email: string;
 }): Promise<UpdateProfileResult> {
   try {
-    await ensureCsrfCookie();
-
     // Backend expects query params (as per docs), so send as params.
     const { data, status } = await apiClient.put<ApiResponse>("/auth/profile", null, {
       params: payload,

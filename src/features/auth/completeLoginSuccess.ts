@@ -2,6 +2,7 @@ import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.
 import { toast } from "sonner";
 
 import type { AuthUser } from "@/src/features/auth/types";
+import { getPostLoginPath } from "@/src/features/auth/routes";
 
 type LoginSuccessPayload = {
   success: boolean;
@@ -19,20 +20,23 @@ export async function completeLoginSuccess(
   auth: AuthLoginActions,
   router: AppRouterInstance,
   result: LoginSuccessPayload,
+  requestedPath?: string | null,
 ): Promise<boolean> {
   if (!result.success) {
     auth.endAuthTransition();
     return false;
   }
 
-  if (result.user) {
-    auth.setUser(result.user);
+  let user = result.user ?? null;
+
+  if (user) {
+    auth.setUser(user);
   } else {
-    await auth.refreshUser();
+    user = await auth.refreshUser();
   }
 
   toast.success(result.message);
-  router.replace("/");
+  router.replace(getPostLoginPath(user?.user_type, requestedPath));
   auth.endAuthTransition();
   router.refresh();
 

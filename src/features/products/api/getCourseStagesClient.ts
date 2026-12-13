@@ -8,10 +8,10 @@ import type { CourseStagesApiResponse } from "@/src/features/products/types/cour
 export async function getCourseStagesClient(
   slug: string,
 ): Promise<CourseStage[] | null> {
-  const endpoint = `/courses/${slug}/stages`;
+  const endpoint = `/v2/courses/${slug}/stages`;
   const { data, status } = await apiClient.get<CourseStagesApiResponse>(
     endpoint,
-    { validateStatus: () => true },
+    { params: { page: 1, per_page: 10 }, validateStatus: () => true },
   );
 
   console.log("[CourseStages][client] raw result", {

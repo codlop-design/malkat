@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
+import { apiClient } from "@/src/lib/apiClient";
 import { toOrderType } from "@/src/features/cart/lib/mapOrderType";
 import type {
   AddToCartPayload,
@@ -36,10 +36,9 @@ export async function placeFreeOrder(
   };
 
   try {
-    await ensureCsrfCookie();
-
+    const endpoint = new URL("/api/orders/free", window.location.origin).toString();
     const { data, status } = await apiClient.post<FreeOrderApiResponse>(
-      "/orders/free",
+      endpoint,
       payload,
     );
 
@@ -55,6 +54,14 @@ export async function placeFreeOrder(
       message: data.message ?? "تم الاشتراك بنجاح",
     };
   } catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error("Free course enrollment request failed", {
+        status: error.response?.status,
+        endpoint: error.config?.url,
+        responseMessage: error.response?.data?.message,
+      });
+    }
+
     return {
       success: false,
       message: getOrderErrorMessage(

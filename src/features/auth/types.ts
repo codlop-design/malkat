@@ -1,3 +1,5 @@
+export type UserType = "student" | "instructor" | "organization";
+
 export type AuthUser = {
   id: number;
   name: string;
@@ -8,6 +10,8 @@ export type AuthUser = {
   has_password?: boolean;
   is_active: boolean;
   policies_accepted: boolean;
+  user_type?: UserType | null;
+  user_type_label?: string | null;
 };
 
 export type LoginResult = {

@@ -9,7 +9,7 @@ import { SubmitButton } from "@/src/components/SubmitButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { registerAction } from "@/src/features/auth/api/registerAction";
+import { registerAccount } from "@/src/features/auth/api/registerClient";
 import {
   registerSchema,
   type RegisterFormValues,
@@ -36,7 +36,7 @@ export default function RegisterForm() {
   });
 
   async function onSubmit(values: RegisterFormValues) {
-    const result = await registerAction(values);
+    const result = await registerAccount(values);
 
     if (!result.success) {
       toast.error(result.message);
@@ -69,7 +69,7 @@ export default function RegisterForm() {
       />
 
       <InputField
-        label="البريد الإلكتروني"
+        label="البريد الإلكتروني (اختياري)"
         type="email"
         dir="ltr"
         inputClassName="text-left placeholder:text-left"

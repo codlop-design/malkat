@@ -1,7 +1,7 @@
 import axios from "axios";
 
 import { toOrderType } from "@/src/features/cart/lib/mapOrderType";
-import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
+import { apiClient } from "@/src/lib/apiClient";
 import type { CatalogSectionKey } from "@/src/features/products/types";
 
 export type SubmitProductRatePayload = {
@@ -31,8 +31,6 @@ export async function submitProductRate(
   payload: SubmitProductRatePayload,
 ): Promise<SubmitProductRateResult> {
   try {
-    await ensureCsrfCookie();
-
     const { data, status } = await apiClient.post<{
       success?: boolean;
       message?: string;

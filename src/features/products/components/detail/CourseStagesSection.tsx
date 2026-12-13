@@ -48,7 +48,8 @@ export default function CourseStagesSection({
     return Number.isNaN(id) ? null : id;
   }, [openLessonParam]);
 
-  const { isAuthenticated, isAuthReady } = useAuth();
+  const { user, isAuthenticated, isAuthReady } = useAuth();
+  const isStudent = isAuthenticated && user?.user_type === "student";
   const [stages, setStages] = useState<CourseStage[]>(initialStages ?? []);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [manualOpenStages, setManualOpenStages] = useState<
@@ -98,7 +99,7 @@ export default function CourseStagesSection({
   const openedLessonFileRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!isAuthReady || !isAuthenticated) return;
+    if (!isAuthReady || !isStudent) return;
 
     let cancelled = false;
 
@@ -124,11 +125,11 @@ export default function CourseStagesSection({
     return () => {
       cancelled = true;
     };
-  }, [isAuthReady, isAuthenticated, slug]);
+  }, [isAuthReady, isStudent, slug]);
 
   useEffect(() => {
     if (parsedOpenLessonId == null || displayStages.length === 0) return;
-    if (!isAuthenticated) return;
+    if (!isStudent) return;
     if (openedLessonFileRef.current === parsedOpenLessonId) return;
 
     const lesson = displayStages
@@ -139,18 +140,38 @@ export default function CourseStagesSection({
 
     openedLessonFileRef.current = parsedOpenLessonId;
     window.open(lesson.fileUrl, "_blank", "noopener,noreferrer");
-  }, [displayStages, isAuthenticated, parsedOpenLessonId]);
+  }, [displayStages, isStudent, parsedOpenLessonId]);
 
   if (!isAuthReady && displayStages.length === 0) {
     return null;
   }
 
-  if (displayStages.length === 0) {
-    return null;
+  if (!isStudent) {
+    const loginHref = `/login?next=${encodeURIComponent(productDetailHref("courses", slug))}`;
+
+    if (displayStages.length === 0) {
+      return (
+        <section className="mt-10 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold text-black">مراحل البرنامج</h2>
+          {!isAuthenticated && isAuthReady ? (
+            <Button asChild className="h-10 px-4">
+              <Link href={loginHref}>سجّل الدخول لمتابعة البرنامج</Link>
+            </Button>
+          ) : null}
+        </section>
+      );
+    }
+
+    return (
+      <DisabledCourseStages
+        stages={displayStages}
+        loginHref={!isAuthenticated && isAuthReady ? loginHref : undefined}
+      />
+    );
   }
 
-  if (!isAuthenticated) {
-    return <DisabledCourseStages stages={displayStages} />;
+  if (displayStages.length === 0) {
+    return null;
   }
 
   return (
@@ -181,7 +202,7 @@ export default function CourseStagesSection({
               <ul className="flex flex-col gap-3 pb-2">
                 {stage.lessons.map((lesson, lessonIndex) => {
                   const isUnlocked =
-                    isAuthenticated && !lesson.isLocked && !isFallbackOnly;
+                    isStudent && !lesson.isLocked && !isFallbackOnly;
                   const startMode = getLessonStartMode(lesson);
                   const nextLesson =
                     stage.lessons[lessonIndex + 1] ??
@@ -326,10 +347,23 @@ export default function CourseStagesSection({
   );
 }
 
-function DisabledCourseStages({ stages }: { stages: CourseStage[] }) {
+function DisabledCourseStages({
+  stages,
+  loginHref,
+}: {
+  stages: CourseStage[];
+  loginHref?: string;
+}) {
   return (
     <section className="mt-10">
-      <h2 className="mb-5 text-xl font-bold text-black">مراحل البرنامج</h2>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold text-black">مراحل البرنامج</h2>
+        {loginHref ? (
+          <Button asChild className="h-10 px-4">
+            <Link href={loginHref}>سجّل الدخول لمتابعة البرنامج</Link>
+          </Button>
+        ) : null}
+      </div>
       <div className="flex flex-col gap-3">
         {stages.map((stage) => (
           <div

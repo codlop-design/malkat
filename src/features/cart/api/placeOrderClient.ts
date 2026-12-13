@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
+import { apiClient } from "@/src/lib/apiClient";
 import { toOrderType } from "@/src/features/cart/lib/mapOrderType";
 import type {
   PlaceOrderResult,
@@ -49,8 +49,6 @@ export async function placeOrder(
   };
 
   try {
-    await ensureCsrfCookie();
-
     const { data, status } = await apiClient.post<OrderApiResponse>(
       "/orders",
       payload,

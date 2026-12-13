@@ -10,7 +10,7 @@ import {
   type LoginFormValues,
 } from "@/src/features/auth/schemas/loginSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ type EmailLoginProps = {
 
 export default function EmailLogin({ onContinueWithPhone }: EmailLoginProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const auth = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -45,7 +46,14 @@ export default function EmailLogin({ onContinueWithPhone }: EmailLoginProps) {
     auth.beginAuthTransition();
     const result = await loginWithEmail(values);
 
-    if (!(await completeLoginSuccess(auth, router, result))) {
+    if (
+      !(await completeLoginSuccess(
+        auth,
+        router,
+        result,
+        searchParams.get("next"),
+      ))
+    ) {
       setFormError(result.message);
       toast.error(result.message);
       return;

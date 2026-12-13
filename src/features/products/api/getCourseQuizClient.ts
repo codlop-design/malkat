@@ -1,4 +1,4 @@
-import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
+import { apiClient } from "@/src/lib/apiClient";
 import {
   mapCourseQuizSubmitResponse,
   parseCourseQuizApiResponse,
@@ -50,8 +50,6 @@ export async function submitCourseQuizClient(
   lessonId: number,
   answers: CourseQuizAnswerPayload[],
 ): Promise<CourseQuizSubmitResult | null> {
-  await ensureCsrfCookie();
-
   const requestBody = { answers };
 
   console.log("[CourseQuiz] submit request", {

@@ -22,7 +22,7 @@ import {
 } from "@/src/features/auth/utils/maskContact";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -36,6 +36,7 @@ type Step = "phone" | "otp";
 
 export default function PhoneLogin({ onContinueWithEmail }: PhoneLoginProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const auth = useAuth();
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
@@ -87,7 +88,14 @@ export default function PhoneLogin({ onContinueWithEmail }: PhoneLoginProps) {
     auth.beginAuthTransition();
     const result = await verifyOtp(phone, verificationToken, values.otp);
 
-    if (!(await completeLoginSuccess(auth, router, result))) {
+    if (
+      !(await completeLoginSuccess(
+        auth,
+        router,
+        result,
+        searchParams.get("next"),
+      ))
+    ) {
       setFormError(result.message);
       toast.error(result.message);
     }

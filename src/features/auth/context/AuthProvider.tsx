@@ -9,10 +9,15 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 
-import { fetchCurrentUser, logout } from "@/src/features/auth/session.client";
+import {
+  clearSessionCookie,
+  fetchCurrentUser,
+  logout,
+} from "@/src/features/auth/session.client";
 import type { AuthUser } from "@/src/features/auth/types";
-import { onAuthUnauthorized } from "@/src/lib/authUnauthorized";
+import { isProtectedPath } from "@/src/features/auth/routes";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -39,6 +44,7 @@ export function AuthProvider({
   initialUser,
   hasSessionCookie,
 }: AuthProviderProps) {
+  const pathname = usePathname();
   const [clientUser, setClientUser] = useState<AuthUser | null | undefined>(
     undefined,
   );
@@ -69,16 +75,39 @@ export function AuthProvider({
   }, []);
 
   const logoutUser = useCallback(async () => {
-    await logout();
-    setClientUser(null);
-    setIsAuthReady(true);
-    setIsAuthTransitioning(false);
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Unable to end the server session:", error);
+    } finally {
+      await clearSessionCookie();
+      setClientUser(null);
+      setIsAuthReady(true);
+      setIsAuthTransitioning(false);
+    }
   }, []);
 
-  useEffect(() => onAuthUnauthorized(() => setClientUser(null)), []);
-
   useEffect(() => {
+    // Keep the current browser auth state across public route navigation.
+    // Session validation is handled when a protected route is requested.
+    if (clientUser !== undefined) {
+      return;
+    }
+
     if (initialUser !== null) {
+      return;
+    }
+
+    if (!hasSessionCookie) {
+      setIsAuthReady(true);
+      return;
+    }
+
+    // Public pages must not make a browser auth request just because a cookie
+    // exists. The backend may expire that cookie on a 401 response. Protected
+    // routes are checked by the proxy before the page is rendered.
+    if (!isProtectedPath(pathname)) {
+      setIsAuthReady(true);
       return;
     }
 
@@ -95,7 +124,7 @@ export function AuthProvider({
     return () => {
       cancelled = true;
     };
-  }, [initialUser, hasSessionCookie]);
+  }, [clientUser, initialUser, hasSessionCookie, pathname]);
 
   const value = useMemo(
     () => ({

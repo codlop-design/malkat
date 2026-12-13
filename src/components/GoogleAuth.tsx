@@ -2,7 +2,7 @@
 
 import { GoogleLogin, useGoogleOAuth } from "@react-oauth/google";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 
 function GoogleAuthButton() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const auth = useAuth();
   const { scriptLoadedSuccessfully } = useGoogleOAuth();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -44,7 +45,14 @@ function GoogleAuthButton() {
     const result = await loginWithGoogle(credential);
     setLoading(false);
 
-    if (!(await completeLoginSuccess(auth, router, result))) {
+    if (
+      !(await completeLoginSuccess(
+        auth,
+        router,
+        result,
+        searchParams.get("next"),
+      ))
+    ) {
       toast.error(result.message);
     }
   }

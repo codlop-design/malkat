@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
+import { apiClient } from "@/src/lib/apiClient";
 
 type ApiResponse = {
   success?: boolean;
@@ -28,8 +28,6 @@ export async function changePassword(payload: {
   password_confirmation: string;
 }): Promise<ChangePasswordResult> {
   try {
-    await ensureCsrfCookie();
-
     const { data, status } = await apiClient.put<ApiResponse>(
       "/auth/change-password",
       payload,
