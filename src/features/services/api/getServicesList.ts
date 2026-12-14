@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import { mapServiceItem } from "@/src/features/products/mapCatalogItems";
 import type { ServiceCardProps } from "@/src/features/products/components/cards/ServiceCard";
 import type {
@@ -31,7 +32,7 @@ export async function getServicesList(
     params.set("type_id", category);
   }
 
-  const response = (await fetcher<ServiceApiItem[]>(`/services?${params}`, {
+  const response = (await fetcher<ServiceApiItem[]>(`${CONTENT_API_ENDPOINTS.services}?${params}`, {
     next: { revalidate: SERVICE_TYPES_REVALIDATE_SECONDS },
   })) as ServicesListApiResponse | null;
 

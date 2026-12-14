@@ -1,3 +1,4 @@
+import { AUTH_API_ENDPOINTS } from "@/src/constants/api";
 import type {
   PasswordResetResetResult,
   PasswordResetSendResult,
@@ -32,7 +33,7 @@ export async function sendPasswordResetEmail(
 
     const { data, status } = await apiClient.post<
       ApiResponse<{ verification_token?: string }>
-    >("/auth/password-reset/send", {
+    >(AUTH_API_ENDPOINTS.passwordResetSend, {
       channel: "email",
       email,
     });
@@ -70,7 +71,7 @@ export async function sendPasswordResetPhone(
 
     const { data, status } = await apiClient.post<
       ApiResponse<{ verification_token?: string }>
-    >("/auth/password-reset/send", {
+    >(AUTH_API_ENDPOINTS.passwordResetSend, {
       channel: "phone",
       phone_code: PHONE_CODE,
       phone,
@@ -110,7 +111,7 @@ export async function verifyPasswordResetOtp(
 
     const { data, status } = await apiClient.post<
       ApiResponse<{ reset_token?: string }>
-    >("/auth/password-reset/verify", {
+    >(AUTH_API_ENDPOINTS.passwordResetVerify, {
       verification_token: verificationToken,
       otp,
     });
@@ -149,7 +150,7 @@ export async function resetPasswordWithToken(
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<ApiResponse>(
-      "/auth/password-reset/reset",
+      AUTH_API_ENDPOINTS.passwordResetReset,
       {
         reset_token: resetToken,
         password,

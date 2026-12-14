@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import { fetcher } from "@/src/lib/fetch";
 import type { HomeContentApiData, HomeContentData } from "@/src/features/home/types";
 import { mapProductBundleDetails } from "@/src/features/products/mapBundleProducts";
@@ -55,7 +56,7 @@ function normalizeHomeContent(
 }
 
 export async function getHomeContent(): Promise<HomeContentData | null> {
-  const response = await fetcher<HomeContentApiData>("/home");
+  const response = await fetcher<HomeContentApiData>(CONTENT_API_ENDPOINTS.home);
 
   if (!response?.success) {
     return null;

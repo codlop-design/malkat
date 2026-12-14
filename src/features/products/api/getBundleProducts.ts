@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import "server-only";
 
 import {
@@ -46,7 +47,7 @@ export async function getBundleProductDetails(
   try {
     const { data, status } =
       await apiServer.get<BundleProductDetailsApiResponse>(
-        `/bundle-products/${slug}/details`,
+        PRODUCT_API_ENDPOINTS.bundleProductDetails(slug),
         { validateStatus: () => true },
       );
 
@@ -66,7 +67,7 @@ export async function getBundleProducts(
 ): Promise<ProductBundleListResult | null> {
   try {
     const { data, status } = await apiServer.get<BundleProductsApiResponse>(
-      "/bundle-products",
+      PRODUCT_API_ENDPOINTS.bundleProducts,
       {
         params: { page, per_page: 8 },
         validateStatus: () => true,

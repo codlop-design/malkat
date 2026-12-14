@@ -1,5 +1,7 @@
 "use server";
 
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
+
 import {
   partnershipSchema,
   type PartnershipFormValues,
@@ -40,7 +42,7 @@ export async function submitPartnershipRequestAction(
   formData.append("partnership_details", data.partnershipDetails);
 
   return postFormToApi(
-    `${API_URL}/partnership-requests`,
+    `${API_URL}${CONTENT_API_ENDPOINTS.partnershipRequests}`,
     {
       method: "POST",
       headers: {

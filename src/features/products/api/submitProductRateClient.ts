@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import axios from "axios";
 
 import { toOrderType } from "@/src/features/cart/lib/mapOrderType";
@@ -36,7 +37,7 @@ export async function submitProductRate(
     const { data, status } = await apiClient.post<{
       success?: boolean;
       message?: string;
-    }>("/rate", {
+    }>(PRODUCT_API_ENDPOINTS.rate, {
       type: toOrderType(payload.category),
       slug: payload.slug,
       rate: payload.rate,

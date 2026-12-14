@@ -82,6 +82,14 @@ export interface CourseQuizQuestionApi {
   id: number;
   question: string | null;
   image?: string | null;
+  category: "assessment" | "performance_task";
+  category_label?: string;
+  type: "choice" | "essay" | "image" | "audio" | "video" | "file";
+  type_label?: string;
+  requires_choices: boolean;
+  requires_student_upload: boolean;
+  student_hint?: string | null;
+  upload?: { accept: string; mimes: string[]; max_kilobytes: number } | null;
   answers: CourseQuizAnswerApi[];
 }
 
@@ -91,6 +99,25 @@ export interface CourseQuizApiPayload {
   passing_percentage: number;
   questions_count: number;
   questions: CourseQuizQuestionApi[];
+  last_attempt?: CourseQuizAttemptApi | null;
+}
+
+export interface CourseQuizAttemptApi {
+  id?: number;
+  score?: number;
+  total_questions?: number;
+  correct_answers?: number;
+  wrong_answers?: number;
+  passed?: boolean;
+  needs_review?: boolean;
+  status?: "pending" | "accepted" | "rejected" | string;
+  status_label?: string | null;
+  feedback?: string | null;
+  created_at?: string | null;
+  reviewed_at?: string | null;
+  reviewed_by_name?: string | null;
+  reviewed_by_type?: string | null;
+  snapshot?: CourseQuizSnapshotItemApi[];
 }
 
 export interface CourseQuizApiResponse {
@@ -109,16 +136,22 @@ export interface CourseQuizSnapshotAnswerApi {
 
 export interface CourseQuizSnapshotItemApi {
   question_id: number;
+  category?: "assessment" | "performance_task";
+  type?: "choice" | "essay" | "image" | "audio" | "video" | "file";
   question_text: string | null;
   image?: string | null;
   question_image?: string | null;
   user_answer_id?: number | null;
   correct_answer_id?: number | null;
   is_correct: boolean;
+  needs_review?: boolean;
+  text_answer?: string | null;
+  file?: string | null;
+  admin_comment?: string | null;
   answers: CourseQuizSnapshotAnswerApi[];
 }
 
-export interface CourseQuizSnapshotPayload {
+export interface CourseQuizSnapshotPayload extends CourseQuizAttemptApi {
   snapshot: CourseQuizSnapshotItemApi[];
 }
 
@@ -135,6 +168,13 @@ export interface CourseQuizSubmitApiResponse {
     passing_percentage: number;
     stage_passed?: boolean;
     certificate_url?: string | null;
+    needs_review?: boolean;
+    status?: "pending" | "accepted" | "rejected" | string;
+    status_label?: string | null;
+    feedback?: string | null;
+    created_at?: string | null;
+    reviewed_at?: string | null;
+    snapshot?: CourseQuizSnapshotItemApi[];
   };
 }
 

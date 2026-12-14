@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { apiClient } from "@/src/lib/apiClient";
 import {
   mapCourseStagesResponse,
@@ -8,7 +9,7 @@ import type { CourseStagesApiResponse } from "@/src/features/products/types/cour
 export async function getCourseStagesClient(
   slug: string,
 ): Promise<CourseStage[] | null> {
-  const endpoint = `/courses/${slug}/stages`;
+  const endpoint = PRODUCT_API_ENDPOINTS.courseStages(slug);
   const { data, status } = await apiClient.get<CourseStagesApiResponse>(
     endpoint,
     { validateStatus: () => true },

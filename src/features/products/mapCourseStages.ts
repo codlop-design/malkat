@@ -1,6 +1,7 @@
 import type {
   CourseCertificateResult,
   CourseLesson,
+  CourseQuizAttempt,
   CourseQuiz,
   CourseQuizLoadResult,
   CourseQuizReview,
@@ -9,6 +10,7 @@ import type {
 } from "@/src/features/products/data/courseStages";
 import type {
   CourseCertificateApiResponse,
+  CourseQuizAttemptApi,
   CourseQuizApiPayload,
   CourseQuizApiResponse,
   CourseQuizSnapshotPayload,
@@ -42,6 +44,34 @@ function mapLesson(lesson: CourseStageLessonApi, index: number): CourseLesson {
 
 function quizText(value: string | null | undefined, fallback = ""): string {
   return value?.trim() || fallback;
+}
+
+function mapQuizSnapshotQuestion(
+  item: CourseQuizSnapshotPayload["snapshot"][number],
+  index: number,
+): CourseQuiz["questions"][number] {
+  return {
+    id: item.question_id,
+    text: quizText(item.question_text, `السؤال ${index + 1}`),
+    image: item.image ?? item.question_image ?? null,
+    category: item.category ?? "assessment",
+    type: item.type ?? "choice",
+    typeLabel: item.type ?? "choice",
+    requiresStudentUpload: ["image", "audio", "video", "file"].includes(item.type ?? ""),
+    studentHint: null,
+    upload: null,
+    submittedText: item.text_answer ?? null,
+    submittedFile: item.file ?? null,
+    needsReview: item.needs_review === true,
+    adminComment: item.admin_comment ?? null,
+    answers: item.answers.map((answer) => ({
+      id: answer.id,
+      text: quizText(answer.answer_text),
+      image: answer.image ?? null,
+      isCorrect: answer.is_correct,
+      isSelected: answer.is_selected === true,
+    })),
+  };
 }
 
 export function mapCourseStagesResponse(
@@ -83,6 +113,16 @@ export function mapCourseQuizResponse(
     id: question.id,
     text: quizText(question.question, `السؤال ${index + 1}`),
     image: question.image ?? null,
+    category: question.category,
+    type: question.type,
+    typeLabel: question.type_label ?? question.type,
+    requiresStudentUpload: question.requires_student_upload,
+    studentHint: question.student_hint ?? null,
+    upload: question.upload ? {
+      accept: question.upload.accept,
+      mimes: question.upload.mimes,
+      maxKilobytes: question.upload.max_kilobytes,
+    } : null,
     answers: question.answers.map((answer) => ({
       id: answer.id,
       text: quizText(answer.answer),
@@ -98,6 +138,31 @@ export function mapCourseQuizResponse(
     totalQuestions: questions.length,
     passingPercentage: payload.passing_percentage,
     questions,
+    lastAttempt: payload.last_attempt ? mapCourseQuizAttempt(payload.last_attempt) : null,
+  };
+}
+
+function mapCourseQuizAttempt(payload: CourseQuizAttemptApi): CourseQuizAttempt {
+  const status = payload.status === "pending" || payload.status === "accepted" || payload.status === "rejected"
+    ? payload.status
+    : payload.needs_review
+      ? "pending"
+      : payload.passed === true
+        ? "accepted"
+        : payload.passed === false
+          ? "rejected"
+          : null;
+
+  return {
+    id: payload.id,
+    status,
+    statusLabel: payload.status_label ?? (status === "pending" ? "بانتظار المراجعة" : status === "accepted" ? "مقبولة" : status === "rejected" ? "مرجعة للتعديل" : ""),
+    feedback: payload.feedback ?? null,
+    createdAt: payload.created_at ?? null,
+    reviewedAt: payload.reviewed_at ?? null,
+    needsReview: payload.needs_review === true || status === "pending",
+    passed: payload.passed === true || status === "accepted",
+    questions: (payload.snapshot ?? []).map(mapQuizSnapshotQuestion),
   };
 }
 
@@ -119,6 +184,8 @@ export function mapCourseQuizSubmitResponse(
     message: payload.message ?? "",
     stagePassed: data?.stage_passed,
     certificateUrl: data?.certificate_url ?? null,
+    attempt: data ? mapCourseQuizAttempt(data) : null,
+    submittedQuestions: (data?.snapshot ?? []).map(mapQuizSnapshotQuestion),
   };
 }
 
@@ -133,18 +200,7 @@ export function mapCourseQuizSnapshotResponse(
   payload: CourseQuizSnapshotPayload,
 ): CourseQuizReview {
   const snapshot = payload.snapshot ?? [];
-  const questions = snapshot.map((item, index) => ({
-    id: item.question_id,
-    text: quizText(item.question_text, `السؤال ${index + 1}`),
-    image: item.image ?? item.question_image ?? null,
-    answers: item.answers.map((answer) => ({
-      id: answer.id,
-      text: quizText(answer.answer_text),
-      image: answer.image ?? null,
-      isCorrect: answer.is_correct,
-      isSelected: answer.is_selected === true,
-    })),
-  }));
+  const questions = snapshot.map(mapQuizSnapshotQuestion);
 
   const selections: Record<number, number> = {};
   for (const item of snapshot) {
@@ -174,6 +230,7 @@ export function mapCourseQuizSnapshotResponse(
     score,
     passed: true,
     passingPercentage: 50,
+    attempt: mapCourseQuizAttempt(payload),
   };
 }
 

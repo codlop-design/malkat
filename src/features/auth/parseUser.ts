@@ -1,6 +1,8 @@
 import type { AuthUser } from "@/src/features/auth/types";
 
-export const USER_PATH = "/auth/user";
+import { AUTH_API_ENDPOINTS } from "@/src/constants/api";
+
+export const USER_PATH = AUTH_API_ENDPOINTS.user;
 
 export function parseAuthUser(data: unknown): AuthUser | null {
   if (!data || typeof data !== "object") {

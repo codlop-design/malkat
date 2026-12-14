@@ -10,12 +10,6 @@ import {
 } from "@/src/lib/serverApiHeaders";
 
 async function resolveApiServerBaseUrl(): Promise<string> {
-  const authApiBase = process.env.NEXT_PUBLIC_AUTH_API_URL?.replace(/\/$/, "");
-
-  if (authApiBase?.startsWith("/")) {
-    return `${await getRequestSiteUrl()}${authApiBase}`;
-  }
-
   return process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 }
 

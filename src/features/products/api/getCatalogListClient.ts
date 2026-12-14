@@ -1,4 +1,4 @@
-import { CATALOG_API_ENDPOINTS } from "@/src/features/products/api/catalogEndpoints";
+import { CATALOG_API_ENDPOINTS } from "@/src/constants/api";
 import { mapCatalogItems } from "@/src/features/products/mapCatalogItems";
 import type { CatalogListItem } from "@/src/features/products/data/catalogRegistry";
 import type { CatalogSectionKey } from "@/src/features/products/types";

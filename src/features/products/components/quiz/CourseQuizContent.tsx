@@ -15,6 +15,7 @@ import {
   type CourseQuizAnswerPayload,
 } from "@/src/features/products/api/getCourseQuizClient";
 import QuizResultModal from "@/src/features/products/components/quiz/QuizResultModal";
+import CoursePerformanceTaskView from "@/src/features/products/components/quiz/CoursePerformanceTaskView";
 import type {
   CourseQuiz,
   CourseQuizLoadResult,
@@ -76,6 +77,7 @@ function reviewToQuiz(
     totalQuestions: review.review.totalQuestions,
     passingPercentage: review.review.passingPercentage,
     questions: review.review.questions,
+    lastAttempt: review.review.attempt,
   };
 }
 
@@ -130,6 +132,8 @@ export default function CourseQuizContent({
   const [selections, setSelections] = useState<Record<number, number>>(() =>
     hasServerReview ? hasServerReview.review.selections : {},
   );
+  const [textAnswers, setTextAnswers] = useState<Record<number, string>>({});
+  const [fileAnswers, setFileAnswers] = useState<Record<number, File>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(() =>
     Boolean(hasServerReview),
@@ -173,10 +177,24 @@ export default function CourseQuizContent({
   ]);
 
   const totalQuestions = quiz?.questions.length ?? 0;
+  const performanceQuestions = quiz?.questions.filter((question) => question.category === "performance_task") ?? [];
+  const assessmentQuestions = quiz?.questions.filter((question) => question.category === "assessment") ?? [];
+  const hasPerformanceTasks = performanceQuestions.length > 0;
+  const performanceAttempt = result?.attempt ?? review?.attempt ?? quiz?.lastAttempt ?? null;
+  const performanceTaskIsEditable = !isReviewMode && (
+    !isSubmitted || performanceAttempt?.status === "rejected"
+  );
 
   const allAnswered =
     quiz != null &&
-    quiz.questions.every((question) => selections[question.id] != null);
+    quiz.questions.every((question) => {
+      if (question.type === "choice") return selections[question.id] != null;
+      if (question.type === "essay") return Boolean(textAnswers[question.id]?.trim());
+      if (["image", "audio", "video", "file"].includes(question.type)) {
+        return fileAnswers[question.id] != null;
+      }
+      return false;
+    });
 
   const nextLessonHref = useMemo(() => {
     if (nextLessonTarget) {
@@ -197,8 +215,7 @@ export default function CourseQuizContent({
 
   const breadcrumbs = useMemo(
     () => [
-      { label: "الرئيسية", href: "/" },
-      { label: "المنتجات", href: "/bundle-products" },
+      { label: "برامجي", href: "/profile?tab=programs" },
       { label: courseTitle, href: returnTo },
       { label: isReviewMode ? "مراجعة الاختبار" : stageTitle },
     ],
@@ -217,12 +234,12 @@ export default function CourseQuizContent({
   async function handleSubmit() {
     if (!quiz || !allAnswered || isSubmitted || isReviewMode) return;
 
-    const payload: CourseQuizAnswerPayload[] = quiz.questions.map(
-      (question) => ({
-        question_id: question.id,
-        answer_id: selections[question.id],
-      }),
-    );
+    const payload: CourseQuizAnswerPayload[] = quiz.questions.map((question) => ({
+      question_id: question.id,
+      ...(question.type === "choice" ? { answer_id: selections[question.id] } : {}),
+      ...(question.type === "essay" ? { text_answer: textAnswers[question.id] } : {}),
+      ...(question.requiresStudentUpload ? { file: fileAnswers[question.id] } : {}),
+    }));
 
     setIsSubmitting(true);
     const submitResult = await submitCourseQuizClient(
@@ -233,8 +250,6 @@ export default function CourseQuizContent({
     );
     setIsSubmitting(false);
 
-    setIsSubmitted(true);
-
     if (!submitResult) {
       setResult({
         passed: false,
@@ -244,9 +259,13 @@ export default function CourseQuizContent({
         totalQuestions,
         passingPercentage: quiz.passingPercentage,
         message: "تعذر إرسال الإجابات. حاول مرة أخرى.",
+        attempt: null,
+        submittedQuestions: [],
       });
       return;
     }
+
+    setIsSubmitted(true);
 
     setResult({
       ...submitResult,
@@ -268,6 +287,8 @@ export default function CourseQuizContent({
 
   function handleRetake() {
     setSelections({});
+    setTextAnswers({});
+    setFileAnswers({});
     setIsSubmitted(false);
     setResult(null);
   }
@@ -306,22 +327,61 @@ export default function CourseQuizContent({
               </div>
             ) : (
               <>
+                {hasPerformanceTasks ? (
+                  <CoursePerformanceTaskView
+                    title={performanceQuestions.length === 1 ? performanceQuestions[0].text : quiz.title}
+                    questions={performanceQuestions}
+                    attempt={performanceAttempt}
+                    selectedFiles={fileAnswers}
+                    isEditable={performanceTaskIsEditable}
+                    isSubmitting={isSubmitting}
+                    canSubmit={allAnswered}
+                    submitError={!isSubmitted && result?.attempt === null ? result.message : null}
+                    onFileChange={(questionId, file) => setFileAnswers((current) => {
+                      const next = { ...current };
+                      if (file) next[questionId] = file;
+                      else delete next[questionId];
+                      return next;
+                    })}
+                    onSubmit={() => void handleSubmit()}
+                    onBack={() => router.push(returnTo)}
+                  />
+                ) : null}
+
+                {assessmentQuestions.length > 0 ? <>
                 {isReviewMode && review ? (
-                  <div className="mb-6 space-y-3">
-                    {review.message ? (
-                      <p className="rounded-xl bg-[#E8F7EF] px-4 py-3 text-sm text-[#22A06B]">
-                        {review.message}
-                      </p>
-                    ) : null}
-                    <p className="text-sm text-[#454545]">
-                      لقد حصلت على {review.correctAnswers}/
-                      {review.totalQuestions} · نسبة النجاح: {review.score}%
-                    </p>
+                  <div className="mb-6 rounded-xl border border-[#dce7e3] bg-white p-4 shadow-sm sm:p-5">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex shrink-0 items-center gap-5 rounded-lg border border-[#e1ebe7] bg-[#f5faf8] px-4 py-3 text-center">
+                        <div><span className="block text-[10px] text-[#69726f]">النسبة</span><b className="text-base text-[#087c6b]">{review.score}%</b></div>
+                        <span className="h-8 w-px bg-[#d5e2dd]" />
+                        <div><span className="block text-[10px] text-[#69726f]">الدرجة النهائية</span><b className="text-base text-[#087c6b]">{review.correctAnswers} / {review.totalQuestions}</b></div>
+                      </div>
+                      <div className="text-right">
+                        <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
+                          <h2 className="text-sm font-bold text-[#181d1c]">نتيجة الاختبار</h2>
+                          <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${review.passed ? "bg-[#d9f6e7] text-[#087c55]" : "bg-[#fde7e5] text-[#a42b2b]"}`}>
+                            {review.passed ? "تم التصحيح · ناجح" : "تمت المراجعة"}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-[#69726f]">{review.message || "تم تصحيح إجاباتك، ويمكنك مراجعة التفاصيل بالأسفل."}</p>
+                      </div>
+                    </div>
+                    <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#e7efeb]" role="progressbar" aria-label="نتيجة الاختبار" aria-valuemin={0} aria-valuemax={100} aria-valuenow={review.score}>
+                      <span className="block h-full rounded-full bg-[#008075]" style={{ width: `${Math.max(0, Math.min(100, review.score))}%` }} />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                      <span className="text-[#69726f]">الحد الأدنى للنجاح: {review.passingPercentage}%</span>
+                      <span className="flex gap-2 font-medium">
+                        <span className="rounded-full bg-[#d9f6e7] px-2.5 py-1 text-[#087c55]">✓ {review.correctAnswers} إجابات صحيحة</span>
+                        <span className="rounded-full bg-[#fde7e5] px-2.5 py-1 text-[#a42b2b]">× {Math.max(0, review.totalQuestions - review.correctAnswers)} إجابات خاطئة</span>
+                      </span>
+                    </div>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-[#454545]">
-                      يتكون الإختبار التقييمي من {totalQuestions} أسئلة
+                      يتكون الإختبار التقييمي من {assessmentQuestions.length} أسئلة
                     </p>
                     <p className="text-sm text-[#454545]">
                       لتجاوز الاختبار عليك الحصول على {quiz.passingPercentage}%
@@ -338,35 +398,34 @@ export default function CourseQuizContent({
                 </div>
 
                 <div className="mt-8 flex flex-col gap-6">
-                  {quiz.questions.map((question, index) => (
+                  {assessmentQuestions.map((question, index) => (
                     <div
                       key={question.id}
-                      className="rounded-2xl bg-[#EAF7F6] p-5 md:p-6"
+                      dir="rtl"
+                      className="flex flex-col gap-4 rounded-2xl border border-[#e1e9e6] bg-white p-5 shadow-[0_1px_1px_rgba(0,0,0,0.05)] md:gap-5 md:p-6"
                     >
-                      <div className="flex items-center gap-4">
-                        {question.image ? (
-                          <Image
-                            src={question.image}
-                            alt={question.text}
-                            width={100}
-                            height={100}
-                            className={quizImageClassName}
-                          />
-                        ) : null}
-                        <div className="flex min-w-0 flex-col gap-3">
-                          <p className="shrink-0 text-sm font-medium text-primary">
-                            السؤال {index + 1}
+                      <div className="flex flex-col items-start gap-1 text-right">
+                        <p className="text-xs font-semibold text-[#00655c]">
+                          السؤال {index + 1} • {question.type === "choice" ? "اختيار من متعدد" : "سؤال مقالي"}
+                        </p>
+                        {shouldShowQuizText(question.text) ? (
+                          <p className="text-xl font-bold leading-9 text-[#181d1c] md:text-2xl">
+                            {question.text}
                           </p>
-                          {shouldShowQuizText(question.text) ? (
-                            <p className="text-base font-bold text-black md:text-lg">
-                              {question.text}
-                            </p>
-                          ) : null}
-                        </div>
+                        ) : null}
                       </div>
+                      {question.image ? (
+                        <Image
+                          src={question.image}
+                          alt={question.text}
+                          width={100}
+                          height={100}
+                          className={quizImageClassName}
+                        />
+                      ) : null}
 
-                      <div className="mt-5 flex flex-col gap-3">
-                        {question.answers.map((answer) => {
+                      <div className="flex flex-col gap-4">
+                        {question.type === "choice" ? question.answers.map((answer) => {
                           const isSelected =
                             selections[question.id] === answer.id ||
                             (isReviewMode && answer.isSelected === true);
@@ -379,7 +438,8 @@ export default function CourseQuizContent({
                           return (
                             <label
                               key={answer.id}
-                              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm text-[#454545] transition-colors ${
+                              dir="rtl"
+                              className={`flex w-full items-center gap-4 rounded-xl border border-[#bdc9c6] px-4 py-4 text-right text-base text-[#181d1c] transition-colors ${
                                 isSubmitted || isReviewMode
                                   ? "cursor-default"
                                   : "cursor-pointer"
@@ -425,13 +485,54 @@ export default function CourseQuizContent({
                               ) : null}
                             </label>
                           );
-                        })}
+                        }) : null}
+                        {!isReviewMode && !isSubmitted && question.type === "essay" ? (
+                          <textarea
+                            value={textAnswers[question.id] ?? ""}
+                            onChange={(event) => setTextAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
+                            maxLength={5000}
+                            rows={5}
+                            placeholder="اكتب إجابتك هنا"
+                            aria-label={`إجابة السؤال ${index + 1}`}
+                            className="w-full rounded-lg border border-[#d9e5e4] bg-white p-4 text-right text-sm text-[#434847] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                          />
+                        ) : null}
+                        {isReviewMode && question.type === "essay" ? (
+                          <div className="rounded-lg border border-[#d9e5e4] bg-[#f6faf9] p-4 text-right text-sm leading-7 text-[#434847]">
+                            {question.submittedText || "لم يتم حفظ إجابة نصية لهذه المحاولة."}
+                          </div>
+                        ) : null}
+                        {!isReviewMode && !isSubmitted && question.requiresStudentUpload ? (
+                          <div className="rounded-xl border-2 border-dashed border-[#d9e5e4] bg-[#f6faf9] p-6 text-right">
+                            {question.studentHint ? <p className="mb-4 text-sm text-[#454545]">{question.studentHint}</p> : null}
+                            <input
+                              type="file"
+                              accept={question.upload?.accept}
+                              required
+                              aria-label={`ملف إجابة السؤال ${index + 1} (${question.typeLabel})`}
+                              onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                if (!file) return;
+                                const maxBytes = (question.upload?.maxKilobytes ?? 51200) * 1024;
+                                if (file.size > maxBytes) {
+                                  event.currentTarget.value = "";
+                                  setFileAnswers((current) => { const next = { ...current }; delete next[question.id]; return next; });
+                                  return;
+                                }
+                                setFileAnswers((current) => ({ ...current, [question.id]: file }));
+                              }}
+                              className="block w-full rounded-lg border border-[#d9e5e4] bg-white p-3 text-sm text-[#454545] file:ml-3 file:rounded-lg file:border-0 file:bg-[#E0F5F3] file:px-4 file:py-2 file:font-medium file:text-primary"
+                            />
+                            {fileAnswers[question.id] ? <p className="mt-2 text-xs text-[#3e4947]">{fileAnswers[question.id].name}</p> : null}
+                            {question.upload?.maxKilobytes ? <p className="mt-2 text-xs text-[#717171]">الحد الأقصى: {Math.ceil(question.upload.maxKilobytes / 1024)} ميجابايت</p> : null}
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                {isReviewMode ? (
+                {!hasPerformanceTasks && isReviewMode ? (
                   <div className="mt-8 flex justify-end">
                     <Button
                       type="button"
@@ -439,10 +540,10 @@ export default function CourseQuizContent({
                       className="h-11 min-w-40 px-8"
                       onClick={() => router.push(returnTo)}
                     >
-                      العودة إلى البرنامج
+                      العودة لصفحة المرحلة
                     </Button>
                   </div>
-                ) : !isSubmitted ? (
+                ) : !hasPerformanceTasks && !isSubmitted ? (
                   <div className="mt-8 flex justify-end">
                     <Button
                       type="button"
@@ -454,13 +555,14 @@ export default function CourseQuizContent({
                     </Button>
                   </div>
                 ) : null}
+                </> : null}
               </>
             )}
           </div>
         </div>
       </div>
 
-      {isSubmitted && result && !isReviewMode ? (
+      {isSubmitted && result && !isReviewMode && !hasPerformanceTasks ? (
         <QuizResultModal
           userName={userName}
           stageTitle={stageTitle}

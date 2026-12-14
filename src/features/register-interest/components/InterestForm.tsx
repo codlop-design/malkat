@@ -16,13 +16,16 @@ import {
   type InterestFormValues,
 } from "@/src/features/register-interest/schemas/interestSchema";
 import type { RegisterInterestFormOptions } from "@/src/features/register-interest/types";
+import type { z } from "zod";
 
 const textareaClassName =
   "w-full min-h-[140px] resize-none rounded-xl border border-[#E5E5E5] bg-white p-3 text-sm text-[#717171] outline-none transition-colors placeholder:text-[#717171] focus:border-primary disabled:cursor-not-allowed disabled:opacity-60";
 
+type InterestFormInput = z.input<typeof interestSchema>;
+
 function buildDefaultValues(
   applicantType: InterestFormValues["interested_applicant_types"],
-): InterestFormValues {
+): InterestFormInput {
   const shared = { name: "", phone: "", email: "", message: "" };
 
   if (applicantType === "organization") {
@@ -30,6 +33,10 @@ function buildDefaultValues(
       interested_applicant_types: "organization",
       organization_type_id: "",
       parternes_type_id: "",
+      region: "",
+      course_slugs: [],
+      teachers_count: "",
+      students_count: "",
       ...shared,
     };
   }
@@ -46,6 +53,7 @@ export default function InterestForm({
   applicantTypes,
   organizationTypes,
   partnershipTypes,
+  courses,
 }: InterestFormProps) {
   const defaultApplicantType =
     applicantTypes.find((t) => t.key === "organization")?.key ??
@@ -63,7 +71,7 @@ export default function InterestForm({
     reset,
     getValues,
     formState: { errors, isSubmitting },
-  } = useForm<InterestFormValues>({
+  } = useForm<InterestFormInput, unknown, InterestFormValues>({
     resolver: zodResolver(interestSchema),
     defaultValues,
   });
@@ -76,6 +84,7 @@ export default function InterestForm({
 
   const organizationTypeOptions = mapLookupOptions(organizationTypes);
   const partnershipTypeOptions = mapLookupOptions(partnershipTypes);
+  const courseOptions = courses.filter((course) => course.slug).map((course) => ({ value: course.slug!, label: course.title }));
 
   async function onSubmit(values: InterestFormValues) {
     const result = await submitFormWithNetworkCheck(() =>
@@ -111,31 +120,32 @@ export default function InterestForm({
             name="interested_applicant_types"
             control={control}
             render={({ field }) => (
-              <div className="flex flex-wrap gap-6">
+              <div className="flex flex-wrap justify-start gap-2">
                 {applicantTypes.map(({ key, label }) => (
                   <label
                     key={key}
-                    className="flex cursor-pointer items-center gap-2.5 text-sm text-[#454545]"
+                    className={`flex min-w-[100px] cursor-pointer items-center justify-between gap-3 rounded-[10px] border px-4 py-2.5 text-sm transition-colors ${field.value === key ? "border-[#008075] bg-[#f0f7f5] font-semibold text-[#181d1c]" : "border-[#d3dfdb] bg-white text-[#454545] hover:bg-[#f8faf9]"}`}
                   >
+                    <span>{label}</span>
                     <input
                       type="radio"
                       value={key}
                       checked={field.value === key}
                       onChange={() => {
-                        const { phone, email, message } = getValues();
+                        const current = getValues();
                         reset({
                           ...buildDefaultValues(
                             key as InterestFormValues["interested_applicant_types"],
                           ),
-                          phone,
-                          email,
-                          message: message ?? "",
+                          name: current.name,
+                          phone: current.phone,
+                          email: current.email,
+                          message: current.message,
                         });
                       }}
                       disabled={isSubmitting}
-                      className="size-4 accent-primary"
+                      className="size-4 accent-[#008075]"
                     />
-                    <span>{label}</span>
                   </label>
                 ))}
               </div>
@@ -215,7 +225,23 @@ export default function InterestForm({
                 />
               )}
             />
+            <InputField label="المنطقة *" type="text" placeholder="اختر المنطقة" error={"region" in errors ? errors.region?.message : undefined} disabled={isSubmitting} {...register("region")} />
           </div>
+        ) : null}
+
+        {isOrganization ? (
+          <>
+            <div>
+              <Controller name="course_slugs" control={control} render={({ field }) => (
+                <SelectField label="البرامج المطلوبة *" placeholder={courseOptions.length ? "اختر البرنامج" : "لا توجد برامج متاحة"} options={courseOptions} value={field.value?.[0]} onValueChange={(slug) => field.onChange([slug])} disabled={isSubmitting || courseOptions.length === 0} />
+              )} />
+              {"course_slugs" in errors && errors.course_slugs?.message ? <p className="mt-1.5 text-sm text-red-600">{errors.course_slugs.message}</p> : null}
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <InputField label="عدد المعلمين *" type="number" min={1} max={10000} placeholder="مثال: 12" error={"teachers_count" in errors ? errors.teachers_count?.message : undefined} disabled={isSubmitting} {...register("teachers_count")} />
+              <InputField label="عدد الطلاب *" type="number" min={1} max={10000} placeholder="مثال: 150" error={"students_count" in errors ? errors.students_count?.message : undefined} disabled={isSubmitting} {...register("students_count")} />
+            </div>
+          </>
         ) : null}
 
         <div>

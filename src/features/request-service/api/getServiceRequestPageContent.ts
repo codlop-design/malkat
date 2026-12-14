@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import { fetcher } from "@/src/lib/fetch";
 import type {
   ServiceRequestPageApiData,
@@ -19,7 +20,7 @@ function pickSection(
 
 export async function getServiceRequestPageContent(): Promise<ServiceRequestPageContent | null> {
   const response = await fetcher<ServiceRequestPageApiData>(
-    "/service-request-page",
+    CONTENT_API_ENDPOINTS.serviceRequestPage,
   );
 
   if (!response?.success) {

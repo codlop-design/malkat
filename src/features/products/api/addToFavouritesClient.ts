@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import axios from "axios";
 
 import { toOrderType } from "@/src/features/cart/lib/mapOrderType";
@@ -84,7 +85,7 @@ async function postFavouriteToggle(
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<FavouriteApiBody>(
-      "/favourites/toggle",
+      PRODUCT_API_ENDPOINTS.favouriteToggle,
       formData,
       { validateStatus: () => true },
     );

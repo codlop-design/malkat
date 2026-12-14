@@ -1,5 +1,7 @@
 "use server";
 
+import { REGISTER_INTEREST_API_ENDPOINTS } from "@/src/constants/api";
+
 import {
   interestSchema,
   type InterestFormValues,
@@ -38,9 +40,13 @@ export async function submitUserInterestAction(
   if (data.interested_applicant_types === "organization") {
     formData.append("organization_type_id", data.organization_type_id);
     formData.append("parternes_type_id", data.parternes_type_id);
+    formData.append("region", data.region);
+    data.course_slugs.forEach((slug, index) => formData.append(`course_slugs[${index}]`, slug));
+    formData.append("teachers_count", String(data.teachers_count));
+    formData.append("students_count", String(data.students_count));
   }
 
-  return postFormToApi(`${API_URL}/user-interests`, { method: "POST", body: formData }, {
+  return postFormToApi(`${API_URL}${REGISTER_INTEREST_API_ENDPOINTS.submit}`, { method: "POST", body: formData }, {
     successMessage: "تم إرسال طلبك بنجاح",
     fallbackErrorMessage: "تعذر إرسال الطلب، حاول مرة أخرى",
   });

@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { apiClient } from "@/src/lib/apiClient";
 import { mapCatalogItems } from "@/src/features/products/mapCatalogItems";
 import type { CatalogSectionKey } from "@/src/features/products/types";
@@ -15,19 +16,12 @@ type FavouritesApiResponse = {
       };
 };
 
-const FAVOURITES_ENDPOINT: Record<CatalogSectionKey, string> = {
-  books: "/favourites/books",
-  courses: "/favourites/courses",
-  services: "/favourites/services",
-  activities: "/favourites/activities",
-  // API calls them evidences; UI calls them guides.
-  guides: "/favourites/evidences",
-};
+
 
 export async function getFavourites(
   category: CatalogSectionKey,
 ): Promise<CatalogListItem[]> {
-  const endpoint = FAVOURITES_ENDPOINT[category];
+  const endpoint = PRODUCT_API_ENDPOINTS.favouriteList[category];
   const { data, status } = await apiClient.get<FavouritesApiResponse>(endpoint, {
     validateStatus: () => true,
   });

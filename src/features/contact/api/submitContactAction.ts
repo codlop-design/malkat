@@ -1,5 +1,7 @@
 "use server";
 
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
+
 import {
   contactSchema,
   type ContactFormValues,
@@ -35,7 +37,7 @@ export async function submitContactAction(
   formData.append("message", parsed.data.message);
 
   return postFormToApi(
-    `${API_URL}/contact-us`,
+    `${API_URL}${CONTENT_API_ENDPOINTS.contact}`,
     {
       method: "POST",
       headers: {

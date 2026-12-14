@@ -1,6 +1,6 @@
 import "server-only";
 
-import { CATALOG_API_ENDPOINTS } from "@/src/features/products/api/catalogEndpoints";
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { CATALOG_REVALIDATE_SECONDS } from "@/src/features/products/api/catalogList.types";
 import { getServerApiFetchOptions } from "@/src/lib/serverApiHeaders";
 import {
@@ -22,13 +22,11 @@ export async function getProductDetails(
   category: CatalogSectionKey,
   slug: string,
 ): Promise<ProductDetailView | null> {
-  const endpoint = CATALOG_API_ENDPOINTS[category];
-
   try {
     const fetchOptions = await getServerApiFetchOptions(CATALOG_REVALIDATE_SECONDS);
 
     const response = await fetch(
-      `${API_URL}${endpoint}/${slug}/details`,
+      `${API_URL}${PRODUCT_API_ENDPOINTS.productDetails(category, slug)}`,
       fetchOptions,
     );
 

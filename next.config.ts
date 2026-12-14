@@ -2,17 +2,20 @@ import type { NextConfig } from "next";
 
 const IMAGE_ORIGIN =
   process.env.NEXT_PUBLIC_IMAGE_ORIGIN ?? "malkat-dashboard.codlop.sa";
+const REMOTE_IMAGE_HOSTS = Array.from(
+  new Set([IMAGE_ORIGIN, "malkat-dashboard.codlop.sa"]),
+);
 
 const nextConfig: NextConfig = {
   images: {
     // Next.js blocks private IP fetches by default; allow Laravel's local image host only in dev.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: IMAGE_ORIGIN,
+      ...REMOTE_IMAGE_HOSTS.map((hostname) => ({
+        protocol: "https" as const,
+        hostname,
         pathname: "/**",
-      },
+      })),
       {
         protocol: "http",
         hostname: "localhost",
