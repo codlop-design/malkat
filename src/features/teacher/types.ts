@@ -12,8 +12,10 @@ export type TeacherQualificationStatus =
 
 export type TeacherQualificationItem = {
   slug: string;
+  title?: string | null;
   type: string | null;
   file_url: string | null;
+  value?: string | null;
   status: TeacherQualificationStatus;
   status_label: string;
   rejection_reason: string | null;
