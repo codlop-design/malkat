@@ -13,14 +13,21 @@ import type {
   CourseQuizSubmitApiResponse,
 } from "@/src/features/products/types/courseStagesApi";
 
+export type StageExamCategory = "assessment" | "performance_task";
+
 export async function getCourseQuizClient(
   slug: string,
   lessonId: number,
-  target: "lesson" | "content" = "lesson",
+  target: "lesson" | "content" | "stageExam" | "finalExam" = "lesson",
+  category?: StageExamCategory,
 ): Promise<CourseQuizLoadResult | null> {
   const endpoint = target === "content"
     ? PRODUCT_API_ENDPOINTS.courseContentQuiz(slug, lessonId)
-    : PRODUCT_API_ENDPOINTS.courseLessonQuiz(slug, lessonId);
+      : target === "stageExam"
+      ? `${PRODUCT_API_ENDPOINTS.stageExam(slug, lessonId)}${category ? `?category=${category}` : ""}`
+      : target === "finalExam"
+        ? PRODUCT_API_ENDPOINTS.courseFinalExam(slug)
+      : PRODUCT_API_ENDPOINTS.courseLessonQuiz(slug, lessonId);
   const { data, status } = await apiClient.get<CourseQuizApiResponse>(
     endpoint,
     { validateStatus: () => true },
@@ -56,7 +63,8 @@ export async function submitCourseQuizClient(
   slug: string,
   lessonId: number,
   answers: CourseQuizAnswerPayload[],
-  target: "lesson" | "content" = "lesson",
+  target: "lesson" | "content" | "stageExam" | "finalExam" = "lesson",
+  category?: StageExamCategory,
 ): Promise<CourseQuizSubmitResult | null> {
   await ensureCsrfCookie();
 
@@ -83,12 +91,17 @@ export async function submitCourseQuizClient(
 
   const endpoint = target === "content"
     ? PRODUCT_API_ENDPOINTS.courseContentQuizSubmit(slug, lessonId)
-    : PRODUCT_API_ENDPOINTS.courseLessonQuizSubmit(slug, lessonId);
+    : target === "stageExam"
+      ? PRODUCT_API_ENDPOINTS.submitStageExam(slug, lessonId)
+      : target === "finalExam"
+        ? PRODUCT_API_ENDPOINTS.submitCourseFinalExam(slug)
+      : PRODUCT_API_ENDPOINTS.courseLessonQuizSubmit(slug, lessonId);
 
   console.log("[CourseQuiz] submit request", {
     slug,
     lessonId,
     target,
+    category,
     url: endpoint,
     body: requestBody,
   });
@@ -99,9 +112,9 @@ export async function submitCourseQuizClient(
     { validateStatus: () => true },
   );
 
-  console.log("[CourseQuiz] submit response", {
-    status,
-    raw: data,
+  console.log("[CourseQuiz] backend submit response", {
+    httpStatus: status,
+    body: data,
   });
 
   if (status >= 400 || data?.success === false) {
