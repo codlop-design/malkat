@@ -1,3 +1,4 @@
+import { AUTH_API_ENDPOINTS } from "@/src/constants/api";
 import axios from "axios";
 
 import { parseAuthUser } from "@/src/features/auth/parseUser";
@@ -35,7 +36,7 @@ export async function updateProfile(payload: {
   try {
     await ensureCsrfCookie();
 
-    const { data, status } = await apiClient.put<ApiResponse>("/auth/profile", payload, {
+    const { data, status } = await apiClient.put<ApiResponse>(AUTH_API_ENDPOINTS.profile, payload, {
       validateStatus: () => true,
     });
 

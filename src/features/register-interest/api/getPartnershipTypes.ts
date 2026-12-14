@@ -1,8 +1,9 @@
+import { REGISTER_INTEREST_API_ENDPOINTS } from "@/src/constants/api";
 import { fetcher } from "@/src/lib/fetch";
 import type { LookupOption } from "@/src/features/register-interest/types";
 
 export async function getPartnershipTypes(): Promise<LookupOption[]> {
-  const response = await fetcher<LookupOption[]>("/parternes-types");
+  const response = await fetcher<LookupOption[]>(REGISTER_INTEREST_API_ENDPOINTS.partnershipTypes);
 
   if (!response?.success) {
     return [];

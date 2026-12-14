@@ -55,7 +55,29 @@ export type CourseQuizQuestion = {
   id: number;
   text: string;
   image: string | null;
+  category: "assessment" | "performance_task";
+  type: "choice" | "essay" | "image" | "audio" | "video" | "file";
+  typeLabel: string;
+  requiresStudentUpload: boolean;
+  studentHint: string | null;
+  upload: { accept: string; mimes: string[]; maxKilobytes: number } | null;
+  submittedText?: string | null;
+  submittedFile?: string | null;
+  needsReview?: boolean;
+  adminComment?: string | null;
   answers: CourseQuizAnswer[];
+};
+
+export type CourseQuizAttempt = {
+  id?: number;
+  status: "pending" | "accepted" | "rejected" | null;
+  statusLabel: string;
+  feedback: string | null;
+  createdAt: string | null;
+  reviewedAt: string | null;
+  needsReview: boolean;
+  passed: boolean;
+  questions: CourseQuizQuestion[];
 };
 
 export type CourseQuiz = {
@@ -64,6 +86,7 @@ export type CourseQuiz = {
   totalQuestions: number;
   passingPercentage: number;
   questions: CourseQuizQuestion[];
+  lastAttempt: CourseQuizAttempt | null;
 };
 
 export type CourseQuizReview = {
@@ -76,6 +99,7 @@ export type CourseQuizReview = {
   score: number;
   passed: boolean;
   passingPercentage: number;
+  attempt: CourseQuizAttempt;
 };
 
 export type CourseQuizLoadResult =
@@ -93,6 +117,8 @@ export type CourseQuizSubmitResult = {
   message: string;
   stagePassed?: boolean;
   certificateUrl?: string | null;
+  attempt: CourseQuizAttempt | null;
+  submittedQuestions: CourseQuizQuestion[];
 };
 
 export type CourseLessonDescription = {

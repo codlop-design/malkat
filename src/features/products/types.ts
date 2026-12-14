@@ -51,6 +51,13 @@ export function courseLessonQuizHref(slug: string, lessonId: number): string {
   return `/products/courses/${slug}/lessons/${lessonId}/quiz`;
 }
 
+export function courseLessonPerformanceTaskHref(
+  slug: string,
+  lessonId: number,
+): string {
+  return `/products/courses/${slug}/lessons/${lessonId}/performance-task`;
+}
+
 export function courseLessonDescriptionHref(
   slug: string,
   lessonId: number,

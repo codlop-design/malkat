@@ -1,3 +1,4 @@
+import { ORDER_API_ENDPOINTS } from "@/src/constants/api";
 import axios from "axios";
 
 import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
@@ -43,7 +44,7 @@ export async function placeFreeOrder(
 
     try {
       ({ data, status } = await apiClient.post<FreeOrderApiResponse>(
-        "/orders/free",
+        ORDER_API_ENDPOINTS.freeOrder,
         payload,
       ));
     } catch (error) {
@@ -55,7 +56,7 @@ export async function placeFreeOrder(
       // session token and retry once without treating it as a logout.
       await ensureCsrfCookie();
       ({ data, status } = await apiClient.post<FreeOrderApiResponse>(
-        "/orders/free",
+        ORDER_API_ENDPOINTS.freeOrder,
         payload,
       ));
     }

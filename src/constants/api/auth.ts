@@ -1,0 +1,17 @@
+export const AUTH_API_ENDPOINTS = {
+  csrfCookie: "/v2/sanctum/csrf-cookie",
+  login: "/v2/auth/login",
+  logout: "/v2/auth/logout",
+  user: "/v2/auth/user",
+  register: "/v2/auth/register",
+  profile: "/v2/auth/profile",
+  changePassword: "/v2/auth/change-password",
+  passwordResetSend: "/v2/auth/password-reset/send",
+  passwordResetVerify: "/v2/auth/password-reset/verify",
+  passwordResetReset: "/v2/auth/password-reset/reset",
+  otpSend: "/v2/auth/otp/send",
+  otpVerify: "/v2/auth/otp/verify",
+  studentCertificates: "/v2/student/certificates",
+  studentAssessments: "/v2/student/assessments",
+  studentCourses: "/v2/student/courses",
+} as const;

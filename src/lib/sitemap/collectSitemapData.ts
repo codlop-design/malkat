@@ -1,6 +1,7 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import type { MetadataRoute } from "next";
 
-import { CATALOG_API_ENDPOINTS } from "@/src/features/products/api/catalogEndpoints";
+import { CATALOG_API_ENDPOINTS } from "@/src/constants/api";
 import { CATALOG_SECTION_KEYS } from "@/src/features/products/data/categoryMeta";
 import {
   categoryListingHref,
@@ -89,7 +90,7 @@ async function getCatalogItemsByCategory(
 }
 
 async function getAllNewsItems(): Promise<NewsApiItem[]> {
-  return collectAllPaginated<NewsApiItem>("/news");
+  return collectAllPaginated<NewsApiItem>(CONTENT_API_ENDPOINTS.news);
 }
 
 const STATIC_ROUTES: Array<{

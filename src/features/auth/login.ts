@@ -1,3 +1,4 @@
+import { AUTH_API_ENDPOINTS } from "@/src/constants/api";
 import type {
   AuthUser,
   LoginResult,
@@ -21,11 +22,17 @@ type ApiResponse<T = unknown> = {
 
 async function login(payload: Record<string, string>): Promise<LoginResult> {
   try {
-    await ensureCsrfCookie();
+    const csrfToken = await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<ApiResponse<AuthUser>>(
-      "/auth/login",
+      AUTH_API_ENDPOINTS.login,
       payload,
+      {
+        withCredentials: true,
+        headers: {
+          "X-XSRF-TOKEN": csrfToken,
+        },
+      },
     );
 
     if (status >= 400 || !data.success) {
@@ -72,7 +79,7 @@ export async function sendOtp(phone: string): Promise<SendOtpResult> {
 
     const { data, status } = await apiClient.post<
       ApiResponse<{ verification_token?: string }>
-    >("/auth/otp/send", { phone_code: PHONE_CODE, phone });
+    >(AUTH_API_ENDPOINTS.otpSend, { phone_code: PHONE_CODE, phone });
 
     if (status >= 400 || !data.success) {
       return {
@@ -111,7 +118,7 @@ export async function verifyOtp(
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<ApiResponse<AuthUser>>(
-      "/auth/otp/verify",
+      AUTH_API_ENDPOINTS.otpVerify,
       {
         phone_code: PHONE_CODE,
         phone,

@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { apiClient } from "@/src/lib/apiClient";
 import type { CourseLessonDescription } from "@/src/features/products/data/courseStages";
 import type { CourseLessonDescriptionApiResponse } from "@/src/features/products/types/courseStagesApi";
@@ -8,7 +9,7 @@ export async function getCourseLessonDescriptionClient(
 ): Promise<CourseLessonDescription | null> {
   try {
     const { data, status } = await apiClient.get<CourseLessonDescriptionApiResponse>(
-      `/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/description`,
+      PRODUCT_API_ENDPOINTS.courseLessonDescription(slug, lessonId),
       { validateStatus: () => true },
     );
 

@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import {
   Award,
   BookOpen,
   Check,
-  ChevronDown,
   ChevronLeft,
   CirclePlay,
   ClipboardCheck,
@@ -15,7 +13,6 @@ import {
 
 import type { StudentCourseLearningData } from "@/src/features/products/api/getStudentCourseLearningData";
 import type { CourseStage } from "@/src/features/products/data/courseStages";
-import { getLessonStartMode } from "@/src/features/products/lib/courseLessonStart";
 
 const statusStyles: Record<string, string> = {
   completed: "bg-[#d3f7e8] text-[#00513e]",
@@ -34,9 +31,6 @@ export default function StudentCourseLearningPage({
   stages,
 }: StudentCourseLearningData) {
   const progress = safeProgress(course.progress_percentage);
-  const [expandedStage, setExpandedStage] = useState<number | null>(
-    stages.find((stage) => stage.isActive)?.id ?? null,
-  );
   const lastStage = stages.at(-1);
   const finalEvaluationPassed = lastStage?.exam?.isPassed === true;
   const finalEvaluationLocked = !lastStage?.exam || lastStage.exam.isLocked;
@@ -172,12 +166,6 @@ export default function StudentCourseLearningPage({
                   key={stage.id}
                   courseSlug={course.slug}
                   stage={stage}
-                  expanded={expandedStage === stage.id}
-                  onToggle={() =>
-                    setExpandedStage((current) =>
-                      current === stage.id ? null : stage.id,
-                    )
-                  }
                 />
               ))}
             </div>
@@ -244,13 +232,9 @@ export default function StudentCourseLearningPage({
 function CourseStageCard({
   courseSlug,
   stage,
-  expanded,
-  onToggle,
 }: {
   courseSlug: string;
   stage: CourseStage;
-  expanded: boolean;
-  onToggle: () => void;
 }) {
   const completed = stage.status === "completed";
   const locked = stage.status === "locked";
@@ -297,12 +281,7 @@ function CourseStageCard({
             : "border-[#d8e0dd]"
         }`}
       >
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={onToggle}
-          className="flex w-full flex-col gap-3 p-3 text-right sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5 sm:py-4"
-        >
+        <div className="flex w-full flex-col gap-3 p-3 text-right sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5 sm:py-4">
           <span className="min-w-0 flex-1">
             <span className="mb-1.5 flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-medium text-[#69726f]">
@@ -339,7 +318,8 @@ function CourseStageCard({
             ) : null}
           </span>
 
-          <span
+          <Link
+            href={`/student/courses/${encodeURIComponent(courseSlug)}/stages/${stage.id}#lesson-quizzes`}
             className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border px-3 text-xs font-semibold transition-colors sm:self-center ${
               locked
                 ? "border-[#d7e0dc] bg-[#f5f8f6] text-[#86918d]"
@@ -350,120 +330,8 @@ function CourseStageCard({
           >
             {locked ? <LockKeyhole className="size-3.5" /> : null}
             {buttonLabel}
-            <ChevronDown
-              aria-hidden="true"
-              className={`size-3.5 transition-transform ${expanded ? "rotate-180" : ""}`}
-            />
-          </span>
-        </button>
-
-        {expanded ? (
-          <div className="border-t border-[#e7ece9] bg-[#fbfcfb] p-3 sm:px-5 sm:py-4">
-            {stage.lessons.length ? (
-              <ul className="flex flex-col gap-2">
-                {stage.lessons.map((lesson) => {
-                  const unlocked = !lesson.isLocked;
-                  const startMode = getLessonStartMode(lesson);
-                  const stagePageHref = `/student/courses/${encodeURIComponent(courseSlug)}/stages/${stage.id}`;
-
-                  return (
-                    <li
-                      key={lesson.id}
-                      className="flex flex-col gap-3 rounded-lg border border-[#e0e7e3] bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="flex min-w-0 items-start gap-3">
-                        <span
-                          className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                            lesson.isPassed || lesson.isCompleted
-                              ? "bg-[#e0f3e9] text-[#087c6b]"
-                              : unlocked
-                                ? "bg-[#e4f2ef] text-[#00655c]"
-                                : "bg-[#edf1ef] text-[#7c8783]"
-                          }`}
-                        >
-                          {lesson.isPassed || lesson.isCompleted ? (
-                            <Check className="size-3.5" />
-                          ) : (
-                            lesson.number
-                          )}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block break-words text-xs font-semibold leading-5 text-[#34413e]">
-                            {lesson.title}
-                          </span>
-                          {lesson.subtitle ? (
-                            <span className="mt-0.5 block text-[11px] leading-5 text-[#77817d]">
-                              {lesson.subtitle}
-                            </span>
-                          ) : null}
-                        </span>
-                      </div>
-                      <span className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                        {unlocked ? (
-                          startMode !== "none" ? (
-                            <Link
-                              href={stagePageHref}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#087c6b] px-3 text-[11px] font-semibold text-white hover:bg-[#00655c]"
-                            >
-                              <CirclePlay className="size-3.5" />
-                              {lesson.isCompleted ? "مراجعة المرحلة" : "ابدأ الدرس"}
-                            </Link>
-                          ) : (
-                            <span className="inline-flex h-8 items-center rounded-md bg-[#f3f5f4] px-3 text-[11px] text-[#7c8783]">
-                              لا يوجد محتوى متاح
-                            </span>
-                          )
-                        ) : (
-                          <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#f3f5f4] px-3 text-[11px] text-[#7c8783]">
-                            <LockKeyhole className="size-3" />
-                            مقفل
-                          </span>
-                        )}
-                        {lesson.hasQuiz ? (
-                          unlocked ? (
-                            <Link
-                              href={`${stagePageHref}#lesson-quizzes`}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#c6d7d1] px-3 text-[11px] font-semibold text-[#00655c] hover:bg-[#edf5f2]"
-                            >
-                              <ClipboardCheck className="size-3.5" />
-                              {lesson.isPassed ? "مراجعة الاختبار" : "الاختبار"}
-                            </Link>
-                          ) : (
-                            <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#d9e1de] px-3 text-[11px] text-[#89938f]">
-                              <LockKeyhole className="size-3" /> الاختبار
-                            </span>
-                          )
-                        ) : null}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="text-xs text-[#69726f]">لا توجد دروس ظاهرة في هذه المرحلة.</p>
-            )}
-            {stage.exam ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f1f6f3] px-3 py-2 text-xs">
-                <span className="font-medium text-[#34413e]">{stage.exam.title}</span>
-                {stage.exam.isLocked ? (
-                  <span className="inline-flex items-center gap-1 text-[#69726f]">
-                    <LockKeyhole aria-hidden="true" className="size-3" />
-                    {stage.exam.statusLabel || "مغلق"}
-                  </span>
-                ) : stage.exam.isPassed ? (
-                  <span className="text-[#087c6b]">{stage.exam.statusLabel || "مجتاز"}</span>
-                ) : (
-                  <Link
-                    href={`/student/courses/${encodeURIComponent(courseSlug)}/stages/${stage.id}#stage-assessment`}
-                    className="font-semibold text-[#00655c] hover:underline"
-                  >
-                    {stage.exam.needsReview ? "تفاصيل التقييم" : "ابدأ الاختبار"}
-                  </Link>
-                )}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+          </Link>
+        </div>
       </div>
     </article>
   );

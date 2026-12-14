@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
 import {
   mapCourseQuizSubmitResponse,
@@ -18,8 +19,8 @@ export async function getCourseQuizClient(
   target: "lesson" | "content" = "lesson",
 ): Promise<CourseQuizLoadResult | null> {
   const endpoint = target === "content"
-    ? `/courses/${slug}/contents/${lessonId}/quiz`
-    : `/courses/${slug}/lessons/${lessonId}/quiz`;
+    ? PRODUCT_API_ENDPOINTS.courseContentQuiz(slug, lessonId)
+    : PRODUCT_API_ENDPOINTS.courseLessonQuiz(slug, lessonId);
   const { data, status } = await apiClient.get<CourseQuizApiResponse>(
     endpoint,
     { validateStatus: () => true },
@@ -46,7 +47,9 @@ export async function getCourseQuizClient(
 
 export type CourseQuizAnswerPayload = {
   question_id: number;
-  answer_id: number;
+  answer_id?: number;
+  text_answer?: string;
+  file?: File;
 };
 
 export async function submitCourseQuizClient(
@@ -57,11 +60,30 @@ export async function submitCourseQuizClient(
 ): Promise<CourseQuizSubmitResult | null> {
   await ensureCsrfCookie();
 
-  const requestBody = { answers };
+  const hasUploads = answers.some((answer) => answer.file instanceof File);
+  let requestBody: FormData | { answers: Omit<CourseQuizAnswerPayload, "file">[] };
+  if (hasUploads) {
+    const formData = new FormData();
+    answers.forEach((answer, index) => {
+      formData.append(`answers[${index}][question_id]`, String(answer.question_id));
+      if (answer.answer_id != null) formData.append(`answers[${index}][answer_id]`, String(answer.answer_id));
+      if (answer.text_answer != null) formData.append(`answers[${index}][text_answer]`, answer.text_answer);
+      if (answer.file) formData.append(`answers[${index}][file]`, answer.file);
+    });
+    requestBody = formData;
+  } else {
+    requestBody = {
+      answers: answers.map((answer) => ({
+        question_id: answer.question_id,
+        ...(answer.answer_id != null ? { answer_id: answer.answer_id } : {}),
+        ...(answer.text_answer != null ? { text_answer: answer.text_answer } : {}),
+      })),
+    };
+  }
 
   const endpoint = target === "content"
-    ? `/courses/${slug}/contents/${lessonId}/quiz/submit`
-    : `/courses/${slug}/lessons/${lessonId}/quiz/submit`;
+    ? PRODUCT_API_ENDPOINTS.courseContentQuizSubmit(slug, lessonId)
+    : PRODUCT_API_ENDPOINTS.courseLessonQuizSubmit(slug, lessonId);
 
   console.log("[CourseQuiz] submit request", {
     slug,

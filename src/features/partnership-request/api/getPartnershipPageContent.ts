@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import { fetcher } from "@/src/lib/fetch";
 import type {
   PartnershipPageApiData,
@@ -18,7 +19,7 @@ function pickSection(
 }
 
 export async function getPartnershipPageContent(): Promise<PartnershipPageData | null> {
-  const response = await fetcher<PartnershipPageApiData>("/partnership-page");
+  const response = await fetcher<PartnershipPageApiData>(CONTENT_API_ENDPOINTS.partnershipPage);
 
   if (!response?.success) {
     return null;

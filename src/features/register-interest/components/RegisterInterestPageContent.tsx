@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "framer-motion";
 
 import InterestForm from "@/src/features/register-interest/components/InterestForm";
@@ -21,24 +20,9 @@ export default function RegisterInterestPageContent(
         viewport={motionViewport}
         variants={staggerContainer(0.1, 0.05)}
       >
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-12">
-          <motion.div variants={fadeUp} className="flex-2">
+        <div className="mx-auto w-full max-w-5xl">
+          <motion.div variants={fadeUp}>
             <InterestForm {...props} />
-          </motion.div>
-
-          <motion.div
-            variants={fadeUp}
-            className="flex flex-1 items-center justify-center"
-            aria-hidden
-          >
-            <Image
-              src="/interest.svg"
-              alt=""
-              width={400}
-              height={390}
-              className="h-auto w-full max-w-[400px]"
-              priority
-            />
           </motion.div>
         </div>
       </motion.div>
