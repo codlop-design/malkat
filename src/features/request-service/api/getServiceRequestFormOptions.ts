@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import { getServiceTypes } from "@/src/features/services/api/getServiceTypes";
 import { fetcher } from "@/src/lib/fetch";
 import type {
@@ -8,7 +9,7 @@ import type {
 export async function getServiceRequestFormOptions(): Promise<ServiceRequestFormOptions> {
   const [serviceTypes, groupsResponse] = await Promise.all([
     getServiceTypes(),
-    fetcher<ServiceRequestLookupOption[]>("/v2/service-request-target-groups"),
+    fetcher<ServiceRequestLookupOption[]>(CONTENT_API_ENDPOINTS.serviceRequestTargets),
   ]);
 
   return {

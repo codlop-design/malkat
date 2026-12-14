@@ -1,3 +1,4 @@
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import { getTeacherApiErrorMessage } from "@/src/features/teacher/api/teacherApiErrors";
 import type {
   TeacherCorrectionItem,
@@ -29,7 +30,7 @@ export async function fetchTeacherCorrections(params?: {
 }): Promise<TeacherCorrectionsListData | null> {
   try {
     const { data, status } = await apiClient.get<CorrectionsListApiResponse>(
-      "/v2/teacher/corrections",
+      TEACHER_API_ENDPOINTS.corrections,
       {
         params: {
           page: params?.page || undefined,
@@ -72,7 +73,7 @@ export async function submitTeacherCorrection(
       success?: boolean;
       message?: string;
       data?: TeacherCorrectionItem;
-    }>(`/v2/teacher/corrections/${encodeURIComponent(correctionSlug)}`, {
+    }>(TEACHER_API_ENDPOINTS.correctionBySlug(correctionSlug), {
       questions,
     });
 

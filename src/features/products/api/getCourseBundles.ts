@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import "server-only";
 
 import { mapCourseBundle } from "@/src/features/products/mapCourseBundles";
@@ -20,7 +21,7 @@ export async function getCourseBundles(
 ): Promise<CourseBundleListResult | null> {
   try {
     const { data, status } = await apiServer.get<CourseBundlesApiResponse>(
-      "/v2/bundle-courses",
+      PRODUCT_API_ENDPOINTS.bundleCourses,
       {
         params: { page, per_page: 8 },
         validateStatus: () => true,

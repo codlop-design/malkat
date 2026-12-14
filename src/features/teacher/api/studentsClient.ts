@@ -1,3 +1,4 @@
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import { getTeacherApiErrorMessage } from "@/src/features/teacher/api/teacherApiErrors";
 import type {
   TeacherPagination,
@@ -38,7 +39,7 @@ export async function fetchTeacherStudents(params?: {
 }): Promise<TeacherStudentsListData | null> {
   try {
     const { data, status } = await apiClient.get<StudentsListApiResponse>(
-      "/v2/teacher/students",
+      TEACHER_API_ENDPOINTS.students,
       {
         params: {
           page: params?.page || undefined,
@@ -86,7 +87,7 @@ export async function createTeacherStudent(
       success?: boolean;
       message?: string;
       data?: TeacherStudentItem;
-    }>("/v2/teacher/students", {
+    }>(TEACHER_API_ENDPOINTS.students, {
       ...payload,
       phone_code: payload.phone_code ?? "966",
     });
@@ -122,7 +123,7 @@ export async function updateTeacherStudent(
       success?: boolean;
       message?: string;
       data?: TeacherStudentItem;
-    }>(`/v2/teacher/students/${encodeURIComponent(studentSlug)}`, {
+    }>(TEACHER_API_ENDPOINTS.studentBySlug(studentSlug), {
       ...payload,
       phone_code: payload.phone_code ?? "966",
     });
@@ -160,7 +161,7 @@ export async function toggleTeacherStudentStatus(
       success?: boolean;
       message?: string;
       data?: { slug: string; is_active: boolean };
-    }>(`/v2/teacher/students/${encodeURIComponent(studentSlug)}/toggle-status`);
+    }>(TEACHER_API_ENDPOINTS.studentToggleStatus(studentSlug));
 
     if (status >= 400 || !data.success) {
       return {

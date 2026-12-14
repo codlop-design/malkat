@@ -1,5 +1,6 @@
 import "server-only";
 
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import type {
   TeacherCorrectionItem,
   TeacherCorrectionsListData,
@@ -58,7 +59,7 @@ export async function getTeacherCorrections(params?: {
   }
 
   const qs = query.toString();
-  const url = `${baseUrl}/v2/teacher/corrections${qs ? `?${qs}` : ""}`;
+  const url = `${baseUrl}${TEACHER_API_ENDPOINTS.corrections}${qs ? `?${qs}` : ""}`;
 
   try {
     const fetchOptions = await getServerApiFetchOptions(0);
@@ -103,7 +104,7 @@ export async function getTeacherCorrectionDetail(
   try {
     const fetchOptions = await getServerApiFetchOptions(0);
     const response = await fetch(
-      `${baseUrl}/v2/teacher/corrections/${encodeURIComponent(correctionSlug)}`,
+      `${baseUrl}${TEACHER_API_ENDPOINTS.correctionBySlug(correctionSlug)}`,
       {
         ...fetchOptions,
         cache: "no-store",

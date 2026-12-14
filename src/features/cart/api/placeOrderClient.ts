@@ -1,3 +1,4 @@
+import { ORDER_API_ENDPOINTS } from "@/src/constants/api";
 import axios from "axios";
 
 import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
@@ -52,7 +53,7 @@ export async function placeOrder(
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<OrderApiResponse>(
-      "/v2/orders",
+      ORDER_API_ENDPOINTS.orders,
       payload,
     );
 

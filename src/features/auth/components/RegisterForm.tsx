@@ -16,7 +16,7 @@ import {
 } from "@/src/features/auth/schemas/registerSchema";
 
 const defaultValues: RegisterFormValues = {
-  firstName: "",
+  name: "",
   email: "",
   phone: "",
   password: "",
@@ -44,7 +44,7 @@ export default function RegisterForm() {
     }
 
     toast.success(result.message);
-    router.push("/login");
+    router.push("/profile");
   }
 
   return (
@@ -57,9 +57,9 @@ export default function RegisterForm() {
         label="الاسم"
         type="text"
         placeholder="ادخل الاسم"
-        error={errors.firstName?.message}
+        error={errors.name?.message}
         disabled={isSubmitting}
-        {...register("firstName")}
+        {...register("name")}
       />
 
       <PhoneInput

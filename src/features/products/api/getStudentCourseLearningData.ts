@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import "server-only";
 
 import { CATALOG_REVALIDATE_SECONDS } from "@/src/features/products/api/catalogList.types";
@@ -25,7 +26,7 @@ export async function getStudentCourseLearningData(
     const fetchOptions = await getServerApiFetchOptions(
       CATALOG_REVALIDATE_SECONDS,
     );
-    const endpoint = `${API_URL}/v2/courses/${encodeURIComponent(slug)}/stages?per_page=100`;
+    const endpoint = `${API_URL}${PRODUCT_API_ENDPOINTS.courseStages(slug)}?per_page=100`;
     const response = await fetch(endpoint, fetchOptions);
 
     if (!response.ok) return null;

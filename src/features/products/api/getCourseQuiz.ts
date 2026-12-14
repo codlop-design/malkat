@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import "server-only";
 
 import { CATALOG_REVALIDATE_SECONDS } from "@/src/features/products/api/catalogList.types";
@@ -18,7 +19,7 @@ export async function getCourseQuiz(
     );
 
     const response = await fetch(
-      `${API_URL}/v2/courses/${slug}/lessons/${lessonId}/quiz`,
+      `${API_URL}${PRODUCT_API_ENDPOINTS.courseLessonQuiz(slug, lessonId)}`,
       fetchOptions,
     );
 

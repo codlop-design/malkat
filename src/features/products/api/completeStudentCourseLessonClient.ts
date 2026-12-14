@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
 import type { CourseLessonCompletionApiResponse } from "@/src/features/products/types/courseStagesApi";
 
@@ -8,7 +9,7 @@ export async function completeStudentCourseLessonClient(
   try {
     await ensureCsrfCookie();
     const { data, status } = await apiClient.post<CourseLessonCompletionApiResponse>(
-      `/v2/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/complete`,
+      PRODUCT_API_ENDPOINTS.courseLessonComplete(slug, lessonId),
       {},
       { validateStatus: () => true },
     );

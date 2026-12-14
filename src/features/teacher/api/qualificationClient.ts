@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import type {
   TeacherQualificationData,
   TeacherQualificationItem,
@@ -44,7 +45,7 @@ export async function fetchTeacherQualification(): Promise<TeacherQualificationD
   try {
     const { data, status } = await apiClient.get<
       ApiEnvelope<TeacherQualificationData>
-    >("/v2/teacher/qualification");
+    >(TEACHER_API_ENDPOINTS.qualification);
 
     if (status >= 400 || !data.success || !data.data) {
       return null;
@@ -69,7 +70,7 @@ export async function uploadQualificationItem(
 
     const { data, status } = await apiClient.post<
       ApiEnvelope<TeacherQualificationItem>
-    >("/v2/teacher/qualification", formData, {
+    >(TEACHER_API_ENDPOINTS.qualification, formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
 
@@ -105,7 +106,7 @@ export async function reuploadQualificationItem(
 
     const { data, status } = await apiClient.post<
       ApiEnvelope<TeacherQualificationItem>
-    >(`/v2/teacher/qualification/${encodeURIComponent(itemSlug)}`, formData, {
+    >(TEACHER_API_ENDPOINTS.qualificationReupload(itemSlug), formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
 

@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { mapProductBundleDetails } from "@/src/features/products/mapBundleProducts";
 import type {
   ProductBundleDetails,
@@ -16,7 +17,7 @@ export async function getBundleProductDetailsClient(
 ): Promise<ProductBundleDetails | null> {
   const { data, status } =
     await apiClient.get<BundleProductDetailsApiResponse>(
-      `/v2/bundle-products/${slug}/details`,
+      PRODUCT_API_ENDPOINTS.bundleProductDetails(slug),
       { validateStatus: () => true },
     );
 

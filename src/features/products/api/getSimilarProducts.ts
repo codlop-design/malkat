@@ -1,6 +1,6 @@
 import "server-only";
 
-import { CATALOG_API_ENDPOINTS } from "@/src/features/products/api/catalogEndpoints";
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { CATALOG_REVALIDATE_SECONDS } from "@/src/features/products/api/catalogList.types";
 import { getServerApiFetchOptions } from "@/src/lib/serverApiHeaders";
 import type { CatalogProduct } from "@/src/features/products/data/catalogAccess";
@@ -20,13 +20,11 @@ export async function getSimilarProducts(
   category: CatalogSectionKey,
   slug: string,
 ): Promise<CatalogProduct[]> {
-  const endpoint = CATALOG_API_ENDPOINTS[category];
-
   try {
     const fetchOptions = await getServerApiFetchOptions(CATALOG_REVALIDATE_SECONDS);
 
     const response = await fetch(
-      `${API_URL}${endpoint}/${slug}/similar`,
+      `${API_URL}${PRODUCT_API_ENDPOINTS.similarProducts(category, slug)}`,
       fetchOptions,
     );
 

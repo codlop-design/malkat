@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import { cache } from "react";
 
 import { fetcher } from "@/src/lib/fetch";
@@ -21,7 +22,7 @@ function pickSection(
 }
 
 async function fetchServicePageContent(): Promise<ServicePageContent | null> {
-  const response = await fetcher<ServicePageApiData>("/v2/service-page", {
+  const response = await fetcher<ServicePageApiData>(CONTENT_API_ENDPOINTS.servicePage, {
     next: { revalidate: SERVICE_TYPES_REVALIDATE_SECONDS },
   });
 

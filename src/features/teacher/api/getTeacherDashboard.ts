@@ -1,5 +1,6 @@
 import "server-only";
 
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import type { TeacherDashboardSummary } from "@/src/features/teacher/types";
 import { getServerApiFetchOptions } from "@/src/lib/serverApiHeaders";
 
@@ -17,7 +18,9 @@ export async function getTeacherDashboard(): Promise<TeacherDashboardSummary | n
 
   try {
     const fetchOptions = await getServerApiFetchOptions(0);
-    const response = await fetch(`${baseUrl}/v2/teacher`, {
+    const response = await fetch(
+      `${baseUrl}${TEACHER_API_ENDPOINTS.dashboard}`,
+      {
       ...fetchOptions,
       cache: "no-store",
     });

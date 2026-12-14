@@ -1,5 +1,6 @@
 import "server-only";
 
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import type {
   TeacherPagination,
   TeacherStudentItem,
@@ -50,7 +51,7 @@ export async function getTeacherStudents(params?: {
   }
 
   const qs = query.toString();
-  const url = `${baseUrl}/v2/teacher/students${qs ? `?${qs}` : ""}`;
+  const url = `${baseUrl}${TEACHER_API_ENDPOINTS.students}${qs ? `?${qs}` : ""}`;
 
   try {
     const fetchOptions = await getServerApiFetchOptions(0);
@@ -99,7 +100,7 @@ export async function getTeacherStudentDetail(
   try {
     const fetchOptions = await getServerApiFetchOptions(0);
     const response = await fetch(
-      `${baseUrl}/v2/teacher/students/${encodeURIComponent(studentSlug)}`,
+      `${baseUrl}${TEACHER_API_ENDPOINTS.studentBySlug(studentSlug)}`,
       {
         ...fetchOptions,
         cache: "no-store",

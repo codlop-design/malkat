@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import type {
   NewsApiItem,
   NewsArticle,
@@ -18,7 +19,7 @@ type NewsListApiResponse = {
 
 export async function getNewsList(page = 1): Promise<NewsListResult | null> {
   try {
-    const response = await fetch(`${API_URL}/v2/news?page=${page}&per_page=8`, {
+    const response = await fetch(`${API_URL}${CONTENT_API_ENDPOINTS.newsPage(page)}`, {
       headers: { "Content-Type": "application/json" },
       next: { revalidate: 60 },
     });

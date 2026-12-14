@@ -1,5 +1,7 @@
 "use client";
 
+import { FRONTEND_API_ENDPOINTS } from "@/src/constants/api";
+
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
@@ -12,7 +14,7 @@ export default function AuthFlowLogger() {
   useEffect(() => {
     console.group(`[AUTH:route] ${pathname}`);
 
-    void fetch("/api/debug/auth", { credentials: "include" })
+    void fetch(FRONTEND_API_ENDPOINTS.authDebug, { credentials: "include" })
       .then((res) => res.json())
       .then((report) => console.log("server snapshot", report))
       .catch((err) =>

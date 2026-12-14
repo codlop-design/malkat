@@ -1,3 +1,4 @@
+import { ORDER_API_ENDPOINTS } from "@/src/constants/api";
 import { apiClient } from "@/src/lib/apiClient";
 
 export type OrderStatus =
@@ -74,7 +75,7 @@ export async function getOrders(params: {
   per_page?: number;
   statuses?: string[];
 }): Promise<GetOrdersResult> {
-  const { data, status } = await apiClient.get<OrdersApiResponse>("/v2/orders", {
+  const { data, status } = await apiClient.get<OrdersApiResponse>(ORDER_API_ENDPOINTS.orders, {
     params: {
       per_page: params.per_page ?? 10,
       statuses: params.statuses?.length ? params.statuses : undefined,

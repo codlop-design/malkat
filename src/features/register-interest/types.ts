@@ -6,10 +6,12 @@ export interface ApplicantType {
 export interface LookupOption {
   id: number;
   title: string;
+  slug?: string;
 }
 
 export interface RegisterInterestFormOptions {
   applicantTypes: ApplicantType[];
   organizationTypes: LookupOption[];
   partnershipTypes: LookupOption[];
+  courses: LookupOption[];
 }

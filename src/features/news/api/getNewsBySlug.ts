@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import { fetcher } from "@/src/lib/fetch";
 import {
   normalizeNewsGallery,
@@ -20,7 +21,7 @@ export async function getNewsBySlug(
   slug: string,
 ): Promise<NewsBySlugResult | null> {
   const [detailResponse, listResult] = await Promise.all([
-    fetcher<NewsDetailsApiData>(`/v2/news/${slug}`),
+    fetcher<NewsDetailsApiData>(CONTENT_API_ENDPOINTS.newsBySlug(slug)),
     getNewsList(),
   ]);
 

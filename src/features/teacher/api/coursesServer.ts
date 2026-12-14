@@ -1,5 +1,6 @@
 import "server-only";
 
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import type { TeacherCourseSummary } from "@/src/features/teacher/types";
 import { getServerApiFetchOptions } from "@/src/lib/serverApiHeaders";
 
@@ -19,7 +20,9 @@ export async function getTeacherCourses(): Promise<
 
   try {
     const fetchOptions = await getServerApiFetchOptions(0);
-    const response = await fetch(`${baseUrl}/v2/teacher/courses`, {
+    const response = await fetch(
+      `${baseUrl}${TEACHER_API_ENDPOINTS.courses}`,
+      {
       ...fetchOptions,
       cache: "no-store",
     });

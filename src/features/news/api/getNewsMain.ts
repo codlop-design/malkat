@@ -1,3 +1,4 @@
+import { CONTENT_API_ENDPOINTS } from "@/src/constants/api";
 import { fetcher } from "@/src/lib/fetch";
 import { mapNewsItemToArticle } from "@/src/features/news/mapNewsItem";
 import type { NewsArticle, NewsMainApiData } from "@/src/features/news/types";
@@ -8,7 +9,7 @@ export type NewsMainContent = {
 };
 
 export async function getNewsMain(): Promise<NewsMainContent | null> {
-  const response = await fetcher<NewsMainApiData>("/v2/news/main");
+  const response = await fetcher<NewsMainApiData>(CONTENT_API_ENDPOINTS.newsMain);
 
   if (!response?.success) {
     return null;

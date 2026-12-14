@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { mapCourseItem } from "@/src/features/products/mapCatalogItems";
 import type { CourseBundleCourse } from "@/src/features/products/types/courseBundle";
 import type {
@@ -17,7 +18,7 @@ export async function getCourseBundleCoursesClient(
   slug: string,
 ): Promise<CourseBundleCourse[]> {
   const { data, status } = await apiClient.get<CourseBundleCoursesApiResponse>(
-    `/v2/courses/${slug}`,
+    PRODUCT_API_ENDPOINTS.courseBundleCourses(slug),
     { validateStatus: () => true },
   );
 

@@ -1,11 +1,10 @@
-"use server";
-
+import { AUTH_API_ENDPOINTS } from "@/src/constants/api";
+import { getAuthErrorMessage } from "@/src/features/auth/utils/authErrors";
 import {
   registerSchema,
   type RegisterFormValues,
 } from "@/src/features/auth/schemas/registerSchema";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
 
 export type RegisterActionResult = {
   success: boolean;
@@ -25,42 +24,43 @@ export async function registerAction(
   }
 
   const data = parsed.data;
-  const formData = new FormData();
-
-  formData.append("name", data.firstName);
-  formData.append("phone_code", "966");
-  formData.append("phone", data.phone);
-  formData.append("email", data.email);
-  formData.append("policies_accepted", data.acceptedTerms ? "1" : "0");
-  formData.append("password", data.password);
-  formData.append("password_confirmation", data.confirmPassword);
-
   try {
-    const response = await fetch(`${API_URL}/v2/auth/register`, {
-      method: "POST",
-      body: formData,
-    });
-
-    const json = (await response.json()) as {
+    const csrfToken = await ensureCsrfCookie();
+    const { data: response, status } = await apiClient.post<{
       success?: boolean;
       message?: string;
-    };
+    }>(
+      AUTH_API_ENDPOINTS.register,
+      {
+        name: data.name,
+        email: data.email || null,
+        phone_code: "966",
+        phone: data.phone,
+        password: data.password,
+        password_confirmation: data.confirmPassword,
+        policies_accepted: data.acceptedTerms,
+      },
+      {
+        withCredentials: true,
+        headers: { "X-XSRF-TOKEN": csrfToken },
+      },
+    );
 
-    if (!response.ok || !json.success) {
+    if (status >= 400 || !response.success) {
       return {
         success: false,
-        message: json.message ?? "تعذر إنشاء الحساب، حاول مرة أخرى",
+        message: response.message ?? "تعذر إنشاء الحساب، حاول مرة أخرى",
       };
     }
 
     return {
       success: true,
-      message: json.message ?? "تم إنشاء الحساب بنجاح",
+      message: response.message ?? "تم إنشاء الحساب بنجاح",
     };
-  } catch {
+  } catch (error) {
     return {
       success: false,
-      message: "تعذر إنشاء الحساب، حاول مرة أخرى",
+      message: getAuthErrorMessage(error, "تعذر إنشاء الحساب، حاول مرة أخرى"),
     };
   }
 }

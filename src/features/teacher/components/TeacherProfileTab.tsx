@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import type { TeacherDashboardSummary } from "@/src/features/teacher/types";
 import { apiClient } from "@/src/lib/apiClient";
 import { cn } from "@/src/lib/utils";
@@ -27,7 +28,9 @@ export default function TeacherProfileTab() {
     let cancelled = false;
 
     void apiClient
-      .get<{ success?: boolean; data?: TeacherDashboardSummary }>("/v2/teacher")
+      .get<{ success?: boolean; data?: TeacherDashboardSummary }>(
+        TEACHER_API_ENDPOINTS.dashboard,
+      )
       .then(({ data, status }) => {
         if (cancelled) return;
         if (status >= 400 || !data.success || !data.data) {

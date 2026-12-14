@@ -1,4 +1,4 @@
-import { CATALOG_API_ENDPOINTS } from "@/src/features/products/api/catalogEndpoints";
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import {
   mapProductDetailResponse,
   type ProductDetailView,
@@ -17,10 +17,8 @@ export async function getProductDetailsClient(
   category: CatalogSectionKey,
   slug: string,
 ): Promise<ProductDetailView | null> {
-  const endpoint = CATALOG_API_ENDPOINTS[category];
-
   const { data, status } = await apiClient.get<ProductDetailsApiResponse>(
-    `${endpoint}/${slug}/details`,
+    PRODUCT_API_ENDPOINTS.productDetails(category, slug),
     { validateStatus: () => true },
   );
 

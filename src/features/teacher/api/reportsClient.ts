@@ -1,3 +1,4 @@
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import type { TeacherReportData } from "@/src/features/teacher/types";
 import { apiClient } from "@/src/lib/apiClient";
 
@@ -14,7 +15,7 @@ export async function fetchTeacherReports(params?: {
 }): Promise<TeacherReportData | null> {
   try {
     const { data, status } = await apiClient.get<ReportsApiResponse>(
-      "/v2/teacher/reports",
+      TEACHER_API_ENDPOINTS.reports,
       {
         params: {
           course_slug: params?.course_slug?.trim() || undefined,

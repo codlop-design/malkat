@@ -1,3 +1,4 @@
+import { AUTH_API_ENDPOINTS } from "@/src/constants/api";
 import { apiClient } from "@/src/lib/apiClient";
 
 export type StudentCourse = {
@@ -47,9 +48,9 @@ async function getStudentPage<T>(path: string, page: number, signal?: AbortSigna
   return data;
 }
 export const getStudentCertificates = (page: number, signal?: AbortSignal) =>
-  getStudentPage<StudentCertificate>("/v2/student/certificates", page, signal);
+  getStudentPage<StudentCertificate>(AUTH_API_ENDPOINTS.studentCertificates, page, signal);
 export const getStudentAssessments = (page: number, signal?: AbortSignal) =>
-  getStudentPage<StudentAssessment>("/v2/student/assessments", page, signal);
+  getStudentPage<StudentAssessment>(AUTH_API_ENDPOINTS.studentAssessments, page, signal);
 
 export const getStudentCourses = (page: number, signal?: AbortSignal) =>
-  getStudentPage<StudentCourse>("/v2/student/courses", page, signal);
+  getStudentPage<StudentCourse>(AUTH_API_ENDPOINTS.studentCourses, page, signal);

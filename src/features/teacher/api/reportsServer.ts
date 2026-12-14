@@ -1,5 +1,6 @@
 import "server-only";
 
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import type { TeacherReportData } from "@/src/features/teacher/types";
 import { getServerApiFetchOptions } from "@/src/lib/serverApiHeaders";
 
@@ -31,7 +32,7 @@ export async function getTeacherReports(params?: {
   }
 
   const qs = query.toString();
-  const url = `${baseUrl}/v2/teacher/reports${qs ? `?${qs}` : ""}`;
+  const url = `${baseUrl}${TEACHER_API_ENDPOINTS.reports}${qs ? `?${qs}` : ""}`;
 
   try {
     const fetchOptions = await getServerApiFetchOptions(0);

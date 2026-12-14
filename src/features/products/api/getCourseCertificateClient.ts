@@ -1,3 +1,4 @@
+import { PRODUCT_API_ENDPOINTS } from "@/src/constants/api";
 import { mapCourseCertificateResponse } from "@/src/features/products/mapCourseStages";
 import type { CourseCertificateResult } from "@/src/features/products/data/courseStages";
 import type { CourseCertificateApiResponse } from "@/src/features/products/types/courseStagesApi";
@@ -7,7 +8,7 @@ export async function getCourseCertificateClient(
   slug: string,
 ): Promise<CourseCertificateResult | null> {
   const { data, status } = await apiClient.get<CourseCertificateApiResponse>(
-    `/v2/courses/${slug}/certificate`,
+    PRODUCT_API_ENDPOINTS.courseCertificate(slug),
     { validateStatus: () => true },
   );
 

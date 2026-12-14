@@ -1,3 +1,4 @@
+import { AUTH_API_ENDPOINTS } from "@/src/constants/api";
 import axios from "axios";
 
 import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
@@ -31,7 +32,7 @@ export async function changePassword(payload: {
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.put<ApiResponse>(
-      "/v2/auth/change-password",
+      AUTH_API_ENDPOINTS.changePassword,
       payload,
     );
 
