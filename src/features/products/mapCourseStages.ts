@@ -16,6 +16,7 @@ import type {
   CourseQuizSnapshotPayload,
   CourseQuizSubmitApiResponse,
   CourseStageLessonApi,
+  CourseStageExamApi,
   CourseStagesApiResponse,
 } from "@/src/features/products/types/courseStagesApi";
 
@@ -77,33 +78,38 @@ function mapQuizSnapshotQuestion(
 export function mapCourseStagesResponse(
   payload: CourseStagesApiResponse,
 ): CourseStage[] {
-  return (payload.data ?? []).map((stage, stageIndex) => ({
-    id: stage.id,
-    number: stage.stage_number ?? stageIndex + 1,
-    title: stage.title,
-    isActive: stage.is_active === true,
-    isFinalStage: stage.is_final_stage === true,
-    status: stage.status ?? "locked",
-    statusLabel: stage.status_label ?? "مغلقة",
-    progressPercentage: Math.max(0, Math.min(100, stage.progress_percentage ?? 0)),
-    completedItems: stage.completed_items ?? 0,
-    totalItems: stage.total_items ?? 0,
-    completedLessons: stage.completed_lessons ?? 0,
-    totalLessons: stage.total_lessons ?? stage.lessons?.length ?? 0,
-    lessons: (stage.lessons ?? []).map(mapLesson),
-    exam: stage.exam
-      ? {
-          id: stage.exam.id,
-          title: stage.exam.title,
-          isLocked: stage.exam.is_locked,
-          isPassed: stage.exam.is_passed,
-          needsReview: stage.exam.needs_review === true,
-          status: stage.exam.status ?? null,
-          statusLabel: stage.exam.status_label ?? null,
-          feedback: stage.exam.feedback ?? null,
-        }
-      : null,
-  }));
+  return (payload.data ?? []).map((stage, stageIndex) => {
+    const stageExam: CourseStageExamApi | null =
+      stage.stage_exam ?? stage.stage_exams?.[0] ?? stage.exam ?? null;
+
+    return {
+      id: stage.id,
+      number: stage.stage_number ?? stageIndex + 1,
+      title: stage.title,
+      isActive: stage.is_active === true,
+      isFinalStage: stage.is_final_stage === true,
+      status: stage.status ?? "locked",
+      statusLabel: stage.status_label ?? "مغلقة",
+      progressPercentage: Math.max(0, Math.min(100, stage.progress_percentage ?? 0)),
+      completedItems: stage.completed_items ?? 0,
+      totalItems: stage.total_items ?? 0,
+      completedLessons: stage.completed_lessons ?? 0,
+      totalLessons: stage.total_lessons ?? stage.lessons?.length ?? 0,
+      lessons: (stage.lessons ?? []).map(mapLesson),
+      exam: stageExam
+        ? {
+            id: stageExam.id,
+            title: stageExam.title,
+            isLocked: stageExam.is_locked,
+            isPassed: stageExam.is_passed,
+            needsReview: stageExam.needs_review === true,
+            status: stageExam.status ?? null,
+            statusLabel: stageExam.status_label ?? null,
+            feedback: stageExam.feedback ?? null,
+          }
+        : null,
+    };
+  });
 }
 
 export function mapCourseQuizResponse(
@@ -214,11 +220,10 @@ export function mapCourseQuizSnapshotResponse(
   }
 
   const correctAnswers = snapshot.filter((item) => item.is_correct).length;
-  const totalQuestions = snapshot.length;
-  const score =
-    totalQuestions > 0
-      ? Math.round((correctAnswers / totalQuestions) * 100)
-      : 0;
+  const totalQuestions = payload.total_questions ?? snapshot.length;
+  const score = payload.score ?? (totalQuestions > 0
+    ? Math.round((correctAnswers / totalQuestions) * 100)
+    : 0);
 
   return {
     message,
@@ -228,8 +233,8 @@ export function mapCourseQuizSnapshotResponse(
     correctAnswers,
     totalQuestions,
     score,
-    passed: true,
-    passingPercentage: 50,
+    passed: payload.passed ?? true,
+    passingPercentage: payload.passing_percentage ?? 0,
     attempt: mapCourseQuizAttempt(payload),
   };
 }

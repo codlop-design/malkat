@@ -245,3 +245,16 @@ input[type="number"] {
 .profile-progress-track > span { display: block; height: 100%; border-radius: inherit; background: #00655c; }
 .profile-progress-track.is-finished > span { background: #0d8059; }
 .profile-program-card:has(.profile-program-status.is-finished) .profile-program-footer a { background: #f0f5f2; color: #00655c; }
+@keyframes quiz-audio-wave {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+.audio-wave-bar {
+  transform-origin: center;
+  animation: quiz-audio-wave 700ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-wave-bar { animation: none; }
+}

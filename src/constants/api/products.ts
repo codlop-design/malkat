@@ -22,6 +22,12 @@ export const PRODUCT_API_ENDPOINTS = {
     `/v2/courses/${encodeURIComponent(slug)}/contents/${contentId}/quiz`,
   courseContentQuizSubmit: (slug: string, contentId: string | number) =>
     `/v2/courses/${encodeURIComponent(slug)}/contents/${contentId}/quiz/submit`,
+  stageExam: (slug: string, stageId: string | number) =>
+    `/v2/courses/${encodeURIComponent(slug)}/contents/${stageId}/stage-exam`,
+  submitStageExam: (slug: string, stageId: string | number) =>
+    `/v2/courses/${encodeURIComponent(slug)}/contents/${stageId}/stage-exam/submit`,
+  courseFinalExam: (slug: string) => `/v2/courses/${encodeURIComponent(slug)}/final-exam`,
+  submitCourseFinalExam: (slug: string) => `/v2/courses/${encodeURIComponent(slug)}/final-exam/submit`,
   courseLessonDescription: (slug: string, lessonId: string | number) =>
     `/v2/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/description`,
   courseLessonComplete: (slug: string, lessonId: string | number) =>

@@ -31,15 +31,11 @@ export default function StudentCourseLearningPage({
   stages,
 }: StudentCourseLearningData) {
   const progress = safeProgress(course.progress_percentage);
-  const lastStage = stages.at(-1);
-  const finalEvaluationPassed = lastStage?.exam?.isPassed === true;
-  const finalEvaluationLocked = !lastStage?.exam || lastStage.exam.isLocked;
-  const coursePageHref = `/student/courses/${encodeURIComponent(course.slug)}`;
-  const finalEvaluationHref = lastStage?.exam
-    ? `/products/courses/${encodeURIComponent(course.slug)}/assessments/${lastStage.id}?${new URLSearchParams({
-        returnTo: coursePageHref,
-        ...(lastStage.exam.isPassed ? { review: "1" } : {}),
-      }).toString()}`
+  const finalExam = course.final_exam;
+  const finalEvaluationPassed = finalExam?.is_passed === true;
+  const finalEvaluationLocked = !finalExam || finalExam.is_locked;
+  const finalEvaluationHref = finalExam?.has_quiz
+    ? `/student/courses/${encodeURIComponent(course.slug)}/final-assessment`
     : null;
 
   return (
@@ -192,34 +188,38 @@ export default function StudentCourseLearningPage({
                   <span className="rounded-full bg-white px-2 py-0.5 text-[10px] text-[#64716d]">
                     {finalEvaluationPassed
                       ? "مكتمل"
-                      : finalEvaluationLocked
+                      : !finalExam
+                        ? "غير متاح"
+                        : finalEvaluationLocked
                         ? "مغلق"
-                        : lastStage?.exam?.statusLabel || "متاح"}
+                      : finalExam?.status_label || "متاح"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-5 text-[#69726f]">
                   {finalEvaluationPassed
                     ? "اجتزت التقييم النهائي بنجاح."
-                    : finalEvaluationLocked
+                    : !finalExam
+                      ? "لم يرسل الخادم تقويمًا نهائيًا لهذا المساق حتى الآن."
+                      : finalEvaluationLocked
                       ? "يُفتح التقييم بعد إتمام جميع مراحل المساق."
-                      : lastStage?.exam?.needsReview
+                      : finalExam?.needs_review
                         ? "تم إرسال إجابتك وبانتظار التصحيح."
-                      : lastStage?.exam?.title || "أكمل التقييم النهائي للمساق."}
+                      : finalExam?.title || "أكمل التقييم النهائي للمساق."}
                 </p>
               </div>
             </div>
-            {finalEvaluationHref && !finalEvaluationLocked && !finalEvaluationPassed ? (
+            {finalEvaluationHref && (!finalEvaluationLocked || finalExam?.needs_review || finalEvaluationPassed) ? (
               <Link
                 href={finalEvaluationHref}
                 className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#087c6b] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#00655c] sm:self-auto"
               >
                 <ClipboardCheck aria-hidden="true" className="size-3.5" />
-                {lastStage?.exam?.needsReview ? "عرض تفاصيل التقييم" : "ابدأ التقييم"}
+                {finalExam?.needs_review ? "عرض حالة المراجعة" : finalEvaluationPassed ? "عرض النتيجة" : "ابدأ التقييم"}
               </Link>
             ) : (
               <span className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-[#d2dfda] bg-white/70 px-3 text-xs font-medium text-[#69726f] sm:self-auto">
                 <LockKeyhole aria-hidden="true" className="size-3.5" />
-                {finalEvaluationPassed ? "تم اجتيازه" : "مغلق حتى إتمام المراحل"}
+                {finalEvaluationPassed ? "تم اجتيازه" : !finalExam ? "غير متاح حاليًا" : finalExam?.needs_review ? "قيد المراجعة" : "مغلق حتى إتمام المراحل"}
               </span>
             )}
           </div>
