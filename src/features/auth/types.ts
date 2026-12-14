@@ -4,6 +4,8 @@ export type AuthUser = {
   user_type?: UserRole | null;
   interest_status?: string | null;
   interest_status_label?: string | null;
+  qualification_status?: string | null;
+  qualification_status_label?: string | null;
   id: number;
   name: string;
   phone_code: string;
