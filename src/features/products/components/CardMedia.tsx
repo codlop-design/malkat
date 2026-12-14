@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import CircularLoader from "@/src/components/CircularLoader";
 
 import {
   Avatar,
@@ -89,7 +89,7 @@ export default function CardMedia({
           aria-label="جاري التحقق من حالة المنتج"
           aria-busy="true"
         >
-          <Loader2 className="size-5 animate-spin" strokeWidth={1.8} />
+          <CircularLoader size="sm" />
         </button>
       ) : cartPayload && !purchased ? (
         <AddToCartButton

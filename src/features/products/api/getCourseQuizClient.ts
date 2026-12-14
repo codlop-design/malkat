@@ -20,9 +20,10 @@ export async function getCourseQuizClient(
   lessonId: number,
   target: "lesson" | "content" | "stageExam" | "finalExam" = "lesson",
   category?: StageExamCategory,
+  contentQuizId?: number,
 ): Promise<CourseQuizLoadResult | null> {
   const endpoint = target === "content"
-    ? PRODUCT_API_ENDPOINTS.courseContentQuiz(slug, lessonId)
+    ? PRODUCT_API_ENDPOINTS.courseContentQuiz(slug, lessonId, contentQuizId)
       : target === "stageExam"
       ? `${PRODUCT_API_ENDPOINTS.stageExam(slug, lessonId)}${category ? `?category=${category}` : ""}`
       : target === "finalExam"
@@ -65,6 +66,7 @@ export async function submitCourseQuizClient(
   answers: CourseQuizAnswerPayload[],
   target: "lesson" | "content" | "stageExam" | "finalExam" = "lesson",
   category?: StageExamCategory,
+  contentQuizId?: number,
 ): Promise<CourseQuizSubmitResult | null> {
   await ensureCsrfCookie();
 
@@ -90,7 +92,7 @@ export async function submitCourseQuizClient(
   }
 
   const endpoint = target === "content"
-    ? PRODUCT_API_ENDPOINTS.courseContentQuizSubmit(slug, lessonId)
+    ? PRODUCT_API_ENDPOINTS.courseContentQuizSubmit(slug, lessonId, contentQuizId)
     : target === "stageExam"
       ? PRODUCT_API_ENDPOINTS.submitStageExam(slug, lessonId)
       : target === "finalExam"

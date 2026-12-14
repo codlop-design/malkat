@@ -12,6 +12,7 @@ import {
 } from "@/src/components/ui/accordion";
 import { Button } from "@/src/components/ui/button";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getUserRole } from "@/src/features/auth/roles";
 import { getCourseStagesClient } from "@/src/features/products/api/getCourseStagesClient";
 import CourseCertificateSection from "@/src/features/products/components/detail/CourseCertificateSection";
 import type { CourseStage } from "@/src/features/products/data/courseStages";
@@ -48,7 +49,8 @@ export default function CourseStagesSection({
     return Number.isNaN(id) ? null : id;
   }, [openLessonParam]);
 
-  const { isAuthenticated, isAuthReady } = useAuth();
+  const { isAuthenticated, isAuthReady, user } = useAuth();
+  const isStudent = getUserRole(user) === "student";
   const [stages, setStages] = useState<CourseStage[]>(initialStages ?? []);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [manualOpenStages, setManualOpenStages] = useState<
@@ -319,7 +321,8 @@ export default function CourseStagesSection({
 
       <CourseCertificateSection
         slug={slug}
-        isAuthenticated={isAuthenticated}
+        isAuthenticated={isAuthReady && isAuthenticated}
+        isStudent={isStudent}
         isPurchased={isPurchased}
       />
     </section>
@@ -394,20 +397,8 @@ function DisabledCourseStages({ stages }: { stages: CourseStage[] }) {
 
 function buildFallbackStages(curriculum: ProductChapter[]): CourseStage[] {
   return curriculum
-    .map((section, sectionIndex) => ({
-      id: -(section.number || sectionIndex + 1),
-      number: section.number || sectionIndex + 1,
-      title: section.title,
-      isActive: sectionIndex === 0,
-      isFinalStage: sectionIndex === curriculum.length - 1,
-      status: "locked",
-      statusLabel: "مغلقة",
-      progressPercentage: 0,
-      completedItems: 0,
-      totalItems: 0,
-      completedLessons: 0,
-      totalLessons: section.lessons?.length ?? 0,
-      lessons: (section.lessons ?? []).map((lesson, lessonIndex) => ({
+    .map((section, sectionIndex) => {
+      const lessons = (section.lessons ?? []).map((lesson, lessonIndex) => ({
         id: -((sectionIndex + 1) * 1000 + lessonIndex + 1),
         number: lessonIndex + 1,
         title: lesson,
@@ -422,8 +413,26 @@ function buildFallbackStages(curriculum: ProductChapter[]): CourseStage[] {
         isCompleted: false,
         completedAt: null,
         fileUrl: null,
-      })),
+      }));
+
+      return {
+      id: -(section.number || sectionIndex + 1),
+      number: section.number || sectionIndex + 1,
+      title: section.title,
+      isActive: sectionIndex === 0,
+      isFinalStage: sectionIndex === curriculum.length - 1,
+      status: "locked",
+      statusLabel: "مغلقة",
+      progressPercentage: 0,
+      completedItems: 0,
+      totalItems: 0,
+      completedLessons: 0,
+      totalLessons: section.lessons?.length ?? 0,
+      lessons,
+      contentItems: lessons.map((lesson) => ({ kind: "lesson" as const, lesson })),
+      contentExams: [],
       exam: null,
-    }))
+      };
+    })
     .filter((section) => section.lessons.length > 0);
 }

@@ -2,6 +2,7 @@
 
 import { GoogleLogin, useGoogleOAuth } from "@react-oauth/google";
 import Image from "next/image";
+import BookLoader from "@/src/components/BookLoader";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -56,6 +57,7 @@ function GoogleAuthButton() {
         aria-hidden
       >
         <Image src="/google.svg" alt="" width={24} height={24} />
+        {loading ? <BookLoader size="xs" label="جارٍ تسجيل الدخول" showLabel={false} /> : null}
         <span>{loading ? "جاري تسجيل الدخول..." : "متابعة باستخدام جوجل"}</span>
       </div>
 

@@ -7,12 +7,13 @@ import CourseQuizContent from "@/src/features/products/components/quiz/CourseQui
 
 type PageProps = {
   params: Promise<{ slug: string; contentId: string }>;
+  searchParams: Promise<{ kind?: string; quizId?: string }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function CourseContentQuizPage({ params }: PageProps) {
-  const { slug, contentId: contentIdParam } = await params;
+export default async function CourseContentQuizPage({ params, searchParams }: PageProps) {
+  const [{ slug, contentId: contentIdParam }, query] = await Promise.all([params, searchParams]);
   const user = await getServerUser();
   if (!user) redirect("/login");
   if (user.user_type !== "student") redirect("/profile");
@@ -22,17 +23,23 @@ export default async function CourseContentQuizPage({ params }: PageProps) {
 
   const courseData = await getStudentCourseLearningData(slug);
   const stage = courseData?.stages.find((item) => item.id === contentId);
-  if (!courseData || !stage?.exam || stage.exam.isLocked) notFound();
+  const contentQuizId = query.kind === "content" ? Number(query.quizId) : null;
+  const contentQuiz = contentQuizId != null
+    ? stage?.contentExams.find((item) => item.id === contentQuizId)
+    : null;
+  if (!courseData || !stage) notFound();
+  if (contentQuizId != null ? !contentQuiz || contentQuiz.isLocked : !stage.exam || stage.exam.isLocked) notFound();
 
   return (
     <Suspense fallback={null}>
       <CourseQuizContent
         slug={slug}
         lessonId={contentId}
-        quizTarget="stageExam"
-        stageExamCategory="assessment"
+        quizTarget={contentQuiz ? "content" : "stageExam"}
+        contentQuizId={contentQuiz?.id}
+        stageExamCategory={contentQuiz ? undefined : "assessment"}
         courseTitle={courseData.course.title}
-        isReview={stage.exam.isPassed}
+        isReview={contentQuiz?.isPassed ?? stage.exam?.isPassed ?? false}
       />
     </Suspense>
   );

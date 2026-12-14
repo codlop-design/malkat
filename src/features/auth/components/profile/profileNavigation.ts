@@ -10,17 +10,20 @@ export const profileNavigation = [
 
 export type ProfileTabId = (typeof profileNavigation)[number]["id"] | "password";
 
-export function getProfileNavigation(isTeacher: boolean) {
+export function getProfileNavigation(isTeacher: boolean, isStudent: boolean) {
   return profileNavigation.filter(
-    (tab) => tab.id !== "teacher" || isTeacher,
+    (tab) => (tab.id !== "teacher" || isTeacher)
+      && (isStudent || (tab.id !== "certificates" && tab.id !== "assessments")),
   );
 }
 
 export function parseProfileTab(
   value: string | null,
   isTeacher = false,
+  isStudent = true,
 ): ProfileTabId {
   if (value === "password") return value;
   if (value === "teacher" && !isTeacher) return "profile";
+  if ((value === "certificates" || value === "assessments") && !isStudent) return "profile";
   return profileNavigation.find((tab) => tab.id === value)?.id ?? "profile";
 }

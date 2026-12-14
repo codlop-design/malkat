@@ -18,10 +18,10 @@ export const PRODUCT_API_ENDPOINTS = {
     `/v2/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/quiz`,
   courseLessonQuizSubmit: (slug: string, lessonId: string | number) =>
     `/v2/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/quiz/submit`,
-  courseContentQuiz: (slug: string, contentId: string | number) =>
-    `/v2/courses/${encodeURIComponent(slug)}/contents/${contentId}/quiz`,
-  courseContentQuizSubmit: (slug: string, contentId: string | number) =>
-    `/v2/courses/${encodeURIComponent(slug)}/contents/${contentId}/quiz/submit`,
+  courseContentQuiz: (slug: string, contentId: string | number, quizId?: string | number) =>
+    `/v2/courses/${encodeURIComponent(slug)}/contents/${contentId}${quizId == null ? "/quiz" : `/quizzes/${quizId}`}`,
+  courseContentQuizSubmit: (slug: string, contentId: string | number, quizId?: string | number) =>
+    `/v2/courses/${encodeURIComponent(slug)}/contents/${contentId}${quizId == null ? "/quiz/submit" : `/quizzes/${quizId}/submit`}`,
   stageExam: (slug: string, stageId: string | number) =>
     `/v2/courses/${encodeURIComponent(slug)}/contents/${stageId}/stage-exam`,
   submitStageExam: (slug: string, stageId: string | number) =>

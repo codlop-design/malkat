@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 
+import BookLoader from "@/src/components/BookLoader";
 import { getUserRole } from "@/src/features/auth/roles";
 import type { AuthUser } from "@/src/features/auth/types";
 import TeacherProfileTab from "@/src/features/teacher/components/TeacherProfileTab";
@@ -33,7 +34,8 @@ export default function ProfilePageClient() {
 
   const profileUser = user ?? fetchedUser;
   const isTeacher = getUserRole(profileUser) === "instructor";
-  const activeTab = parseProfileTab(searchParams.get("tab"), isTeacher);
+  const isStudent = getUserRole(profileUser) === "student";
+  const activeTab = parseProfileTab(searchParams.get("tab"), isTeacher, isStudent);
   const showPasswordTab = profileUser?.has_password !== false;
 
   useEffect(() => {
@@ -81,10 +83,7 @@ export default function ProfilePageClient() {
   if (!profileUser) {
     return (
       <div className="container flex min-h-[50vh] items-center justify-center py-16">
-        <div
-          className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent"
-          aria-label="جاري التحميل"
-        />
+        <BookLoader size="lg" label="جارٍ تحميل الملف الشخصي…" />
       </div>
     );
   }
@@ -128,6 +127,7 @@ export default function ProfilePageClient() {
           <ProfileSidebar
             activeTab={activeTab}
             isTeacher={isTeacher}
+            isStudent={isStudent}
             onTabClick={(id) => {
                 setSearchParam("tab", id);
                 if (id === "favourites") {
@@ -145,12 +145,12 @@ export default function ProfilePageClient() {
             <div className={activeTab === "profile" ? "block" : "hidden"}>
               <ProfileDetailsTab
                 user={profileUser}
+                onRequestPasswordChange={showPasswordTab ? () => setSearchParam("tab", "password") : undefined}
                 onUserUpdated={(next) => {
                   setUser(next);
                   setFetchedUser(next);
                 }}
               />
-              {showPasswordTab && <button type="button" className="mt-5 text-sm text-[#00655c] underline underline-offset-4" onClick={() => setSearchParam("tab", "password")}>تغيير كلمة المرور</button>}
             </div>
             {activeTab === "teacher" && isTeacher && <TeacherProfileTab />}
             {activeTab === "programs" && <LearningProfileTab tab="programs" />}

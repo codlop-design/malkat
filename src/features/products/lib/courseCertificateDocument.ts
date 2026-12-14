@@ -359,7 +359,18 @@ export function buildCertificatePrintHtml(
   certificate: CourseCertificate,
   origin: string,
 ): string {
-  void origin;
+  const escape = escapeHtml;
+  const examResult = [
+    certificate.grade?.trim(),
+    certificate.score != null ? `${certificate.score}%` : null,
+  ].filter(Boolean).join(" · ");
+  const issueDate = certificate.issuedAtHijri || certificate.issuedAt;
+  const parsedIssueDate = new Date(issueDate);
+  const formattedIssueDate = Number.isNaN(parsedIssueDate.getTime())
+    ? issueDate
+    : new Intl.DateTimeFormat("ar-EG", { dateStyle: "long", timeZone: "UTC" }).format(parsedIssueDate);
+  const medalUrl = `${origin}/certificates/figma/certificate-medal.svg`;
+  const sealUrl = `${origin}/certificates/figma/certificate-seal.svg`;
 
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -370,11 +381,49 @@ export function buildCertificatePrintHtml(
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>${buildCertificateStyles()}</style>
+  <style>
+    * { box-sizing: border-box; }
+    @page { size: A4 landscape; margin: 12mm; }
+    html, body { min-height: 100%; }
+    body { margin: 0; background: #fff; color: #181d1c; font-family: "Baloo Bhaijaan 2", Arial, Tahoma, sans-serif; }
+    .page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .certificate { width: 100%; min-height: 180mm; padding: 10mm; border: 2px solid #fdcf4d; border-radius: 24px; background: #fff; }
+    .inner { min-height: 160mm; display: flex; flex-direction: column; align-items: center; padding: 9mm 12mm; border: 2px solid #00655c4d; border-radius: 16px; background: #f6faf8; text-align: center; }
+    .medal { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #00655c; }
+    .medal img { width: 32px; height: 32px; }
+    .brand { margin: 8px 0 0; color: #00655c; font-size: 21px; font-weight: 700; }
+    .subtitle { margin: 4px 0 0; color: #765b00; font-size: 16px; font-weight: 700; }
+    .divider { width: 96px; height: 4px; margin: 22px 0; border-radius: 99px; background: #fdcf4d; }
+    .copy { max-width: 672px; margin: 0; color: #3e4947; font-size: 16px; line-height: 1.8; }
+    .name { max-width: 100%; margin: 8px 0 0; overflow-wrap: anywhere; color: #00655c; font-size: 38px; font-weight: 700; }
+    .course { max-width: 100%; margin: 4px 0 0; overflow-wrap: anywhere; font-size: 25px; font-weight: 700; line-height: 1.7; }
+    .result { margin: 8px 0 0; color: #3e4947; font-size: 15px; }
+    .meta { width: min(100%, 672px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; margin-top: auto; padding-top: 20px; border-top: 1px solid #bdc9c6; }
+    .meta-item { display: grid; gap: 6px; font-size: 13px; }
+    .meta-label { color: #3e4947; font-size: 12px; font-weight: 700; }
+    .seal { min-width: 173px; height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; border-radius: 12px; background: #fdcf4d; font-size: 14px; font-weight: 700; }
+    .seal img { width: 15px; height: 15px; }
+    @media print { .page { min-height: 0; padding: 0; } .certificate { min-height: 180mm; } }
+  </style>
 </head>
 <body>
   <div class="page">
-    ${buildCertificateMarkup(certificate)}
+    <section class="certificate"><article class="inner">
+      <span class="medal"><img src="${escape(medalUrl)}" alt="" /></span>
+      <p class="brand">منصة ملكات لتأسيس كفايات الأطفال</p>
+      <p class="subtitle">شهادة إتمام واجتياز معتمدة</p>
+      <span class="divider" aria-hidden="true"></span>
+      <p class="copy">تشهد إدارة منصة ملكات بأن الطالبة</p>
+      <p class="name">${escape(certificate.userName)}</p>
+      <p class="copy" style="margin-top:16px">قد أتمت بنجاح جميع مراحل ومتطلبات</p>
+      <p class="course">${escape(certificate.courseName)}</p>
+      <p class="result">${examResult ? `واجتازت التقويم النهائي بتقدير ${escape(examResult)}` : "وأتمت متطلبات البرنامج التعليمي بنجاح"}</p>
+      <footer class="meta">
+        <div class="meta-item"><span class="meta-label">تاريخ الإصدار</span><span>${escape(formattedIssueDate)}</span></div>
+        <span class="seal">معتمد رسميًا<img src="${escape(sealUrl)}" alt="" /></span>
+        <div class="meta-item"><span class="meta-label">رقم الشهادة</span><span>${escape(certificate.certificateNumber || "—")}</span></div>
+      </footer>
+    </article></section>
   </div>
   <script>
     window.addEventListener("load", function () {
@@ -390,9 +439,9 @@ export function buildCertificatePrintHtml(
 
 export function openCourseCertificatePrintWindow(
   certificate: CourseCertificate,
-): void {
+): boolean {
   if (typeof window === "undefined") {
-    return;
+    return false;
   }
 
   const html = buildCertificatePrintHtml(certificate, window.location.origin);
@@ -402,10 +451,11 @@ export function openCourseCertificatePrintWindow(
 
   if (!printWindow) {
     URL.revokeObjectURL(blobUrl);
-    return;
+    return false;
   }
 
   printWindow.addEventListener("load", () => {
     URL.revokeObjectURL(blobUrl);
   });
+  return true;
 }

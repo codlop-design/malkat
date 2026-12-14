@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
   GraduationCap,
-  Loader2,
   UsersRound,
   X,
 } from "lucide-react";
@@ -17,6 +16,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import BookLoader from "@/src/components/BookLoader";
 
 import { getBundleProductDetailsClient } from "@/src/features/products/api/getBundleProductDetailsClient";
 import BookCard from "@/src/features/products/components/cards/BookCard";
@@ -217,11 +217,7 @@ export default function ProductBundleModal({
                 <div className="min-h-0 bg-[#FAFAFA] p-5 sm:p-6 lg:p-8">
                   {isLoading ? (
                     <div className="flex min-h-[280px] items-center justify-center">
-                      <Loader2
-                        className="size-8 animate-spin text-primary"
-                        strokeWidth={1.8}
-                        aria-hidden
-                      />
+                      <BookLoader label="جارٍ تحميل المنتجات" />
                     </div>
                   ) : products.length > 0 ? (
                     <div className="-mx-5 overflow-x-auto overflow-y-hidden px-5 pb-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 [scrollbar-color:#008075_#E7ECEB] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-primary/75 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#E7ECEB]">

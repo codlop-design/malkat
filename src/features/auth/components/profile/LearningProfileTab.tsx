@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BookLoader from "@/src/components/BookLoader";
 import { getStudentCourses, type StudentCourse } from "../../api/studentProfileClient";
 
 type Props = { tab: "programs" };
@@ -28,7 +29,7 @@ export default function LearningProfileTab({ tab }: Props) {
 
   return <div>
     <h1 className="profile-section-title">برامجي</h1>
-    {status === "loading" ? <div className="profile-empty" role="status">جارٍ تحميل البرامج…</div> : status === "error" ? <div className="profile-empty" role="alert"><p>تعذر تحميل البرامج</p><button onClick={() => { setStatus("loading"); setRetry(value => value + 1); }} type="button">إعادة المحاولة</button></div> : programs.length ? <div className="profile-program-grid">
+    {status === "loading" ? <div className="profile-empty"><BookLoader label="جارٍ تحميل البرامج…" /></div> : status === "error" ? <div className="profile-empty" role="alert"><p>تعذر تحميل البرامج</p><button onClick={() => { setStatus("loading"); setRetry(value => value + 1); }} type="button">إعادة المحاولة</button></div> : programs.length ? <div className="profile-program-grid">
       {programs.map(program => {
         const progress = Math.max(0, Math.min(100, program.progress_percentage));
         const finished = progress === 100;

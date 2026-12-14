@@ -5,7 +5,6 @@ import {
   BookOpen,
   CheckCircle2,
   Edit3,
-  Loader2,
   Mail,
   Phone,
   Power,
@@ -15,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import BookLoader from "@/src/components/BookLoader";
 
 import { toggleTeacherStudentStatus } from "@/src/features/teacher/api/studentsClient";
 import TeacherStudentFormModal from "@/src/features/teacher/components/TeacherStudentFormModal";
@@ -135,7 +135,7 @@ export default function TeacherStudentDetailView({
               )}
             >
               {isToggling ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                <BookLoader size="xs" showLabel={false} label="جارٍ تحديث حالة الحساب" />
               ) : (
                 <Power className="size-3.5" aria-hidden />
               )}
