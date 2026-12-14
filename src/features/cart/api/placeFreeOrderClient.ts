@@ -38,10 +38,27 @@ export async function placeFreeOrder(
   try {
     await ensureCsrfCookie();
 
-    const { data, status } = await apiClient.post<FreeOrderApiResponse>(
-      "/orders/free",
-      payload,
-    );
+    let data: FreeOrderApiResponse;
+    let status: number;
+
+    try {
+      ({ data, status } = await apiClient.post<FreeOrderApiResponse>(
+        "/orders/free",
+        payload,
+      ));
+    } catch (error) {
+      if (!axios.isAxiosError(error) || error.response?.status !== 419) {
+        throw error;
+      }
+
+      // A CSRF rejection happens before the order action runs; refresh the
+      // session token and retry once without treating it as a logout.
+      await ensureCsrfCookie();
+      ({ data, status } = await apiClient.post<FreeOrderApiResponse>(
+        "/orders/free",
+        payload,
+      ));
+    }
 
     if (status >= 400 || !data.success) {
       return {

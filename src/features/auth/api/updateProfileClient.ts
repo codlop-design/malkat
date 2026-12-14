@@ -35,9 +35,7 @@ export async function updateProfile(payload: {
   try {
     await ensureCsrfCookie();
 
-    // Backend expects query params (as per docs), so send as params.
-    const { data, status } = await apiClient.put<ApiResponse>("/auth/profile", null, {
-      params: payload,
+    const { data, status } = await apiClient.put<ApiResponse>("/auth/profile", payload, {
       validateStatus: () => true,
     });
 

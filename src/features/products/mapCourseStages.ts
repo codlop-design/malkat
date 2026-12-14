@@ -24,6 +24,7 @@ function mapLesson(lesson: CourseStageLessonApi, index: number): CourseLesson {
     title: lesson.title,
     subtitle: lesson.subtitle ?? "",
     type: lesson.type ?? "file",
+    typeLabel: lesson.type_label ?? "محتوى",
     description: lesson.description ?? null,
     isLocked: lesson.is_locked,
     lockedMessage: lesson.locked_message ?? null,
@@ -33,6 +34,8 @@ function mapLesson(lesson: CourseStageLessonApi, index: number): CourseLesson {
       (lesson as { quiz_passed?: boolean }).quiz_passed ??
       (lesson as { is_quiz_passed?: boolean }).is_quiz_passed,
     ),
+    isCompleted: lesson.is_completed === true,
+    completedAt: lesson.completed_at ?? null,
     fileUrl: lesson.file ?? null,
   };
 }
@@ -46,10 +49,30 @@ export function mapCourseStagesResponse(
 ): CourseStage[] {
   return (payload.data ?? []).map((stage, stageIndex) => ({
     id: stage.id,
-    number: stageIndex + 1,
+    number: stage.stage_number ?? stageIndex + 1,
     title: stage.title,
     isActive: stage.is_active === true,
+    isFinalStage: stage.is_final_stage === true,
+    status: stage.status ?? "locked",
+    statusLabel: stage.status_label ?? "مغلقة",
+    progressPercentage: Math.max(0, Math.min(100, stage.progress_percentage ?? 0)),
+    completedItems: stage.completed_items ?? 0,
+    totalItems: stage.total_items ?? 0,
+    completedLessons: stage.completed_lessons ?? 0,
+    totalLessons: stage.total_lessons ?? stage.lessons?.length ?? 0,
     lessons: (stage.lessons ?? []).map(mapLesson),
+    exam: stage.exam
+      ? {
+          id: stage.exam.id,
+          title: stage.exam.title,
+          isLocked: stage.exam.is_locked,
+          isPassed: stage.exam.is_passed,
+          needsReview: stage.exam.needs_review === true,
+          status: stage.exam.status ?? null,
+          statusLabel: stage.exam.status_label ?? null,
+          feedback: stage.exam.feedback ?? null,
+        }
+      : null,
   }));
 }
 

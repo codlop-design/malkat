@@ -27,6 +27,7 @@ import { isExternalLessonHref } from "@/src/features/products/lib/courseLessonSt
 type CourseQuizContentProps = {
   slug: string;
   lessonId: number;
+  quizTarget?: "lesson" | "content";
   courseTitle: string;
   isReview?: boolean;
   initialQuizLoad?: CourseQuizLoadResult | null;
@@ -81,6 +82,7 @@ function reviewToQuiz(
 export default function CourseQuizContent({
   slug,
   lessonId,
+  quizTarget = "lesson",
   courseTitle,
   isReview = false,
   initialQuizLoad = null,
@@ -97,7 +99,7 @@ export default function CourseQuizContent({
   const { user, isAuthenticated, isAuthReady } = useAuth();
   const userName = user?.name ?? "بك";
 
-  const quizCacheKey = `${slug}:${lessonId}`;
+  const quizCacheKey = `${slug}:${quizTarget}:${lessonId}`;
   const hasServerReview =
     isReview && initialQuizLoad?.mode === "review" ? initialQuizLoad : null;
 
@@ -142,7 +144,7 @@ export default function CourseQuizContent({
     let cancelled = false;
 
     async function loadQuiz() {
-      const nextLoad = await getCourseQuizClient(slug, lessonId);
+      const nextLoad = await getCourseQuizClient(slug, lessonId, quizTarget);
 
       if (cancelled) return;
 
@@ -164,6 +166,7 @@ export default function CourseQuizContent({
     isAuthenticated,
     isAuthReady,
     lessonId,
+    quizTarget,
     loadState.key,
     quizCacheKey,
     slug,
@@ -222,7 +225,12 @@ export default function CourseQuizContent({
     );
 
     setIsSubmitting(true);
-    const submitResult = await submitCourseQuizClient(slug, lessonId, payload);
+    const submitResult = await submitCourseQuizClient(
+      slug,
+      lessonId,
+      payload,
+      quizTarget,
+    );
     setIsSubmitting(false);
 
     setIsSubmitted(true);

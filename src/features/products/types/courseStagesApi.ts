@@ -3,24 +3,63 @@ export interface CourseStageLessonApi {
   title: string;
   subtitle?: string | null;
   type?: string;
+  type_label?: string;
   is_locked: boolean;
   locked_message?: string | null;
   description?: string | null;
   file?: string | null;
   has_quiz: boolean;
   is_passed?: boolean;
+  is_completed?: boolean;
+  completed_at?: string | null;
 }
 
 export interface CourseStageApi {
   id: number;
   title: string;
+  stage_number?: number;
   is_active?: boolean;
+  is_final_stage?: boolean;
+  status?: string;
+  status_label?: string;
+  progress_percentage?: number;
+  completed_items?: number;
+  total_items?: number;
+  completed_lessons?: number;
+  total_lessons?: number;
   lessons: CourseStageLessonApi[];
+  exam?: {
+    id: number;
+    title: string;
+    has_quiz: boolean;
+    is_locked: boolean;
+    is_passed: boolean;
+    needs_review?: boolean;
+    status?: string | null;
+    status_label?: string | null;
+    feedback?: string | null;
+  } | null;
+}
+
+export interface StudentCourseStagesSummaryApi {
+  slug: string;
+  title: string;
+  overview: string | null;
+  image: string | null;
+  age_group: string | null;
+  stages_count: number | null;
+  is_enrolled: boolean;
+  progress_percentage: number;
+  completed_stages: number;
+  total_stages: number;
+  current_stage: string | null;
+  current_stage_number: number;
 }
 
 export interface CourseStagesApiResponse {
   success?: boolean;
   message?: string;
+  course?: StudentCourseStagesSummaryApi;
   data?: CourseStageApi[];
   pagination?: {
     current_page: number;
@@ -109,6 +148,16 @@ export interface CourseLessonDescriptionApiResponse {
   success?: boolean;
   message?: string;
   data?: CourseLessonDescriptionApi;
+}
+
+export interface CourseLessonCompletionApiResponse {
+  success?: boolean;
+  message?: string;
+  data?: {
+    lesson_id: number;
+    is_completed: boolean;
+    completed_at: string | null;
+  };
 }
 
 export interface CourseCertificateApi {

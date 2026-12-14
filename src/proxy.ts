@@ -1,30 +1,9 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { SESSION_COOKIE_NAME } from "@/src/features/auth/constants";
-import { isAuthGuestPath, isProtectedPath } from "@/src/features/auth/routes";
-
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const hasSession = request.cookies
-    .getAll()
-    .some(
-      (cookie) =>
-        cookie.name === SESSION_COOKIE_NAME && cookie.value.length > 0,
-    );
-
-  if (isProtectedPath(pathname)) {
-    return NextResponse.next();
-  }
-
-  if (!isAuthGuestPath(pathname)) {
-    return NextResponse.next();
-  }
-
-  if (hasSession) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
-
+export function proxy(_request: NextRequest) {
+  // Let the auth layout validate the session with Laravel. A stale cookie alone
+  // must not redirect a guest away from the login and registration pages.
   return NextResponse.next();
 }
 
