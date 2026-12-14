@@ -1,6 +1,5 @@
-import axios from "axios";
-
 import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
+import { getTeacherApiErrorMessage } from "@/src/features/teacher/api/teacherApiErrors";
 import type {
   TeacherQualificationData,
   TeacherQualificationItem,
@@ -18,28 +17,6 @@ type ApiEnvelope<T> = {
   message?: string;
   data?: T;
 };
-
-function getApiErrorMessage(error: unknown, fallback: string): string {
-  if (axios.isAxiosError(error)) {
-    const data = error.response?.data as
-      | { message?: string; errors?: Record<string, string[]> }
-      | undefined;
-
-    const firstFieldError = data?.errors
-      ? Object.values(data.errors).flat()[0]
-      : undefined;
-
-    if (typeof firstFieldError === "string" && firstFieldError.trim()) {
-      return firstFieldError;
-    }
-
-    if (typeof data?.message === "string" && data.message.trim()) {
-      return data.message;
-    }
-  }
-
-  return fallback;
-}
 
 export async function fetchTeacherQualification(): Promise<TeacherQualificationData | null> {
   try {
@@ -59,7 +36,7 @@ export async function fetchTeacherQualification(): Promise<TeacherQualificationD
 
 export async function uploadQualificationItem(
   file: File,
-  type = "video",
+  type: "video" | "personal_photo" | "id_document" = "video",
 ): Promise<QualificationMutationResult> {
   const formData = new FormData();
   formData.append("type", type);
@@ -77,19 +54,59 @@ export async function uploadQualificationItem(
     if (status >= 400 || !data.success) {
       return {
         success: false,
-        message: data.message ?? "تعذر رفع ملف التأهيل",
+        message: data.message ?? "تعذر رفع متطلب التأهيل",
       };
     }
 
     return {
       success: true,
-      message: data.message ?? "تم رفع ملف التأهيل بنجاح",
+      message: data.message ?? "تم رفع متطلب التأهيل بنجاح",
       item: data.data,
     };
   } catch (error) {
     return {
       success: false,
-      message: getApiErrorMessage(error, "تعذر رفع ملف التأهيل، حاول مرة أخرى"),
+      message: getTeacherApiErrorMessage(
+        error,
+        "تعذر رفع متطلب التأهيل، حاول مرة أخرى",
+      ),
+    };
+  }
+}
+
+export async function submitQualificationTextItem(
+  type: "national_id" | "national_address",
+  value: string,
+): Promise<QualificationMutationResult> {
+  try {
+    await ensureCsrfCookie();
+
+    const { data, status } = await apiClient.post<
+      ApiEnvelope<TeacherQualificationItem>
+    >(TEACHER_API_ENDPOINTS.qualification, {
+      type,
+      value,
+    });
+
+    if (status >= 400 || !data.success) {
+      return {
+        success: false,
+        message: data.message ?? "تعذر حفظ متطلب التأهيل",
+      };
+    }
+
+    return {
+      success: true,
+      message: data.message ?? "تم حفظ متطلب التأهيل بنجاح",
+      item: data.data,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: getTeacherApiErrorMessage(
+        error,
+        "تعذر حفظ متطلب التأهيل، حاول مرة أخرى",
+      ),
     };
   }
 }
@@ -113,21 +130,57 @@ export async function reuploadQualificationItem(
     if (status >= 400 || !data.success) {
       return {
         success: false,
-        message: data.message ?? "تعذر إعادة رفع ملف التأهيل",
+        message: data.message ?? "تعذر تحديث ملف التأهيل",
       };
     }
 
     return {
       success: true,
-      message: data.message ?? "تم إعادة رفع الملف بنجاح",
+      message: data.message ?? "تم تحديث الملف بنجاح",
       item: data.data,
     };
   } catch (error) {
     return {
       success: false,
-      message: getApiErrorMessage(
+      message: getTeacherApiErrorMessage(
         error,
-        "تعذر إعادة رفع الملف، حاول مرة أخرى",
+        "تعذر تحديث الملف، حاول مرة أخرى",
+      ),
+    };
+  }
+}
+
+export async function resubmitQualificationTextItem(
+  itemSlug: string,
+  value: string,
+): Promise<QualificationMutationResult> {
+  try {
+    await ensureCsrfCookie();
+
+    const { data, status } = await apiClient.post<
+      ApiEnvelope<TeacherQualificationItem>
+    >(TEACHER_API_ENDPOINTS.qualificationReupload(itemSlug), {
+      value,
+    });
+
+    if (status >= 400 || !data.success) {
+      return {
+        success: false,
+        message: data.message ?? "تعذر تحديث البيانات",
+      };
+    }
+
+    return {
+      success: true,
+      message: data.message ?? "تم تحديث البيانات بنجاح",
+      item: data.data,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: getTeacherApiErrorMessage(
+        error,
+        "تعذر تحديث البيانات، حاول مرة أخرى",
       ),
     };
   }

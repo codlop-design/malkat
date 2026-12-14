@@ -44,8 +44,10 @@
   * `POST /api/v2/teacher/qualification/{itemSlug}` (إعادة الرفع عند الرفض `rejected`)
 * **الملفات:** [qualificationServer.ts](file:///d:/codlop/malekat/malkat-website/src/features/teacher/api/qualificationServer.ts)، [qualificationClient.ts](file:///d:/codlop/malekat/malkat-website/src/features/teacher/api/qualificationClient.ts)، [TeacherQualificationView.tsx](file:///d:/codlop/malekat/malkat-website/src/features/teacher/components/TeacherQualificationView.tsx).
 * **ما تم تأكيده من الباك إند:**
-  * `StoreQualificationItemRequest` يقبل حالياً `type: "video"` فقط (بصيغ `mp4, mov, avi, webm` وبحد أقصى `100MB`).
-  * **تنبيه تشغيل:** يجب وجود `php artisan storage:link` في الباك إند لكي يعمل رابط الفيديو `file_url` داخل الصفحة.
+  * المتطلبات الـ 5 المعتمدة للمعلم في `StoreQualificationItemRequest`:
+    * ملفات (`file` مخزنة بشكل خاص): `video` (`mp4, mov, avi, webm` حتى 100MB)، `personal_photo` (`jpg, jpeg, png, webm/webp` حتى 10MB)، `id_document` (`pdf, jpg, jpeg, png, webp` حتى 10MB).
+    * نصوص (`value`): `national_id` (أرقام فقط)، `national_address`.
+  * عنصر واحد فقط لكل نوع (`409` عند التكرار)، ويمكن التحديث/إعادة الرفع عبر `POST /v2/teacher/qualification/{itemSlug}` لأي عنصر حالته ليست `accepted`.
 * **نقطة نقاش مع الباك إند:**
   * في ملف المهام (#32 و #13) المسار موصوف كـ «دروس ثم تقويم ومهام»؛ نؤكد مع الباك إند هل سيبقى رفع فيديو فقط أم سيُضاف له دروس وتقويم ومهام لاحقاً.
 
