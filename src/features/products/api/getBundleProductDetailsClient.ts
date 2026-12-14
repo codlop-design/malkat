@@ -16,7 +16,7 @@ export async function getBundleProductDetailsClient(
 ): Promise<ProductBundleDetails | null> {
   const { data, status } =
     await apiClient.get<BundleProductDetailsApiResponse>(
-      `/bundle-products/${slug}/details`,
+      `/v2/bundle-products/${slug}/details`,
       { validateStatus: () => true },
     );
 

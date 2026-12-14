@@ -40,7 +40,7 @@ export async function submitUserInterestAction(
     formData.append("parternes_type_id", data.parternes_type_id);
   }
 
-  return postFormToApi(`${API_URL}/user-interests`, { method: "POST", body: formData }, {
+  return postFormToApi(`${API_URL}/v2/user-interests`, { method: "POST", body: formData }, {
     successMessage: "تم إرسال طلبك بنجاح",
     fallbackErrorMessage: "تعذر إرسال الطلب، حاول مرة أخرى",
   });

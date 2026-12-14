@@ -31,7 +31,7 @@ export async function changePassword(payload: {
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.put<ApiResponse>(
-      "/auth/change-password",
+      "/v2/auth/change-password",
       payload,
     );
 

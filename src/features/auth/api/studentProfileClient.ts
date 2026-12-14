@@ -47,9 +47,9 @@ async function getStudentPage<T>(path: string, page: number, signal?: AbortSigna
   return data;
 }
 export const getStudentCertificates = (page: number, signal?: AbortSignal) =>
-  getStudentPage<StudentCertificate>("/student/certificates", page, signal);
+  getStudentPage<StudentCertificate>("/v2/student/certificates", page, signal);
 export const getStudentAssessments = (page: number, signal?: AbortSignal) =>
-  getStudentPage<StudentAssessment>("/student/assessments", page, signal);
+  getStudentPage<StudentAssessment>("/v2/student/assessments", page, signal);
 
 export const getStudentCourses = (page: number, signal?: AbortSignal) =>
-  getStudentPage<StudentCourse>("/student/courses", page, signal);
+  getStudentPage<StudentCourse>("/v2/student/courses", page, signal);

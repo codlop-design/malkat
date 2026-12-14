@@ -15,7 +15,7 @@ export async function getCourseStages(
 ): Promise<CourseStage[] | null> {
   try {
     const fetchOptions = await getServerApiFetchOptions(CATALOG_REVALIDATE_SECONDS);
-    const endpoint = `${API_URL}/courses/${slug}/stages`;
+    const endpoint = `${API_URL}/v2/courses/${slug}/stages`;
 
     const response = await fetch(endpoint, fetchOptions);
 

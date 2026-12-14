@@ -18,8 +18,8 @@ export async function getCourseQuizClient(
   target: "lesson" | "content" = "lesson",
 ): Promise<CourseQuizLoadResult | null> {
   const endpoint = target === "content"
-    ? `/courses/${slug}/contents/${lessonId}/quiz`
-    : `/courses/${slug}/lessons/${lessonId}/quiz`;
+    ? `/v2/courses/${slug}/contents/${lessonId}/quiz`
+    : `/v2/courses/${slug}/lessons/${lessonId}/quiz`;
   const { data, status } = await apiClient.get<CourseQuizApiResponse>(
     endpoint,
     { validateStatus: () => true },
@@ -60,8 +60,8 @@ export async function submitCourseQuizClient(
   const requestBody = { answers };
 
   const endpoint = target === "content"
-    ? `/courses/${slug}/contents/${lessonId}/quiz/submit`
-    : `/courses/${slug}/lessons/${lessonId}/quiz/submit`;
+    ? `/v2/courses/${slug}/contents/${lessonId}/quiz/submit`
+    : `/v2/courses/${slug}/lessons/${lessonId}/quiz/submit`;
 
   console.log("[CourseQuiz] submit request", {
     slug,

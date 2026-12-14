@@ -16,12 +16,12 @@ type FavouritesApiResponse = {
 };
 
 const FAVOURITES_ENDPOINT: Record<CatalogSectionKey, string> = {
-  books: "/favourites/books",
-  courses: "/favourites/courses",
-  services: "/favourites/services",
-  activities: "/favourites/activities",
+  books: "/v2/favourites/books",
+  courses: "/v2/favourites/courses",
+  services: "/v2/favourites/services",
+  activities: "/v2/favourites/activities",
   // API calls them evidences; UI calls them guides.
-  guides: "/favourites/evidences",
+  guides: "/v2/favourites/evidences",
 };
 
 export async function getFavourites(

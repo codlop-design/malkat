@@ -43,7 +43,7 @@ export async function placeFreeOrder(
 
     try {
       ({ data, status } = await apiClient.post<FreeOrderApiResponse>(
-        "/orders/free",
+        "/v2/orders/free",
         payload,
       ));
     } catch (error) {
@@ -55,7 +55,7 @@ export async function placeFreeOrder(
       // session token and retry once without treating it as a logout.
       await ensureCsrfCookie();
       ({ data, status } = await apiClient.post<FreeOrderApiResponse>(
-        "/orders/free",
+        "/v2/orders/free",
         payload,
       ));
     }

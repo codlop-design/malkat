@@ -35,7 +35,7 @@ export async function updateProfile(payload: {
   try {
     await ensureCsrfCookie();
 
-    const { data, status } = await apiClient.put<ApiResponse>("/auth/profile", payload, {
+    const { data, status } = await apiClient.put<ApiResponse>("/v2/auth/profile", payload, {
       validateStatus: () => true,
     });
 

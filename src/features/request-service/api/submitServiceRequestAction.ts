@@ -28,7 +28,7 @@ export async function submitServiceRequestAction(
   const data = parsed.data;
 
   return postFormToApi(
-    `${API_URL}/service-requests`,
+    `${API_URL}/v2/service-requests`,
     {
       method: "POST",
       headers: {

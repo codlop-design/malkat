@@ -17,7 +17,7 @@ export async function getCourseBundleCoursesClient(
   slug: string,
 ): Promise<CourseBundleCourse[]> {
   const { data, status } = await apiClient.get<CourseBundleCoursesApiResponse>(
-    `/courses/${slug}`,
+    `/v2/courses/${slug}`,
     { validateStatus: () => true },
   );
 

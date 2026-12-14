@@ -31,7 +31,7 @@ export async function getServicesList(
     params.set("type_id", category);
   }
 
-  const response = (await fetcher<ServiceApiItem[]>(`/services?${params}`, {
+  const response = (await fetcher<ServiceApiItem[]>(`/v2/services?${params}`, {
     next: { revalidate: SERVICE_TYPES_REVALIDATE_SECONDS },
   })) as ServicesListApiResponse | null;
 

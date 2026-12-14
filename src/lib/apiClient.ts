@@ -41,6 +41,18 @@ apiClient.interceptors.response.use(
   },
 );
 
+function resolveCsrfBaseUrl(): string {
+  const authBase = process.env.NEXT_PUBLIC_AUTH_API_URL;
+  if (authBase?.startsWith("/")) {
+    return "";
+  }
+
+  const rawBase = authBase ?? process.env.NEXT_PUBLIC_API_URL ?? "";
+  return rawBase.replace(/\/api(?:\/v\d+)?\/?$/, "");
+}
+
 export async function ensureCsrfCookie(): Promise<void> {
-  await apiClient.get("/sanctum/csrf-cookie");
+  await apiClient.get("/sanctum/csrf-cookie", {
+    baseURL: resolveCsrfBaseUrl(),
+  });
 }

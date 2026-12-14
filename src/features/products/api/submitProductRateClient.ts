@@ -36,7 +36,7 @@ export async function submitProductRate(
     const { data, status } = await apiClient.post<{
       success?: boolean;
       message?: string;
-    }>("/rate", {
+    }>("/v2/rate", {
       type: toOrderType(payload.category),
       slug: payload.slug,
       rate: payload.rate,

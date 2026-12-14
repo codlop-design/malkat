@@ -74,7 +74,7 @@ export async function getOrders(params: {
   per_page?: number;
   statuses?: string[];
 }): Promise<GetOrdersResult> {
-  const { data, status } = await apiClient.get<OrdersApiResponse>("/orders", {
+  const { data, status } = await apiClient.get<OrdersApiResponse>("/v2/orders", {
     params: {
       per_page: params.per_page ?? 10,
       statuses: params.statuses?.length ? params.statuses : undefined,

@@ -1,19 +1,34 @@
 "use client";
+import { LayoutDashboard } from "lucide-react";
 import { useState } from "react";
-import { profileNavigation, type ProfileTabId } from "./profileNavigation";
+import { getProfileNavigation, type ProfileTabId } from "./profileNavigation";
 type Props = {
   activeTab: ProfileTabId;
+  isTeacher?: boolean;
   onTabClick: (id: ProfileTabId) => void;
   onLogout: () => Promise<void>;
 };
-export default function ProfileSidebar({ activeTab, onTabClick, onLogout }: Props) {
+export default function ProfileSidebar({
+  activeTab,
+  isTeacher = false,
+  onTabClick,
+  onLogout,
+}: Props) {
   const [pending, setPending] = useState(false);
+  const items = getProfileNavigation(isTeacher);
+
   return <aside className="profile-sidebar">
     <nav aria-label="أقسام الحساب" className="profile-navigation">
-      {profileNavigation.map(({ id, label }, index) => <div key={id}>
-        {index === 4 && <hr className="profile-navigation-divider" />}
+      {items.map(({ id, label }) => <div key={id}>
+        {id === "favourites" && <hr className="profile-navigation-divider" />}
         <button type="button" aria-current={activeTab === id ? "page" : undefined} onClick={() => onTabClick(id)} className={`profile-navigation-item ${activeTab === id ? "is-active" : ""}`}>
-          <span className="profile-navigation-icon"><img src={`/profile/${id}.svg`} alt="" /></span>
+          <span className="profile-navigation-icon">
+            {id === "teacher" ? (
+              <LayoutDashboard className="size-4" aria-hidden />
+            ) : (
+              <img src={`/profile/${id}.svg`} alt="" />
+            )}
+          </span>
           <span>{label}</span>
         </button>
       </div>)}

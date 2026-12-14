@@ -8,7 +8,7 @@ export type NewsMainContent = {
 };
 
 export async function getNewsMain(): Promise<NewsMainContent | null> {
-  const response = await fetcher<NewsMainApiData>("/news/main");
+  const response = await fetcher<NewsMainApiData>("/v2/news/main");
 
   if (!response?.success) {
     return null;

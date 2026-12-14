@@ -52,7 +52,7 @@ export async function placeOrder(
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<OrderApiResponse>(
-      "/orders",
+      "/v2/orders",
       payload,
     );
 

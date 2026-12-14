@@ -13,3 +13,8 @@ export function getUserRole(user: AuthUser | null): UserRole | null {
     ? role
     : null;
 }
+
+export function getRoleHomePath(role: UserRole | null): string {
+  if (role === "instructor") return "/teacher";
+  return "/";
+}

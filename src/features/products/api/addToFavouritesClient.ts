@@ -84,7 +84,7 @@ async function postFavouriteToggle(
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<FavouriteApiBody>(
-      "/favourites/toggle",
+      "/v2/favourites/toggle",
       formData,
       { validateStatus: () => true },
     );

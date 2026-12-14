@@ -20,7 +20,7 @@ export async function getCourseBundles(
 ): Promise<CourseBundleListResult | null> {
   try {
     const { data, status } = await apiServer.get<CourseBundlesApiResponse>(
-      "/bundle-courses",
+      "/v2/bundle-courses",
       {
         params: { page, per_page: 8 },
         validateStatus: () => true,

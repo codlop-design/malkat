@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { getUserRole } from "@/src/features/auth/roles";
 import type { AuthUser } from "@/src/features/auth/types";
+import TeacherProfileTab from "@/src/features/teacher/components/TeacherProfileTab";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import ProfileSidebar from "@/src/features/auth/components/profile/ProfileSidebar";
 import ProfileDetailsTab from "@/src/features/auth/components/profile/ProfileDetailsTab";
@@ -29,9 +31,9 @@ export default function ProfilePageClient() {
   const favouritesRef = useRef<FavouritesTabHandle | null>(null);
   const ordersRef = useRef<OrdersTabHandle | null>(null);
 
-  const activeTab = parseProfileTab(searchParams.get("tab"));
-
   const profileUser = user ?? fetchedUser;
+  const isTeacher = getUserRole(profileUser) === "instructor";
+  const activeTab = parseProfileTab(searchParams.get("tab"), isTeacher);
   const showPasswordTab = profileUser?.has_password !== false;
 
   useEffect(() => {
@@ -124,8 +126,8 @@ export default function ProfilePageClient() {
 
         <div className="profile-grid">
           <ProfileSidebar
-
             activeTab={activeTab}
+            isTeacher={isTeacher}
             onTabClick={(id) => {
                 setSearchParam("tab", id);
                 if (id === "favourites") {
@@ -150,6 +152,7 @@ export default function ProfilePageClient() {
               />
               {showPasswordTab && <button type="button" className="mt-5 text-sm text-[#00655c] underline underline-offset-4" onClick={() => setSearchParam("tab", "password")}>تغيير كلمة المرور</button>}
             </div>
+            {activeTab === "teacher" && isTeacher && <TeacherProfileTab />}
             {activeTab === "programs" && <LearningProfileTab tab="programs" />}
             {(activeTab === "certificates" || activeTab === "assessments") && <StudentRecordsTab key={activeTab} tab={activeTab} /> }
             <div className={activeTab === "favourites" ? "block" : "hidden"}>

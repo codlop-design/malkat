@@ -46,7 +46,7 @@ export async function getBundleProductDetails(
   try {
     const { data, status } =
       await apiServer.get<BundleProductDetailsApiResponse>(
-        `/bundle-products/${slug}/details`,
+        `/v2/bundle-products/${slug}/details`,
         { validateStatus: () => true },
       );
 
@@ -66,7 +66,7 @@ export async function getBundleProducts(
 ): Promise<ProductBundleListResult | null> {
   try {
     const { data, status } = await apiServer.get<BundleProductsApiResponse>(
-      "/bundle-products",
+      "/v2/bundle-products",
       {
         params: { page, per_page: 8 },
         validateStatus: () => true,

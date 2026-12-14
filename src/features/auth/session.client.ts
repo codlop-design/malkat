@@ -19,5 +19,5 @@ export async function fetchCurrentUser(): Promise<AuthUser | null> {
 
 export async function logout(): Promise<void> {
   await ensureCsrfCookie();
-  await apiClient.post("/auth/logout");
+  await apiClient.post("/v2/auth/logout");
 }

@@ -1,6 +1,7 @@
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { toast } from "sonner";
 
+import { getRoleHomePath, getUserRole } from "@/src/features/auth/roles";
 import type { AuthUser } from "@/src/features/auth/types";
 
 type LoginSuccessPayload = {
@@ -25,14 +26,13 @@ export async function completeLoginSuccess(
     return false;
   }
 
+  const resolvedUser = result.user ?? (await auth.refreshUser());
   if (result.user) {
     auth.setUser(result.user);
-  } else {
-    await auth.refreshUser();
   }
 
   toast.success(result.message);
-  router.replace("/");
+  router.replace(getRoleHomePath(getUserRole(resolvedUser)));
   auth.endAuthTransition();
   router.refresh();
 

@@ -89,7 +89,7 @@ async function getCatalogItemsByCategory(
 }
 
 async function getAllNewsItems(): Promise<NewsApiItem[]> {
-  return collectAllPaginated<NewsApiItem>("/news");
+  return collectAllPaginated<NewsApiItem>("/v2/news");
 }
 
 const STATIC_ROUTES: Array<{
@@ -102,7 +102,7 @@ const STATIC_ROUTES: Array<{
   { path: "/about", label: "من نحن", priority: 0.8, changeFrequency: "monthly" },
   { path: "/products", label: "المنتجات", priority: 0.9, changeFrequency: "daily" },
   { path: "/services", label: "الخدمات", priority: 0.8, changeFrequency: "weekly" },
-  { path: "/news", label: "الفعاليات", priority: 0.8, changeFrequency: "daily" },
+  { path: "/v2/news", label: "الفعاليات", priority: 0.8, changeFrequency: "daily" },
   { path: "/news/all", label: "كل الفعاليات", priority: 0.7, changeFrequency: "daily" },
   { path: "/contact", label: "تواصل معنا", priority: 0.6, changeFrequency: "monthly" },
   {

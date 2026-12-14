@@ -32,7 +32,7 @@ export async function sendPasswordResetEmail(
 
     const { data, status } = await apiClient.post<
       ApiResponse<{ verification_token?: string }>
-    >("/auth/password-reset/send", {
+    >("/v2/auth/password-reset/send", {
       channel: "email",
       email,
     });
@@ -70,7 +70,7 @@ export async function sendPasswordResetPhone(
 
     const { data, status } = await apiClient.post<
       ApiResponse<{ verification_token?: string }>
-    >("/auth/password-reset/send", {
+    >("/v2/auth/password-reset/send", {
       channel: "phone",
       phone_code: PHONE_CODE,
       phone,
@@ -110,7 +110,7 @@ export async function verifyPasswordResetOtp(
 
     const { data, status } = await apiClient.post<
       ApiResponse<{ reset_token?: string }>
-    >("/auth/password-reset/verify", {
+    >("/v2/auth/password-reset/verify", {
       verification_token: verificationToken,
       otp,
     });
@@ -149,7 +149,7 @@ export async function resetPasswordWithToken(
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<ApiResponse>(
-      "/auth/password-reset/reset",
+      "/v2/auth/password-reset/reset",
       {
         reset_token: resetToken,
         password,

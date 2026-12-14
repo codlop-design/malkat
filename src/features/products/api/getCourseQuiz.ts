@@ -18,7 +18,7 @@ export async function getCourseQuiz(
     );
 
     const response = await fetch(
-      `${API_URL}/courses/${slug}/lessons/${lessonId}/quiz`,
+      `${API_URL}/v2/courses/${slug}/lessons/${lessonId}/quiz`,
       fetchOptions,
     );
 

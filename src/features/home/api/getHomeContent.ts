@@ -55,7 +55,7 @@ function normalizeHomeContent(
 }
 
 export async function getHomeContent(): Promise<HomeContentData | null> {
-  const response = await fetcher<HomeContentApiData>("/home");
+  const response = await fetcher<HomeContentApiData>("/v2/home");
 
   if (!response?.success) {
     return null;

@@ -36,7 +36,7 @@ export async function registerAction(
   formData.append("password_confirmation", data.confirmPassword);
 
   try {
-    const response = await fetch(`${API_URL}/auth/register`, {
+    const response = await fetch(`${API_URL}/v2/auth/register`, {
       method: "POST",
       body: formData,
     });

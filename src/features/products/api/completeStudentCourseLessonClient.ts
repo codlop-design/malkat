@@ -8,7 +8,7 @@ export async function completeStudentCourseLessonClient(
   try {
     await ensureCsrfCookie();
     const { data, status } = await apiClient.post<CourseLessonCompletionApiResponse>(
-      `/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/complete`,
+      `/v2/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/complete`,
       {},
       { validateStatus: () => true },
     );

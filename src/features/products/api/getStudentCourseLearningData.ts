@@ -25,7 +25,7 @@ export async function getStudentCourseLearningData(
     const fetchOptions = await getServerApiFetchOptions(
       CATALOG_REVALIDATE_SECONDS,
     );
-    const endpoint = `${API_URL}/courses/${encodeURIComponent(slug)}/stages?per_page=100`;
+    const endpoint = `${API_URL}/v2/courses/${encodeURIComponent(slug)}/stages?per_page=100`;
     const response = await fetch(endpoint, fetchOptions);
 
     if (!response.ok) return null;

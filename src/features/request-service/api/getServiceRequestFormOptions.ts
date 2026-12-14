@@ -8,7 +8,7 @@ import type {
 export async function getServiceRequestFormOptions(): Promise<ServiceRequestFormOptions> {
   const [serviceTypes, groupsResponse] = await Promise.all([
     getServiceTypes(),
-    fetcher<ServiceRequestLookupOption[]>("/service-request-target-groups"),
+    fetcher<ServiceRequestLookupOption[]>("/v2/service-request-target-groups"),
   ]);
 
   return {

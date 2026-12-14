@@ -7,7 +7,7 @@ export async function getCourseCertificateClient(
   slug: string,
 ): Promise<CourseCertificateResult | null> {
   const { data, status } = await apiClient.get<CourseCertificateApiResponse>(
-    `/courses/${slug}/certificate`,
+    `/v2/courses/${slug}/certificate`,
     { validateStatus: () => true },
   );
 

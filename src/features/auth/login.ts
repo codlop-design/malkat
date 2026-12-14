@@ -24,7 +24,7 @@ async function login(payload: Record<string, string>): Promise<LoginResult> {
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<ApiResponse<AuthUser>>(
-      "/auth/login",
+      "/v2/auth/login",
       payload,
     );
 
@@ -72,7 +72,7 @@ export async function sendOtp(phone: string): Promise<SendOtpResult> {
 
     const { data, status } = await apiClient.post<
       ApiResponse<{ verification_token?: string }>
-    >("/auth/otp/send", { phone_code: PHONE_CODE, phone });
+    >("/v2/auth/otp/send", { phone_code: PHONE_CODE, phone });
 
     if (status >= 400 || !data.success) {
       return {
@@ -111,7 +111,7 @@ export async function verifyOtp(
     await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<ApiResponse<AuthUser>>(
-      "/auth/otp/verify",
+      "/v2/auth/otp/verify",
       {
         phone_code: PHONE_CODE,
         phone,

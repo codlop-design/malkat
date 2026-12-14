@@ -35,7 +35,7 @@ export async function submitContactAction(
   formData.append("message", parsed.data.message);
 
   return postFormToApi(
-    `${API_URL}/contact-us`,
+    `${API_URL}/v2/contact-us`,
     {
       method: "POST",
       headers: {

@@ -8,7 +8,7 @@ export async function getCourseLessonDescriptionClient(
 ): Promise<CourseLessonDescription | null> {
   try {
     const { data, status } = await apiClient.get<CourseLessonDescriptionApiResponse>(
-      `/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/description`,
+      `/v2/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/description`,
       { validateStatus: () => true },
     );
 

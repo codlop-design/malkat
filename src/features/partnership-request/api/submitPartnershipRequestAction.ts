@@ -40,7 +40,7 @@ export async function submitPartnershipRequestAction(
   formData.append("partnership_details", data.partnershipDetails);
 
   return postFormToApi(
-    `${API_URL}/partnership-requests`,
+    `${API_URL}/v2/partnership-requests`,
     {
       method: "POST",
       headers: {

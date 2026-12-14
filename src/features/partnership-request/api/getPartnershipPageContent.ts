@@ -18,7 +18,7 @@ function pickSection(
 }
 
 export async function getPartnershipPageContent(): Promise<PartnershipPageData | null> {
-  const response = await fetcher<PartnershipPageApiData>("/partnership-page");
+  const response = await fetcher<PartnershipPageApiData>("/v2/partnership-page");
 
   if (!response?.success) {
     return null;

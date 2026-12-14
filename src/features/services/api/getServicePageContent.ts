@@ -21,7 +21,7 @@ function pickSection(
 }
 
 async function fetchServicePageContent(): Promise<ServicePageContent | null> {
-  const response = await fetcher<ServicePageApiData>("/service-page", {
+  const response = await fetcher<ServicePageApiData>("/v2/service-page", {
     next: { revalidate: SERVICE_TYPES_REVALIDATE_SECONDS },
   });
 

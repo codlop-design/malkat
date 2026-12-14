@@ -20,7 +20,7 @@ export async function getNewsBySlug(
   slug: string,
 ): Promise<NewsBySlugResult | null> {
   const [detailResponse, listResult] = await Promise.all([
-    fetcher<NewsDetailsApiData>(`/news/${slug}`),
+    fetcher<NewsDetailsApiData>(`/v2/news/${slug}`),
     getNewsList(),
   ]);
 

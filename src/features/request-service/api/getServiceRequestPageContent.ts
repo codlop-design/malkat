@@ -19,7 +19,7 @@ function pickSection(
 
 export async function getServiceRequestPageContent(): Promise<ServiceRequestPageContent | null> {
   const response = await fetcher<ServiceRequestPageApiData>(
-    "/service-request-page",
+    "/v2/service-request-page",
   );
 
   if (!response?.success) {
