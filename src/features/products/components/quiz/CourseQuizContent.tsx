@@ -13,9 +13,10 @@ import {
   getCourseQuizClient,
   submitCourseQuizClient,
   type CourseQuizAnswerPayload,
+  type StageExamCategory,
 } from "@/src/features/products/api/getCourseQuizClient";
 import QuizResultModal from "@/src/features/products/components/quiz/QuizResultModal";
-import CoursePerformanceTaskView from "@/src/features/products/components/quiz/CoursePerformanceTaskView";
+import CoursePerformanceTaskView, { AudioRecorder } from "@/src/features/products/components/quiz/CoursePerformanceTaskView";
 import type {
   CourseQuiz,
   CourseQuizLoadResult,
@@ -23,12 +24,12 @@ import type {
 } from "@/src/features/products/data/courseStages";
 import { CATEGORY_META } from "@/src/features/products/data/categoryMeta";
 import { productDetailHref } from "@/src/features/products/types";
-import { isExternalLessonHref } from "@/src/features/products/lib/courseLessonStart";
 
 type CourseQuizContentProps = {
   slug: string;
   lessonId: number;
-  quizTarget?: "lesson" | "content";
+  quizTarget?: "lesson" | "content" | "stageExam";
+  stageExamCategory?: StageExamCategory;
   courseTitle: string;
   isReview?: boolean;
   initialQuizLoad?: CourseQuizLoadResult | null;
@@ -85,6 +86,7 @@ export default function CourseQuizContent({
   slug,
   lessonId,
   quizTarget = "lesson",
+  stageExamCategory: forcedStageExamCategory,
   courseTitle,
   isReview = false,
   initialQuizLoad = null,
@@ -92,16 +94,17 @@ export default function CourseQuizContent({
   const router = useRouter();
   const searchParams = useSearchParams();
   const stageTitle = searchParams.get("stage") ?? "المرحلة الأولى";
+  const categoryParam = searchParams.get("category");
+  const stageExamCategory: StageExamCategory | undefined =
+    forcedStageExamCategory ?? (categoryParam === "assessment" || categoryParam === "performance_task"
+      ? categoryParam
+      : undefined);
   const returnTo =
     searchParams.get("returnTo") ?? productDetailHref("courses", slug);
-  const nextLessonTarget = searchParams.get("nextLessonTarget");
-  const nextLessonFile = searchParams.get("nextLessonFile");
-  const nextLessonId = searchParams.get("nextLessonId");
 
-  const { user, isAuthenticated, isAuthReady } = useAuth();
-  const userName = user?.name ?? "بك";
+  const { isAuthenticated, isAuthReady } = useAuth();
 
-  const quizCacheKey = `${slug}:${quizTarget}:${lessonId}`;
+  const quizCacheKey = `${slug}:${quizTarget}:${lessonId}:${stageExamCategory ?? "all"}`;
   const hasServerReview =
     isReview && initialQuizLoad?.mode === "review" ? initialQuizLoad : null;
 
@@ -148,7 +151,12 @@ export default function CourseQuizContent({
     let cancelled = false;
 
     async function loadQuiz() {
-      const nextLoad = await getCourseQuizClient(slug, lessonId, quizTarget);
+      const nextLoad = await getCourseQuizClient(
+        slug,
+        lessonId,
+        quizTarget,
+        quizTarget === "stageExam" ? stageExamCategory : undefined,
+      );
 
       if (cancelled) return;
 
@@ -174,6 +182,7 @@ export default function CourseQuizContent({
     loadState.key,
     quizCacheKey,
     slug,
+    stageExamCategory,
   ]);
 
   const totalQuestions = quiz?.questions.length ?? 0;
@@ -181,6 +190,24 @@ export default function CourseQuizContent({
   const assessmentQuestions = quiz?.questions.filter((question) => question.category === "assessment") ?? [];
   const hasPerformanceTasks = performanceQuestions.length > 0;
   const performanceAttempt = result?.attempt ?? review?.attempt ?? quiz?.lastAttempt ?? null;
+  const isPendingReview = Boolean(
+    performanceAttempt?.needsReview || performanceAttempt?.status === "pending",
+  );
+  const pendingReviewResult: CourseQuizSubmitResult | null = isPendingReview
+    ? result?.attempt?.needsReview || result?.attempt?.status === "pending"
+      ? result
+      : {
+          passed: false,
+          score: 0,
+          correctAnswers: 0,
+          wrongAnswers: 0,
+          totalQuestions: performanceAttempt?.questions.length ?? 0,
+          passingPercentage: quiz?.passingPercentage ?? 0,
+          message: performanceAttempt?.feedback ?? "تم استلام إجاباتك، وهي الآن قيد مراجعة المعلم.",
+          attempt: performanceAttempt,
+          submittedQuestions: performanceAttempt?.questions ?? [],
+        }
+    : null;
   const performanceTaskIsEditable = !isReviewMode && (
     !isSubmitted || performanceAttempt?.status === "rejected"
   );
@@ -195,23 +222,6 @@ export default function CourseQuizContent({
       }
       return false;
     });
-
-  const nextLessonHref = useMemo(() => {
-    if (nextLessonTarget) {
-      return nextLessonTarget;
-    }
-
-    if (nextLessonFile) {
-      return nextLessonFile;
-    }
-
-    if (nextLessonId) {
-      const separator = returnTo.includes("?") ? "&" : "?";
-      return `${returnTo}${separator}openLesson=${nextLessonId}`;
-    }
-
-    return null;
-  }, [nextLessonFile, nextLessonId, nextLessonTarget, returnTo]);
 
   const breadcrumbs = useMemo(
     () => [
@@ -247,6 +257,7 @@ export default function CourseQuizContent({
       lessonId,
       payload,
       quizTarget,
+      quizTarget === "stageExam" ? stageExamCategory : undefined,
     );
     setIsSubmitting(false);
 
@@ -267,22 +278,8 @@ export default function CourseQuizContent({
 
     setIsSubmitted(true);
 
-    setResult({
-      ...submitResult,
-      totalQuestions,
-      correctAnswers: Math.min(submitResult.correctAnswers, totalQuestions),
-    });
-  }
-
-  function handleGoToNextLesson() {
-    if (!nextLessonHref) return;
-
-    if (isExternalLessonHref(nextLessonHref)) {
-      window.open(nextLessonHref, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    router.push(nextLessonHref);
+    // Keep the backend's counts and score intact; this is the result shown to the student.
+    setResult(submitResult);
   }
 
   function handleRetake() {
@@ -300,7 +297,7 @@ export default function CourseQuizContent({
         breadcrumbs={breadcrumbs}
       />
 
-      <div className="bg-[#FAFAFA] pb-16 pt-8 md:pt-10">
+      <div className={pendingReviewResult ? "hidden" : "bg-[#FAFAFA] pb-16 pt-8 md:pt-10"}>
         <div className="container" dir="rtl">
           <div className="rounded-2xl border border-[#E8E8E8] bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.05)] md:p-8">
             {!hasServerReview && (!isAuthReady || isQuizLoading) ? (
@@ -503,29 +500,43 @@ export default function CourseQuizContent({
                           </div>
                         ) : null}
                         {!isReviewMode && !isSubmitted && question.requiresStudentUpload ? (
-                          <div className="rounded-xl border-2 border-dashed border-[#d9e5e4] bg-[#f6faf9] p-6 text-right">
-                            {question.studentHint ? <p className="mb-4 text-sm text-[#454545]">{question.studentHint}</p> : null}
-                            <input
-                              type="file"
-                              accept={question.upload?.accept}
-                              required
-                              aria-label={`ملف إجابة السؤال ${index + 1} (${question.typeLabel})`}
-                              onChange={(event) => {
-                                const file = event.target.files?.[0];
-                                if (!file) return;
-                                const maxBytes = (question.upload?.maxKilobytes ?? 51200) * 1024;
-                                if (file.size > maxBytes) {
-                                  event.currentTarget.value = "";
-                                  setFileAnswers((current) => { const next = { ...current }; delete next[question.id]; return next; });
-                                  return;
-                                }
-                                setFileAnswers((current) => ({ ...current, [question.id]: file }));
-                              }}
-                              className="block w-full rounded-lg border border-[#d9e5e4] bg-white p-3 text-sm text-[#454545] file:ml-3 file:rounded-lg file:border-0 file:bg-[#E0F5F3] file:px-4 file:py-2 file:font-medium file:text-primary"
+                          question.type === "audio" ? (
+                            <AudioRecorder
+                              questionId={question.id}
+                              file={fileAnswers[question.id]}
+                              maxKilobytes={question.upload?.maxKilobytes ?? 20480}
+                              onFileChange={(file) => setFileAnswers((current) => {
+                                const next = { ...current };
+                                if (file) next[question.id] = file;
+                                else delete next[question.id];
+                                return next;
+                              })}
                             />
-                            {fileAnswers[question.id] ? <p className="mt-2 text-xs text-[#3e4947]">{fileAnswers[question.id].name}</p> : null}
-                            {question.upload?.maxKilobytes ? <p className="mt-2 text-xs text-[#717171]">الحد الأقصى: {Math.ceil(question.upload.maxKilobytes / 1024)} ميجابايت</p> : null}
-                          </div>
+                          ) : (
+                            <div className="rounded-xl border-2 border-dashed border-[#d9e5e4] bg-[#f6faf9] p-6 text-right">
+                              {question.studentHint ? <p className="mb-4 text-sm text-[#454545]">{question.studentHint}</p> : null}
+                              <input
+                                type="file"
+                                accept={question.upload?.accept}
+                                required
+                                aria-label={`ملف إجابة السؤال ${index + 1} (${question.typeLabel})`}
+                                onChange={(event) => {
+                                  const file = event.target.files?.[0];
+                                  if (!file) return;
+                                  const maxBytes = (question.upload?.maxKilobytes ?? 51200) * 1024;
+                                  if (file.size > maxBytes) {
+                                    event.currentTarget.value = "";
+                                    setFileAnswers((current) => { const next = { ...current }; delete next[question.id]; return next; });
+                                    return;
+                                  }
+                                  setFileAnswers((current) => ({ ...current, [question.id]: file }));
+                                }}
+                                className="block w-full rounded-lg border border-[#d9e5e4] bg-white p-3 text-sm text-[#454545] file:ml-3 file:rounded-lg file:border-0 file:bg-[#E0F5F3] file:px-4 file:py-2 file:font-medium file:text-primary"
+                              />
+                              {fileAnswers[question.id] ? <p className="mt-2 text-xs text-[#3e4947]">{fileAnswers[question.id].name}</p> : null}
+                              {question.upload?.maxKilobytes ? <p className="mt-2 text-xs text-[#717171]">الحد الأقصى: {Math.ceil(question.upload.maxKilobytes / 1024)} ميجابايت</p> : null}
+                            </div>
+                          )
                         ) : null}
                       </div>
                     </div>
@@ -562,15 +573,21 @@ export default function CourseQuizContent({
         </div>
       </div>
 
-      {isSubmitted && result && !isReviewMode && !hasPerformanceTasks ? (
+      {pendingReviewResult ? (
         <QuizResultModal
-          userName={userName}
-          stageTitle={stageTitle}
-          result={result}
-          nextLessonHref={nextLessonHref}
-          onGoToNextLesson={handleGoToNextLesson}
-          onRetake={handleRetake}
+          result={pendingReviewResult}
           onBack={() => router.push(returnTo)}
+          onBackToCourse={() => router.push(`/student/courses/${encodeURIComponent(slug)}`)}
+          onReviewStages={() => router.push(returnTo)}
+          onRetake={handleRetake}
+        />
+      ) : isSubmitted && result && !isReviewMode && !hasPerformanceTasks ? (
+        <QuizResultModal
+          result={result}
+          onBack={() => router.push(returnTo)}
+          onBackToCourse={() => router.push(`/student/courses/${encodeURIComponent(slug)}`)}
+          onReviewStages={() => router.push(returnTo)}
+          onRetake={handleRetake}
         />
       ) : null}
     </>

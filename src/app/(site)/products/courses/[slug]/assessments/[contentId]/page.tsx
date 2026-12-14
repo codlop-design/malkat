@@ -29,7 +29,8 @@ export default async function CourseContentQuizPage({ params }: PageProps) {
       <CourseQuizContent
         slug={slug}
         lessonId={contentId}
-        quizTarget="content"
+        quizTarget="stageExam"
+        stageExamCategory="assessment"
         courseTitle={courseData.course.title}
         isReview={stage.exam.isPassed}
       />

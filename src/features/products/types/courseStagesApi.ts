@@ -14,6 +14,18 @@ export interface CourseStageLessonApi {
   completed_at?: string | null;
 }
 
+export interface CourseStageExamApi {
+  id: number;
+  title: string;
+  has_quiz: boolean;
+  is_locked: boolean;
+  is_passed: boolean;
+  needs_review?: boolean;
+  status?: string | null;
+  status_label?: string | null;
+  feedback?: string | null;
+}
+
 export interface CourseStageApi {
   id: number;
   title: string;
@@ -28,17 +40,10 @@ export interface CourseStageApi {
   completed_lessons?: number;
   total_lessons?: number;
   lessons: CourseStageLessonApi[];
-  exam?: {
-    id: number;
-    title: string;
-    has_quiz: boolean;
-    is_locked: boolean;
-    is_passed: boolean;
-    needs_review?: boolean;
-    status?: string | null;
-    status_label?: string | null;
-    feedback?: string | null;
-  } | null;
+  /** Legacy single-exam field. */
+  exam?: CourseStageExamApi | null;
+  stage_exam?: CourseStageExamApi | null;
+  stage_exams?: CourseStageExamApi[];
 }
 
 export interface StudentCourseStagesSummaryApi {
@@ -54,6 +59,20 @@ export interface StudentCourseStagesSummaryApi {
   total_stages: number;
   current_stage: string | null;
   current_stage_number: number;
+  final_exam?: CourseFinalExamSummaryApi | null;
+}
+
+export interface CourseFinalExamSummaryApi {
+  id: number;
+  title: string;
+  has_quiz: boolean;
+  is_locked: boolean;
+  is_passed: boolean;
+  needs_review: boolean;
+  status?: string | null;
+  status_label?: string | null;
+  feedback?: string | null;
+  locked_message?: string | null;
 }
 
 export interface CourseStagesApiResponse {
@@ -98,6 +117,12 @@ export interface CourseQuizApiPayload {
   title: string;
   passing_percentage: number;
   questions_count: number;
+  category?: "assessment" | "performance_task";
+  categories?: Array<{
+    value: "assessment" | "performance_task";
+    label: string;
+    questions_count: number;
+  }>;
   questions: CourseQuizQuestionApi[];
   last_attempt?: CourseQuizAttemptApi | null;
 }
@@ -153,6 +178,7 @@ export interface CourseQuizSnapshotItemApi {
 
 export interface CourseQuizSnapshotPayload extends CourseQuizAttemptApi {
   snapshot: CourseQuizSnapshotItemApi[];
+  passing_percentage?: number;
 }
 
 export interface CourseQuizSubmitApiResponse {
