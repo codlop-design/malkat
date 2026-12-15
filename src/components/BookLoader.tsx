@@ -1,7 +1,3 @@
-/*
- * From Uiverse.io by vk-uiux - https://uiverse.io/vk-uiux/grumpy-dolphin-30
- * MIT License, Copyright (c) vk-uiux (Vishal Kumar)
- */
 import { cn } from "@/src/lib/utils";
 
 type BookLoaderProps = {
@@ -11,6 +7,13 @@ type BookLoaderProps = {
   tone?: "brand" | "inverse";
   className?: string;
 };
+
+const sizeClasses = {
+  xs: "size-3.5 border-[1.5px]",
+  sm: "size-4 border-2",
+  md: "size-6 border-2",
+  lg: "size-8 border-2",
+} as const;
 
 export default function BookLoader({
   label = "جارٍ التحميل…",
@@ -25,19 +28,30 @@ export default function BookLoader({
       aria-live="polite"
       aria-label={label}
       className={cn(
-        "flip-loader-status",
-        `flip-loader-status--${size}`,
-        `flip-loader-status--${tone}`,
+        "inline-flex max-w-full items-center justify-center",
+        size === "xs" ? "flex-row gap-0" : "flex-col gap-3",
         className,
       )}
     >
-      <span className="flip-loader" aria-hidden="true">
-        {Array.from({ length: 5 }, (_, index) => (
-          <span className="flip-loader__sheet" key={index} />
-        ))}
-      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "inline-block shrink-0 animate-spin rounded-full motion-reduce:animate-none",
+          sizeClasses[size],
+          tone === "inverse"
+            ? "border-white/35 border-t-white"
+            : "border-primary/25 border-t-primary",
+        )}
+      />
       {showLabel ? (
-        <span className="flip-loader__label">{label}</span>
+        <span
+          className={cn(
+            "text-sm font-medium",
+            tone === "inverse" ? "text-white/90" : "text-[#52635c]",
+          )}
+        >
+          {label}
+        </span>
       ) : (
         <span className="sr-only">{label}</span>
       )}

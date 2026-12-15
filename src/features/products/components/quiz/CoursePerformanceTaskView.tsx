@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/src/components/ui/button";
 import CircularLoader from "@/src/components/CircularLoader";
 import { encodeAudioToMp3 } from "@/src/features/products/components/quiz/encodeAudioToMp3";
+import { SelectedMediaPreview } from "@/src/features/products/components/quiz/SelectedMediaPreview";
 import type {
   CourseQuizAttempt,
   CourseQuizQuestion,
@@ -415,6 +416,7 @@ export default function CoursePerformanceTaskView({
                       استعراض الملفات
                     </Button>
                   </div>
+                  {selectedFile ? <SelectedMediaPreview file={selectedFile} type={question.type} /> : null}
                   {question.upload?.mimes.length ? <p className="mt-2 text-xs text-[#69726f]">الأنواع المسموحة: {question.upload.mimes.join("، ")} · الحد الأقصى {Math.ceil(maxKilobytes / 1024)} ميجابايت</p> : null}
                     </>
                   )}
