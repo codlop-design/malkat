@@ -153,17 +153,21 @@ export default function ProfilePageClient() {
               />
             </div>
             {activeTab === "teacher" && isTeacher && <TeacherProfileTab />}
-            {activeTab === "programs" && <LearningProfileTab tab="programs" />}
+            {activeTab === "programs" && !isTeacher && <LearningProfileTab tab="programs" />}
             {(activeTab === "certificates" || activeTab === "assessments") && <StudentRecordsTab key={activeTab} tab={activeTab} /> }
-            <div className={activeTab === "favourites" ? "block" : "hidden"}>
-              <FavouritesTab ref={favouritesRef} />
-            </div>
+            {!isTeacher ? (
+              <div className={activeTab === "favourites" ? "block" : "hidden"}>
+                <FavouritesTab ref={favouritesRef} />
+              </div>
+            ) : null}
             <div className={activeTab === "password" ? "block" : "hidden"}>
               <ChangePasswordTab />
             </div>
-            <div className={activeTab === "orders" ? "block" : "hidden"}>
-              <OrdersTab ref={ordersRef} />
-            </div>
+            {!isTeacher ? (
+              <div className={activeTab === "orders" ? "block" : "hidden"}>
+                <OrdersTab ref={ordersRef} />
+              </div>
+            ) : null}
           </section>
         </div>
       </div>

@@ -21,6 +21,7 @@ import {
   SUBMISSION_TYPE_LABELS,
   TEMPLATE_TYPE_LABELS,
 } from "@/src/features/teacher/components/correctionLabels";
+import TeacherUnqualifiedState from "@/src/features/teacher/components/TeacherUnqualifiedState";
 import type {
   TeacherCorrectionsListData,
   TeacherQualificationStatus,
@@ -46,6 +47,10 @@ export default function TeacherCorrectionsView({
 
   const isQualified =
     qualificationStatus === "accepted" || qualificationStatus === "approved";
+
+  if (!isQualified) {
+    return <TeacherUnqualifiedState sectionTitle="مراجعة التسليمات" />;
+  }
 
   if (!data) {
     return (

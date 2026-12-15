@@ -7,12 +7,13 @@ import {
   BarChart3,
   ClipboardCheck,
   Clock,
+  Filter,
   RotateCcw,
   TrendingUp,
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 import { toast } from "sonner";
 import BookLoader from "@/src/components/BookLoader";
 
@@ -21,25 +22,36 @@ import {
   formatTeacherDateTime,
   SUBMISSION_TYPE_LABELS,
 } from "@/src/features/teacher/components/correctionLabels";
+import TeacherUnqualifiedState from "@/src/features/teacher/components/TeacherUnqualifiedState";
 import type {
   TeacherCourseSummary,
+  TeacherQualificationStatus,
   TeacherReportData,
 } from "@/src/features/teacher/types";
 
 type TeacherReportsViewProps = {
   initialData: TeacherReportData | null;
   availableCourses: TeacherCourseSummary[];
+  qualificationStatus: TeacherQualificationStatus | null;
 };
 
 export default function TeacherReportsView({
   initialData,
   availableCourses,
+  qualificationStatus,
 }: TeacherReportsViewProps) {
   const [data, setData] = useState<TeacherReportData | null>(initialData);
   const [courseSlug, setCourseSlug] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  const isQualified =
+    qualificationStatus === "accepted" || qualificationStatus === "approved";
+
+  if (!isQualified) {
+    return <TeacherUnqualifiedState sectionTitle="تقارير المعلم" />;
+  }
 
   if (!data) {
     return (
@@ -97,34 +109,48 @@ export default function TeacherReportsView({
     void applyFilters("", "", "");
   }
 
+  function openDatePicker(event: MouseEvent<HTMLInputElement>) {
+    try {
+      event.currentTarget.showPicker?.();
+    } catch {
+      // Ignore browsers that restrict programmatic showPicker
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="rounded-3xl border border-[#E5EFED] bg-white p-6 shadow-xs">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
-          <BarChart3 className="size-3.5" aria-hidden />
-          <span>تقارير المعلم</span>
-        </span>
-        <h1 className="mt-2 text-2xl font-bold text-[#171717]">
-          تقارير الإنجاز والمتابعة
-        </h1>
-        <p className="mt-1 text-sm text-[#6B7280]">
-          متابعة نسب إنجاز الطلاب، التسليمات المتأخرة، والمهام المنتظرة
-          للتصحيح.
-        </p>
+        <div className="flex flex-col gap-1">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
+            <BarChart3 className="size-3.5" aria-hidden />
+            <span>تقارير المعلم</span>
+          </span>
+          <h1 className="mt-2 text-2xl font-bold text-[#171717]">
+            تقارير الإنجاز والمتابعة
+          </h1>
+          <p className="text-sm text-[#6B7280]">
+            متابعة نسب إنجاز الطلاب، التسليمات المتأخرة، والمهام المنتظرة
+            للتصحيح.
+          </p>
+        </div>
 
         <form
           onSubmit={handleSubmit}
-          className="mt-5 flex flex-wrap items-end gap-3 border-t border-[#EEF4F3] pt-4"
+          className="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-[#E5EFED] bg-[#F7FAF9] p-4 sm:flex sm:flex-wrap sm:items-end"
         >
           {availableCourses.length > 1 ? (
-            <div>
-              <label className="mb-1 block text-xs font-bold text-[#4B5563]">
+            <div className="sm:min-w-[180px] sm:flex-1">
+              <label
+                htmlFor="report-course-filter"
+                className="mb-1.5 block text-xs font-bold text-[#4B5563]"
+              >
                 البرنامج
               </label>
               <select
+                id="report-course-filter"
                 value={courseSlug}
                 onChange={(e) => setCourseSlug(e.target.value)}
-                className="rounded-2xl border border-[#D9E5E3] bg-[#FAFDFC] px-3.5 py-2 text-xs font-semibold text-[#171717] outline-none focus:border-primary"
+                className="h-10 w-full cursor-pointer rounded-xl border border-[#D9E5E3] bg-white px-3.5 text-xs font-semibold text-[#171717] outline-none transition hover:border-primary/60 focus:border-primary"
               >
                 <option value="">كل البرامج</option>
                 {availableCourses.map((c) => (
@@ -136,52 +162,66 @@ export default function TeacherReportsView({
             </div>
           ) : null}
 
-          <div>
-            <label className="mb-1 block text-xs font-bold text-[#4B5563]">
+          <div className="sm:min-w-[165px] sm:flex-1">
+            <label
+              htmlFor="report-from-date"
+              className="mb-1.5 block text-xs font-bold text-[#4B5563]"
+            >
               من تاريخ
             </label>
             <input
+              id="report-from-date"
               type="date"
               value={fromDate}
+              onClick={openDatePicker}
               onChange={(e) => setFromDate(e.target.value)}
-              className="rounded-2xl border border-[#D9E5E3] bg-[#FAFDFC] px-3.5 py-2 text-xs font-semibold text-[#171717] outline-none focus:border-primary"
+              className="h-10 w-full cursor-pointer rounded-xl border border-[#D9E5E3] bg-white px-3.5 text-xs font-semibold text-[#171717] outline-none transition hover:border-primary/60 focus:border-primary"
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-bold text-[#4B5563]">
+          <div className="sm:min-w-[165px] sm:flex-1">
+            <label
+              htmlFor="report-to-date"
+              className="mb-1.5 block text-xs font-bold text-[#4B5563]"
+            >
               إلى تاريخ
             </label>
             <input
+              id="report-to-date"
               type="date"
               value={toDate}
+              onClick={openDatePicker}
               onChange={(e) => setToDate(e.target.value)}
-              className="rounded-2xl border border-[#D9E5E3] bg-[#FAFDFC] px-3.5 py-2 text-xs font-semibold text-[#171717] outline-none focus:border-primary"
+              className="h-10 w-full cursor-pointer rounded-xl border border-[#D9E5E3] bg-white px-3.5 text-xs font-semibold text-[#171717] outline-none transition hover:border-primary/60 focus:border-primary"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-bold text-white transition hover:bg-primary/90 disabled:opacity-60"
-          >
-            {isLoading ? (
-              <BookLoader size="xs" showLabel={false} tone="inverse" label="جارٍ تطبيق التصفية" />
-            ) : null}
-            <span>تطبيق</span>
-          </button>
-
-          {courseSlug || fromDate || toDate ? (
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
             <button
-              type="button"
+              type="submit"
               disabled={isLoading}
-              onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-full border border-[#D5E3E0] px-4 py-2 text-xs font-bold text-[#4B5563] transition hover:bg-[#F3F6F5]"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-5 text-xs font-bold text-white shadow-xs transition hover:bg-primary/90 disabled:opacity-60 sm:flex-initial"
             >
-              <RotateCcw className="size-3.5" aria-hidden />
-              <span>إعادة تعيين</span>
+              {isLoading ? (
+                <BookLoader size="xs" showLabel={false} tone="inverse" label="جارٍ تطبيق التصفية" />
+              ) : (
+                <Filter className="size-3.5" aria-hidden />
+              )}
+              <span>تطبيق</span>
             </button>
-          ) : null}
+
+            {courseSlug || fromDate || toDate ? (
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={handleReset}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D5E3E0] bg-white px-4 text-xs font-bold text-[#4B5563] transition hover:bg-[#EEF4F3] sm:flex-initial"
+              >
+                <RotateCcw className="size-3.5" aria-hidden />
+                <span>إعادة تعيين</span>
+              </button>
+            ) : null}
+          </div>
         </form>
       </div>
 

@@ -18,31 +18,8 @@ type TeacherDashboardOverviewProps = {
   teacherName: string;
 };
 
-function getQualificationBadgeStyle(status: string | null) {
-  if (status === "accepted" || status === "approved") {
-    return {
-      container: "border-emerald-200 bg-emerald-50/80",
-      badge: "bg-emerald-100 text-emerald-800",
-      iconBg: "bg-emerald-600 text-white",
-      isApproved: true,
-    };
-  }
-
-  if (status === "rejected") {
-    return {
-      container: "border-rose-200 bg-rose-50/80",
-      badge: "bg-rose-100 text-rose-800",
-      iconBg: "bg-rose-600 text-white",
-      isApproved: false,
-    };
-  }
-
-  return {
-    container: "border-amber-200 bg-amber-50/75",
-    badge: "bg-amber-100 text-amber-800",
-    iconBg: "bg-amber-500 text-white",
-    isApproved: false,
-  };
+function isQualificationApproved(status: string | null): boolean {
+  return status === "accepted" || status === "approved";
 }
 
 export default function TeacherDashboardOverview({
@@ -67,8 +44,16 @@ export default function TeacherDashboardOverview({
     );
   }
 
-  const qualStyle = getQualificationBadgeStyle(summary.qualification_status);
+  const isApproved = isQualificationApproved(summary.qualification_status);
   const primaryCourse = summary.courses[0] ?? null;
+  const courseContext = primaryCourse
+    ? `في «${primaryCourse.title}»`
+    : "في برنامجك";
+  const heroDescription = isApproved
+    ? `معتمد ${courseContext} — يمكنك إضافة الطلاب، متابعتهم، وتصحيح التسليمات.`
+    : summary.qualification_status === "rejected"
+      ? `توجد متطلبات مرفوضة ${courseContext} — عدّلها لتفعيل إدارة الطلاب والتصحيح.`
+      : `${summary.qualification_status_label ?? "قيد التأهيل"} ${courseContext} — أكمل التأهيل لتفعيل إدارة الطلاب والتصحيح.`;
   const studentCapacityPct =
     summary.max_students > 0
       ? Math.min(
@@ -82,14 +67,33 @@ export default function TeacherDashboardOverview({
       <div className="rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-[#008075] p-6 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold text-white/80">
-              مرحباً بك في بوابة المعلم
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-semibold text-white/80">
+                مرحباً بك في بوابة المعلم
+              </p>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold",
+                  isApproved
+                    ? "bg-emerald-400/20 text-emerald-100 ring-1 ring-emerald-300/40"
+                    : summary.qualification_status === "rejected"
+                      ? "bg-rose-400/20 text-rose-100 ring-1 ring-rose-300/40"
+                      : "bg-amber-400/20 text-amber-100 ring-1 ring-amber-300/40",
+                )}
+              >
+                {isApproved ? (
+                  <CheckCircle2 className="size-3.5" aria-hidden />
+                ) : (
+                  <AlertCircle className="size-3.5" aria-hidden />
+                )}
+                <span>{isApproved ? "معتمد" : "غير مؤهل"}</span>
+              </span>
+            </div>
             <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
               أهلاً، {teacherName}
             </h1>
-            <p className="mt-1.5 text-sm text-white/85">
-              تابع مسار تأهيلك، طلابك، والتسليمات المنتظرة للتصحيح من مكان واحد.
+            <p className="mt-1.5 text-sm leading-relaxed text-white/90">
+              {heroDescription}
             </p>
           </div>
 
@@ -99,9 +103,9 @@ export default function TeacherDashboardOverview({
               className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#0F4C46] transition hover:bg-white/90"
             >
               <Award className="size-4" aria-hidden />
-              <span>مسار التأهيل</span>
+              <span>استكمال التأهيل</span>
             </Link>
-            {qualStyle.isApproved ? (
+            {isApproved ? (
               <Link
                 href="/teacher/students"
                 className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
@@ -111,58 +115,6 @@ export default function TeacherDashboardOverview({
               </Link>
             ) : null}
           </div>
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          "rounded-3xl border p-5 shadow-xs transition",
-          qualStyle.container,
-        )}
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3.5">
-            <div
-              className={cn(
-                "flex size-11 shrink-0 items-center justify-center rounded-2xl",
-                qualStyle.iconBg,
-              )}
-            >
-              {qualStyle.isApproved ? (
-                <CheckCircle2 className="size-5" aria-hidden />
-              ) : (
-                <Award className="size-5" aria-hidden />
-              )}
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold text-[#171717]">
-                  حالة مسار تأهيل المعلم
-                </h2>
-                <span
-                  className={cn(
-                    "rounded-full px-3 py-0.5 text-xs font-bold",
-                    qualStyle.badge,
-                  )}
-                >
-                  {summary.qualification_status_label ?? "لم يبدأ بعد"}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-[#4B5563]">
-                {qualStyle.isApproved
-                  ? "تم اعتماد اجتيازك من الإدارة بنجاح، يمكنك الآن إضافة طلابك ومتابعتهم وتصحيح تسليماتهم."
-                  : "أكمل دروس وتقويم ومهام مسار التأهيل ليتم اعتمادك من الإدارة قبل البدء مع طلابك."}
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/teacher/qualification"
-            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-white px-4 py-2 text-xs font-bold text-[#171717] shadow-xs ring-1 ring-black/10 transition hover:bg-[#F9FAFB] sm:self-center"
-          >
-            <span>{qualStyle.isApproved ? "عرض المسار" : "استكمال التأهيل"}</span>
-            <ArrowLeft className="size-3.5" aria-hidden />
-          </Link>
         </div>
       </div>
 
@@ -223,34 +175,55 @@ export default function TeacherDashboardOverview({
           </p>
         </div>
 
-        <Link
-          href="/teacher/corrections"
-          className="group rounded-3xl border border-[#E5EFED] bg-white p-5 shadow-xs transition hover:border-amber-300 hover:shadow-md"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-[#6B7280]">
-              بانتظار التصحيح
-            </span>
-            <span className="flex size-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-              <ClipboardCheck className="size-5" aria-hidden />
-            </span>
+        {isApproved ? (
+          <Link
+            href="/teacher/corrections"
+            className="group rounded-3xl border border-[#E5EFED] bg-white p-5 shadow-xs transition hover:border-amber-300 hover:shadow-md"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-[#6B7280]">
+                بانتظار التصحيح
+              </span>
+              <span className="flex size-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+                <ClipboardCheck className="size-5" aria-hidden />
+              </span>
+            </div>
+            <p className="mt-3 text-2xl font-extrabold text-[#171717]">
+              {summary.pending_corrections_count > 0
+                ? summary.pending_corrections_count
+                : "لا يوجد"}
+            </p>
+            <p className="mt-5 flex items-center gap-1 text-xs font-bold text-amber-700 group-hover:underline">
+              <span>مراجعة التسليمات</span>
+              <ArrowLeft className="size-3.5" aria-hidden />
+            </p>
+          </Link>
+        ) : (
+          <div className="rounded-3xl border border-[#E5EFED] bg-white p-5 shadow-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-[#6B7280]">
+                بانتظار التصحيح
+              </span>
+              <span className="flex size-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+                <ClipboardCheck className="size-5" aria-hidden />
+              </span>
+            </div>
+            <p className="mt-3 text-2xl font-extrabold text-[#171717]">
+              {summary.pending_corrections_count > 0
+                ? summary.pending_corrections_count
+                : "لا يوجد"}
+            </p>
+            <p className="mt-5 text-xs font-semibold text-[#9CA3AF]">
+              يتفعّل بعد اعتماد التأهيل
+            </p>
           </div>
-          <p className="mt-3 text-2xl font-extrabold text-[#171717]">
-            {summary.pending_corrections_count > 0
-              ? summary.pending_corrections_count
-              : "لا يوجد"}
-          </p>
-          <p className="mt-5 flex items-center gap-1 text-xs font-bold text-amber-700 group-hover:underline">
-            <span>مراجعة التسليمات</span>
-            <ArrowLeft className="size-3.5" aria-hidden />
-          </p>
-        </Link>
+        )}
 
         <Link
           href={
             primaryCourse
               ? `/products/courses/${primaryCourse.slug}`
-              : "/teacher/courses"
+              : "/teacher"
           }
           className="group rounded-3xl border border-[#E5EFED] bg-white p-5 shadow-xs transition hover:border-primary/40 hover:shadow-md"
         >

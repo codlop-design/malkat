@@ -16,9 +16,11 @@ const roleItems = {
     { label: "طلباتي", href: "/profile?tab=orders" },
   ],
   instructor: [
-    { label: "مساري التأهيلي" },
-    { label: "طلابي" },
-    { label: "تسليمات الطلاب" },
+    { label: "لوحة المعلم", href: "/teacher" },
+    { label: "مساري التأهيلي", href: "/teacher/qualification" },
+    { label: "طلابي", href: "/teacher/students" },
+    { label: "تسليمات الطلاب", href: "/teacher/corrections" },
+    { label: "التقارير", href: "/teacher/reports" },
   ],
   organization: [
     { label: "معلمو الجهة" },

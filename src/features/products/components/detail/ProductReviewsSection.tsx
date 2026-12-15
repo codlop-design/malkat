@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/src/components/ui/button";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getUserRole } from "@/src/features/auth/roles";
 import { fetchProductDetailRatingUpdate } from "@/src/features/products/api/fetchProductDetailRating";
 import { submitProductRate } from "@/src/features/products/api/submitProductRateClient";
 import ProductRatingModal from "@/src/features/products/components/detail/ProductRatingModal";
@@ -68,7 +69,9 @@ export default function ProductReviewsSection({
   onDetailUpdated,
 }: ProductReviewsSectionProps) {
   const router = useRouter();
-  const { isAuthenticated, isAuthReady } = useAuth();
+  const { user, isAuthenticated, isAuthReady } = useAuth();
+  const isTeacher = getUserRole(user) === "instructor";
+  const hideCommentButton = category === "courses" && isTeacher;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [ratedLocally, setRatedLocally] = useState(false);
   const [trackedSlug, setTrackedSlug] = useState(slug);
@@ -92,7 +95,7 @@ export default function ProductReviewsSection({
   const hasReviews = detail.reviews.length > 0;
 
   function handleOpenRating() {
-    if (!isAuthReady) return;
+    if (!isAuthReady || hideCommentButton) return;
 
     if (!isAuthenticated) {
       router.push("/login");
@@ -202,26 +205,30 @@ export default function ProductReviewsSection({
               </div>
             ) : null}
 
-            <Button
-              type="button"
-              className="w-full bg-primary text-white hover:bg-primary/90"
-              disabled={isRated || isPending}
-              onClick={handleOpenRating}
-            >
-              {isRated ? "تم التقييم" : "أضف تعليقاً"}
-            </Button>
+            {!hideCommentButton ? (
+              <Button
+                type="button"
+                className="w-full bg-primary text-white hover:bg-primary/90"
+                disabled={isRated || isPending}
+                onClick={handleOpenRating}
+              >
+                {isRated ? "تم التقييم" : "أضف تعليقاً"}
+              </Button>
+            ) : null}
           </div>
         </div>
       </section>
 
-      <ProductRatingModal
-        open={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={RATING_MODAL_TITLE[category]}
-        question={RATING_QUESTION[category]}
-        isSubmitting={isPending}
-        onSubmit={handleSubmitRating}
-      />
+      {!hideCommentButton ? (
+        <ProductRatingModal
+          open={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          title={RATING_MODAL_TITLE[category]}
+          question={RATING_QUESTION[category]}
+          isSubmitting={isPending}
+          onSubmit={handleSubmitRating}
+        />
+      ) : null}
     </>
   );
 }

@@ -3,7 +3,6 @@
 import {
   Award,
   BarChart3,
-  BookOpen,
   ClipboardCheck,
   LayoutDashboard,
   Users,
@@ -23,7 +22,6 @@ type TeacherShellProps = {
 const TEACHER_NAV_ITEMS = [
   { href: "/teacher", label: "الرئيسية", icon: LayoutDashboard, exact: true },
   { href: "/teacher/qualification", label: "مسار التأهيل", icon: Award },
-  { href: "/teacher/courses", label: "البرامج", icon: BookOpen },
   { href: "/teacher/students", label: "الطلاب", icon: Users },
   { href: "/teacher/corrections", label: "مراجعة التسليمات", icon: ClipboardCheck },
   { href: "/teacher/reports", label: "التقارير", icon: BarChart3 },
@@ -50,7 +48,7 @@ export default function TeacherShell({ user, children }: TeacherShellProps) {
 
               <nav
                 aria-label="تنقل لوحة المعلم"
-                className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0"
+                className="flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap lg:gap-1.5"
               >
                 {TEACHER_NAV_ITEMS.map((item) => {
                   const Icon = item.icon;

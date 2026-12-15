@@ -23,6 +23,7 @@ import {
   toggleTeacherStudentStatus,
 } from "@/src/features/teacher/api/studentsClient";
 import TeacherStudentFormModal from "@/src/features/teacher/components/TeacherStudentFormModal";
+import TeacherUnqualifiedState from "@/src/features/teacher/components/TeacherUnqualifiedState";
 import type {
   TeacherCourseSummary,
   TeacherQualificationStatus,
@@ -53,6 +54,10 @@ export default function TeacherStudentsView({
 
   const isQualified =
     qualificationStatus === "accepted" || qualificationStatus === "approved";
+
+  if (!isQualified) {
+    return <TeacherUnqualifiedState sectionTitle="إدارة الطلاب" />;
+  }
 
   if (!data) {
     return (

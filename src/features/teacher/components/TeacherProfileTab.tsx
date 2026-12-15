@@ -172,43 +172,49 @@ export default function TeacherProfileTab() {
           <ArrowLeft className="size-4 text-[#9CA3AF]" aria-hidden />
         </Link>
 
-        <Link
-          href="/teacher/students"
-          className="flex items-center justify-between rounded-2xl border border-[#E5EFED] bg-white p-4 transition hover:border-primary/40 hover:bg-[#FAFDFC]"
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-[#E8F6F4] text-primary">
-              <Users className="size-5" aria-hidden />
-            </span>
-            <div>
-              <p className="text-sm font-bold text-[#171717]">إدارة الطلاب</p>
-              <p className="text-xs text-[#6B7280]">
-                إضافة ومتابعة تقدم الطلاب
-              </p>
-            </div>
-          </div>
-          <ArrowLeft className="size-4 text-[#9CA3AF]" aria-hidden />
-        </Link>
+        {isAccepted ? (
+          <>
+            <Link
+              href="/teacher/students"
+              className="flex items-center justify-between rounded-2xl border border-[#E5EFED] bg-white p-4 transition hover:border-primary/40 hover:bg-[#FAFDFC]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-[#E8F6F4] text-primary">
+                  <Users className="size-5" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-[#171717]">
+                    إدارة الطلاب
+                  </p>
+                  <p className="text-xs text-[#6B7280]">
+                    إضافة ومتابعة تقدم الطلاب
+                  </p>
+                </div>
+              </div>
+              <ArrowLeft className="size-4 text-[#9CA3AF]" aria-hidden />
+            </Link>
 
-        <Link
-          href="/teacher/corrections"
-          className="flex items-center justify-between rounded-2xl border border-[#E5EFED] bg-white p-4 transition hover:border-primary/40 hover:bg-[#FAFDFC]"
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <ClipboardCheck className="size-5" aria-hidden />
-            </span>
-            <div>
-              <p className="text-sm font-bold text-[#171717]">
-                مراجعة التسليمات
-              </p>
-              <p className="text-xs text-[#6B7280]">
-                تصحيح التقويمات والمهام الأدائية
-              </p>
-            </div>
-          </div>
-          <ArrowLeft className="size-4 text-[#9CA3AF]" aria-hidden />
-        </Link>
+            <Link
+              href="/teacher/corrections"
+              className="flex items-center justify-between rounded-2xl border border-[#E5EFED] bg-white p-4 transition hover:border-primary/40 hover:bg-[#FAFDFC]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                  <ClipboardCheck className="size-5" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-[#171717]">
+                    مراجعة التسليمات
+                  </p>
+                  <p className="text-xs text-[#6B7280]">
+                    تصحيح التقويمات والمهام الأدائية
+                  </p>
+                </div>
+              </div>
+              <ArrowLeft className="size-4 text-[#9CA3AF]" aria-hidden />
+            </Link>
+          </>
+        ) : null}
 
         {primaryCourse ? (
           <Link

@@ -11,6 +11,9 @@ import ContinueLearningButton from "@/src/features/products/components/detail/Co
 import ProductInterestButton from "@/src/features/products/components/detail/ProductInterestButton";
 import ProductDetailMedia from "@/src/features/products/components/detail/ProductDetailMedia";
 import StarRating from "@/src/features/products/components/detail/StarRating";
+import TeacherCourseActions, {
+  type TeacherCourseActionMode,
+} from "@/src/features/products/components/detail/TeacherCourseActions";
 import { CART_LABEL } from "@/src/features/products/data/productDetailLabels";
 import type { CatalogProduct } from "@/src/features/products/data/catalogAccess";
 import type { ProductDetailMeta } from "@/src/features/products/data/productDetail";
@@ -20,6 +23,7 @@ type ProductDetailMainCardProps = {
   cartPayload: AddToCartPayload;
   showAddToCart: boolean;
   continueLearningHref?: string;
+  teacherCourseMode?: TeacherCourseActionMode;
   rating: number;
   reviewCount: number;
 };
@@ -30,6 +34,7 @@ export default function ProductDetailMainCard({
   cartPayload,
   showAddToCart,
   continueLearningHref,
+  teacherCourseMode = null,
   rating,
   reviewCount,
 }: ProductDetailMainCardProps) {
@@ -50,6 +55,7 @@ export default function ProductDetailMainCard({
               cartPayload={cartPayload}
               showAddToCart={showAddToCart}
               continueLearningHref={continueLearningHref}
+              teacherCourseMode={teacherCourseMode}
             />
           </div>
         ) : null}
@@ -106,6 +112,8 @@ export default function ProductDetailMainCard({
               slug={data.slug}
               cartPayload={cartPayload}
               showAddToCart={showAddToCart}
+              continueLearningHref={continueLearningHref}
+              teacherCourseMode={teacherCourseMode}
             />
             {category === "courses" && detail.courseFeatures ? (
               <ul className="mt-6 flex flex-col gap-3">
@@ -121,31 +129,39 @@ export default function ProductDetailMainCard({
               </ul>
             ) : null}
             {category === "courses" ? (
-              <div
-                className={`mt-6 hidden gap-3 lg:grid ${
-                  continueLearningHref || showAddToCart ? "grid-cols-2" : "grid-cols-1"
-                }`}
-              >
-                {continueLearningHref ? (
-                  <ContinueLearningButton
-                    href={continueLearningHref}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
-                  />
-                ) : (
-                  <ProductInterestButton className="h-12 rounded-xl" />
-                )}
-                {continueLearningHref ? (
-                  <ProductInterestButton className="h-12 rounded-xl" />
-                ) : showAddToCart ? (
-                  <AddToCartButton
-                    payload={cartPayload}
-                    label={CART_LABEL[category]}
-                    variant="button"
-                    reloadPageOnSuccess
-                    className="h-12 rounded-xl"
-                  />
-                ) : null}
-              </div>
+              teacherCourseMode ? (
+                <div className="mt-6 hidden lg:block">
+                  <TeacherCourseActions mode={teacherCourseMode} />
+                </div>
+              ) : (
+                <div
+                  className={`mt-6 hidden gap-3 lg:grid ${
+                    continueLearningHref || showAddToCart
+                      ? "grid-cols-2"
+                      : "grid-cols-1"
+                  }`}
+                >
+                  {continueLearningHref ? (
+                    <ContinueLearningButton
+                      href={continueLearningHref}
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+                    />
+                  ) : (
+                    <ProductInterestButton className="h-12 rounded-xl" />
+                  )}
+                  {continueLearningHref ? (
+                    <ProductInterestButton className="h-12 rounded-xl" />
+                  ) : showAddToCart ? (
+                    <AddToCartButton
+                      payload={cartPayload}
+                      label={CART_LABEL[category]}
+                      variant="button"
+                      reloadPageOnSuccess
+                      className="h-12 rounded-xl"
+                    />
+                  ) : null}
+                </div>
+              )
             ) : null}
           </div>
         ) : null}
