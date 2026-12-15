@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoursePreview } from "./CoursePreview";
 import Link from "next/link";
 import BookLoader from "@/src/components/BookLoader";
 import LoadingDots from "@/src/components/LoadingDots";
@@ -72,6 +73,7 @@ export default function StudentCourseStagePage({
   stages,
   stageId,
 }: Props) {
+  const preview = useCoursePreview();
   const [activeSection, setActiveSection] = useState<"content" | "tasks" | "assessments">("content");
   const [stageQuizState, setStageQuizState] = useState<{
     stageId: number;
@@ -86,8 +88,8 @@ export default function StudentCourseStagePage({
   const progress = progressTotal
     ? clampPercent((progressCompleted / progressTotal) * 100)
     : clampPercent(stage.progressPercentage);
-  const courseHref = `/student/courses/${encodeURIComponent(course.slug)}`;
-  const stageHref = `/student/courses/${encodeURIComponent(course.slug)}/stages/${stage.id}`;
+  const courseHref = `/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}`;
+  const stageHref = `/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}/stages/${stage.id}`;
   const lessonQuizReturn = `${stageHref}#lesson-quizzes`;
 
   useEffect(() => {
@@ -100,7 +102,7 @@ export default function StudentCourseStagePage({
   }, []);
 
   useEffect(() => {
-    if (!stage.exam) return;
+    if (!stage.exam || stage.exam.isLocked) return;
 
     let cancelled = false;
     void getCourseQuizClient(course.slug, stage.id, "stageExam").then((result) => {
@@ -110,7 +112,7 @@ export default function StudentCourseStagePage({
   }, [course.slug, stage.exam, stage.id]);
 
   const stageQuiz = stageQuizState?.stageId === stage.id ? stageQuizState.result : null;
-  const isStageQuizLoading = Boolean(stage.exam) && stageQuizState?.stageId !== stage.id;
+  const isStageQuizLoading = Boolean(stage.exam && !stage.exam.isLocked) && stageQuizState?.stageId !== stage.id;
   const stageQuestions = stageQuiz?.mode === "active"
     ? stageQuiz.quiz.questions
     : stageQuiz?.mode === "review" ? stageQuiz.review.questions : [];
@@ -134,7 +136,7 @@ export default function StudentCourseStagePage({
           aria-label="مسار التنقل"
           className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#69726f] sm:text-sm"
         >
-          <Link href="/profile?tab=programs" className="hover:text-[#00655c]">
+          <Link href={preview === "teacher" ? "/teacher" : "/profile?tab=programs"} className="hover:text-[#00655c]">
             برامجي
           </Link>
           <ChevronLeft aria-hidden="true" className="size-3.5" />
@@ -263,7 +265,7 @@ export default function StudentCourseStagePage({
               <h2 id="lesson-quizzes-title" className="sr-only">
                 المهام الأدائية
               </h2>
-              {performanceTasks.length ? (
+              {stage.exam?.isLocked ? <LockedAction /> : performanceTasks.length ? (
                 <div className="flex min-h-[120px] flex-col justify-between gap-4 rounded-xl border border-[#cbd8d4] bg-white p-4 sm:flex-row sm:items-center sm:px-5">
                   <span className="flex min-w-0 items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#fff0c7] text-[#9a6a00]">
@@ -274,17 +276,13 @@ export default function StudentCourseStagePage({
                       <span className="mt-1 block break-words text-sm font-semibold text-[#202724]">أنواع الإجابة: {Array.from(new Set(performanceTasks.map((question) => examQuestionTypeLabel(question.type)))).join("، ")}</span>
                     </span>
                   </span>
-                  {stage.exam?.isLocked ? (
-                    <LockedAction />
-                  ) : (
-                    <Link
-                      href={`/products/courses/${encodeURIComponent(course.slug)}/performance-tasks/${stage.id}?${new URLSearchParams({ stage: stage.title, returnTo: stageHref, ...(stageExamPassed ? { review: "1" } : {}) }).toString()}`}
-                      className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-[#bdcfca] px-3 text-[11px] font-semibold text-[#00655c] hover:bg-[#eff6f3] sm:self-auto"
-                    >
-                      <ClipboardCheck aria-hidden="true" className="size-3.5" />
-                      {stageExamPassed ? "مراجعة المهمة" : stageExamPending ? "قيد المراجعة" : stageExamRejected ? "تعديل المهمة" : "ابدأ المهمة"}
-                    </Link>
-                  )}
+                  <Link
+                    href={`/products/courses/${encodeURIComponent(course.slug)}/performance-tasks/${stage.id}?${new URLSearchParams({ stage: stage.title, returnTo: stageHref, ...(stageExamPassed ? { review: "1" } : {}) }).toString()}`}
+                    className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-[#bdcfca] px-3 text-[11px] font-semibold text-[#00655c] hover:bg-[#eff6f3] sm:self-auto"
+                  >
+                    <ClipboardCheck aria-hidden="true" className="size-3.5" />
+                    {stageExamPassed ? "مراجعة المهمة" : stageExamPending ? "قيد المراجعة" : stageExamRejected ? "تعديل المهمة" : "ابدأ المهمة"}
+                  </Link>
                 </div>
               ) : (
                   <p className="rounded-xl border border-[#cbd8d4] bg-white p-4 text-xs text-[#69726f]">
@@ -301,7 +299,7 @@ export default function StudentCourseStagePage({
               <h2 id="stage-assessment-title" className="sr-only">
                 تقويمات المرحلة
               </h2>
-              {stageAssessments.length ? (
+              {stage.exam?.isLocked ? <LockedAction /> : stageAssessments.length ? (
                 <div className="flex min-h-[120px] flex-col justify-between gap-4 rounded-xl border border-[#cbd8d4] bg-white p-4 sm:flex-row sm:items-center sm:px-5">
                   <span className="flex min-w-0 items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e6f4f0] text-[#00655c]">
@@ -312,21 +310,17 @@ export default function StudentCourseStagePage({
                       <span className="mt-1 block text-sm font-semibold leading-6 text-[#202724]">الأنواع: {Array.from(new Set(stageAssessments.map((question) => examQuestionTypeLabel(question.type)))).join("، ")}</span>
                     </span>
                   </span>
-                  {stage.exam?.isLocked ? (
-                    <LockedAction />
-                  ) : (
-                    <Link
-                      href={`/products/courses/${encodeURIComponent(course.slug)}/assessments/${stage.id}?${new URLSearchParams({
-                        stage: stage.title,
-                        returnTo: stageHref,
-                        ...(stageExamPassed ? { review: "1" } : {}),
-                      }).toString()}`}
-                      className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#00655c] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#00554e]"
-                    >
-                      <ClipboardCheck aria-hidden="true" className="size-3.5" />
-                      {stageExamPassed ? "مراجعة التقييم" : stageExamPending ? "قيد المراجعة" : stageExamRejected ? "إعادة التقييم" : "ابدأ التقييم"}
-                    </Link>
-                  )}
+                  <Link
+                    href={`/products/courses/${encodeURIComponent(course.slug)}/assessments/${stage.id}?${new URLSearchParams({
+                      stage: stage.title,
+                      returnTo: stageHref,
+                      ...(stageExamPassed ? { review: "1" } : {}),
+                    }).toString()}`}
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#00655c] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#00554e]"
+                  >
+                    <ClipboardCheck aria-hidden="true" className="size-3.5" />
+                    {stageExamPassed ? "مراجعة التقييم" : stageExamPending ? "قيد المراجعة" : stageExamRejected ? "إعادة التقييم" : "ابدأ التقييم"}
+                  </Link>
                 </div>
               ) : (
                 <p className="rounded-xl border border-[#cbd8d4] bg-white p-4 text-xs text-[#69726f]">
@@ -385,9 +379,10 @@ function LessonCard({
   lesson: CourseLesson;
   quizHref: string;
 }) {
+  const preview = useCoursePreview();
   const complete = lesson.isCompleted || lesson.isPassed;
   const canOpen = !lesson.isLocked && (lesson.type === "text" || Boolean(lesson.fileUrl));
-  const href = `/student/courses/${encodeURIComponent(courseSlug)}/stages/${stage.id}/lessons/${lesson.id}`;
+  const href = `/${preview ?? "student"}/courses/${encodeURIComponent(courseSlug)}/stages/${stage.id}/lessons/${lesson.id}`;
 
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-[#cbd8d4] bg-white p-3 sm:min-h-[120px] sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-4">

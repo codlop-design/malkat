@@ -91,7 +91,7 @@ export default function OrganizationTeachersProgressPage() {
   const summaryData = summary.status === "success" ? summary.data : null;
 
   return (
-    <main className="container !mt-8 max-w-[1440px] !px-5 pb-10 lg:!px-14 xl:!px-20" dir="rtl">
+    <div className="min-w-0">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <nav aria-label="مسار التصفح" className="mb-5"><ol className="inline-flex flex-wrap items-center gap-2 text-sm text-[#53605d]"><li><Link href="/organization/dashboard" className="transition hover:text-[#007c70]">لوحة الجهة</Link></li><li aria-hidden="true" className="text-[#81908c]"><ChevronLeft size={14} /></li><li aria-current="page" className="font-medium text-[#53605d]">متابعة المعلمين وطلابهم</li></ol></nav>
@@ -102,9 +102,9 @@ export default function OrganizationTeachersProgressPage() {
       </section>
 
       {summary.status === "loading" ? (
-        <section className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true">{Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[92px] animate-pulse rounded-xl border border-[#d7e1de] bg-white" />)}</section>
+        <section className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4" aria-busy="true">{Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[92px] animate-pulse rounded-xl border border-[#d7e1de] bg-white" />)}</section>
       ) : summaryData ? (
-        <section aria-label="إحصائيات متابعة الجهة" className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="إحصائيات متابعة الجهة" className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
           <OrganizationStatCard title="إجمالي المعلمين" icon={UsersRound} iconSrc="/organization-teachers.svg" iconBadgeClassName="size-10 rounded-full bg-[#d9f5f1]"><p className="text-2xl font-semibold">{summaryData.teachers_count}</p><p className="mt-1 text-xs text-[#687371]">ضمن الجهة</p></OrganizationStatCard>
           <OrganizationStatCard title="إجمالي الطلاب" icon={Users} iconSrc="/organization-students.svg" iconBadgeClassName="size-10 rounded-full bg-[#d9f5f1]"><p className="text-2xl font-semibold">{summaryData.students_count}</p><p className="mt-1 text-xs text-[#687371]">المسجلون على البرامج</p></OrganizationStatCard>
           <OrganizationStatCard title="متوسط الإنجاز العام" icon={Activity} iconSrc="/organization-progress.svg" iconBadgeClassName="size-10 rounded-full bg-[#d9f5f1]"><p className="text-2xl font-semibold text-[#007c70]">{summaryData.overall_progress_percentage}%</p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e7efec]" role="progressbar" aria-label="متوسط الإنجاز العام" aria-valuemin={0} aria-valuemax={100} aria-valuenow={summaryData.overall_progress_percentage}><div className="h-full rounded-full bg-[#007c70]" style={{ width: `${summaryData.overall_progress_percentage}%` }} /></div></OrganizationStatCard>
@@ -144,6 +144,6 @@ export default function OrganizationTeachersProgressPage() {
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }

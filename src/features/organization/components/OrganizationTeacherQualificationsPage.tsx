@@ -117,7 +117,7 @@ function mergeRows(
 
 function PageHeading({ count }: { count: number | null }) {
   return (
-    <header className="flex flex-wrap items-center gap-3" dir="rtl">
+    <header className="flex flex-wrap items-center gap-3">
       <h1 className="text-2xl font-bold leading-tight text-[#181d1c] sm:text-[28px]">متابعة تأهيل المعلمين</h1>
       {count !== null ? (
         <span className="rounded-full bg-[#d8eeee] px-3 py-1 text-xs font-semibold text-[#00655c]">
@@ -130,7 +130,7 @@ function PageHeading({ count }: { count: number | null }) {
 
 function NoResults({ onReset }: { onReset: () => void }) {
   return (
-    <div className="flex flex-col items-center px-5 py-14 text-center" dir="rtl">
+    <div className="flex flex-col items-center px-5 py-14 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-[#e0eeee] text-[#00655c]"><Search size={21} aria-hidden /></span>
       <h2 className="mt-4 font-semibold text-[#181d1c]">لا توجد نتائج مطابقة</h2>
       <p className="mt-2 text-sm text-[#53605d]">جرّب تغيير البحث أو حالة التأهيل.</p>
@@ -143,7 +143,7 @@ function NoResults({ onReset }: { onReset: () => void }) {
 
 function QualificationEmptyState({ organizationName, hasTeachers }: { organizationName: string; hasTeachers: boolean }) {
   return (
-    <section className="mx-auto mt-8 flex w-full max-w-[525px] flex-col items-center rounded-xl border border-[#bdc9c6] bg-white px-6 py-6 text-center sm:px-10" dir="rtl">
+    <section className="mx-auto mt-8 flex w-full max-w-[525px] flex-col items-center rounded-xl border border-[#bdc9c6] bg-white px-6 py-6 text-center sm:px-10">
       <span className="flex size-14 items-center justify-center rounded-full bg-[#d8eeee]">
         <Image src="/task-done-02.svg" alt="" width={34} height={36} aria-hidden />
       </span>
@@ -179,8 +179,8 @@ function ProgressCell({ teacher }: { teacher: OrganizationTeacherQualification }
   if (!isValid) return <span className="text-sm text-[#687371]">غير متاح</span>;
 
   return (
-    <div className="flex min-w-[140px] items-center gap-2" dir="ltr">
-      <span className="w-10 shrink-0 text-xs font-semibold text-[#181d1c]">{progress}%</span>
+    <div className="flex min-w-[140px] items-center gap-2">
+      <bdi dir="ltr" className="w-10 shrink-0 text-xs font-semibold text-[#181d1c]">{progress}%</bdi>
       <div className="h-2 min-w-14 flex-1 overflow-hidden rounded-full bg-[#e5e9e7]" role="progressbar" aria-label={`نسبة تأهيل ${teacher.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
         <div className="h-full rounded-full bg-[#00655c] transition-[width]" style={{ width: `${progress}%` }} />
       </div>
@@ -227,7 +227,7 @@ function QualificationRowView({ row, actions }: { row: QualificationRow; actions
 function Pagination({ page, lastPage, onPageChange }: { page: number; lastPage: number; onPageChange: (page: number) => void }) {
   if (lastPage <= 1) return null;
   return (
-    <nav className="flex items-center gap-1" dir="rtl" aria-label="صفحات متابعة التأهيل">
+    <nav className="flex items-center gap-1" aria-label="صفحات متابعة التأهيل">
       <button type="button" onClick={() => onPageChange(Math.max(1, page - 1))} disabled={page <= 1} aria-label="الصفحة السابقة" className="flex size-9 items-center justify-center rounded-lg text-[#53605d] hover:bg-[#edf3f1] disabled:cursor-not-allowed disabled:opacity-40">‹</button>
       <span aria-live="polite" className="min-w-20 text-center text-sm text-[#53605d]">{page} / {lastPage}</span>
       <button type="button" onClick={() => onPageChange(Math.min(lastPage, page + 1))} disabled={page >= lastPage} aria-label="الصفحة التالية" className="flex size-9 items-center justify-center rounded-lg text-[#53605d] hover:bg-[#edf3f1] disabled:cursor-not-allowed disabled:opacity-40">›</button>
@@ -483,7 +483,7 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
   };
 
   return (
-    <div className="container !mt-8 min-h-[420px] max-w-[1440px] !px-5 pb-8 lg:!px-14 xl:!px-20" dir="rtl">
+    <div className="min-h-[420px] min-w-0">
       <nav aria-label="مسار التصفح" className="mb-4">
         <ol className="inline-flex flex-wrap items-center gap-2 text-sm text-[#53605d]">
           <li><Link href="/organization/dashboard" className="transition hover:text-[#007c70]">لوحة الجهة</Link></li>

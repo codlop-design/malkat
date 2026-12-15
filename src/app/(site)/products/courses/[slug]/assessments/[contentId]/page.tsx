@@ -16,7 +16,7 @@ export default async function CourseContentQuizPage({ params, searchParams }: Pa
   const [{ slug, contentId: contentIdParam }, query] = await Promise.all([params, searchParams]);
   const user = await getServerUser();
   if (!user) redirect("/login");
-  if (user.user_type !== "student") redirect("/profile");
+  if (!["student", "organization", "instructor"].includes(user.user_type ?? "")) redirect("/profile");
 
   const contentId = Number(contentIdParam);
   if (!Number.isInteger(contentId) || contentId <= 0) notFound();

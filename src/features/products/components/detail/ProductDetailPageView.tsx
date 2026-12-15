@@ -10,6 +10,7 @@ export default function ProductDetailPageView({
   detailView,
   related,
   courseStages,
+  courseEnrolled,
 }: ProductDetailPageViewProps) {
   return (
     <>
@@ -21,6 +22,7 @@ export default function ProductDetailPageView({
         product={detailView.product}
         detail={detailView.detail}
         related={related}
+        courseEnrolled={courseEnrolled}
         courseStages={courseStages}
       />
     </>

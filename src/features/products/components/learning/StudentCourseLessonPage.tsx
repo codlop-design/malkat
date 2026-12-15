@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoursePreview } from "./CoursePreview";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
@@ -61,8 +62,8 @@ function lessonTypeName(type: string, label: string) {
   return "ملف PDF";
 }
 
-function lessonHref(slug: string, stage: CourseStage, lesson: CourseLesson) {
-  return `/student/courses/${encodeURIComponent(slug)}/stages/${stage.id}/lessons/${lesson.id}`;
+function lessonHref(preview: ReturnType<typeof useCoursePreview>, slug: string, stage: CourseStage, lesson: CourseLesson) {
+  return `/${preview ?? "student"}/courses/${encodeURIComponent(slug)}/stages/${stage.id}/lessons/${lesson.id}`;
 }
 
 export default function StudentCourseLessonPage({
@@ -71,12 +72,13 @@ export default function StudentCourseLessonPage({
   stageId,
   lessonId,
 }: Props) {
+  const preview = useCoursePreview();
   const stage = stages.find((item) => item.id === stageId)!;
   const lesson = stage.lessons.find((item) => item.id === lessonId)!;
   const currentIndex = stage.lessons.findIndex((item) => item.id === lessonId);
   const previousLesson = currentIndex > 0 ? stage.lessons[currentIndex - 1] : null;
   const nextLesson = stage.lessons[currentIndex + 1] ?? null;
-  const stageHref = `/student/courses/${encodeURIComponent(course.slug)}/stages/${stage.id}`;
+  const stageHref = `/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}/stages/${stage.id}`;
   const currentLessonCompleted = lesson.isCompleted || (lesson.hasQuiz && lesson.isPassed);
   const [isCompleted, setIsCompleted] = useState(currentLessonCompleted);
   const [isCompleting, setIsCompleting] = useState(false);
@@ -113,7 +115,7 @@ export default function StudentCourseLessonPage({
     descriptionState.lessonId !== lessonId || descriptionState.loading;
 
   const handleComplete = async () => {
-    if (isCompleted || isCompleting || lesson.isLocked) return;
+    if (preview || isCompleted || isCompleting || lesson.isLocked) return;
 
     setIsCompleting(true);
     setCompletionError("");
@@ -134,9 +136,9 @@ export default function StudentCourseLessonPage({
           aria-label="مسار التنقل"
           className="mb-4 flex flex-wrap items-center gap-2 text-[11px] text-[#69726f] sm:text-xs"
         >
-          <Link href="/profile?tab=programs" className="hover:text-[#00655c]">برامجي</Link>
+          <Link href={preview === "teacher" ? "/teacher" : "/profile?tab=programs"} className="hover:text-[#00655c]">برامجي</Link>
           <span aria-hidden="true">‹</span>
-          <Link href={`/student/courses/${encodeURIComponent(course.slug)}`} className="max-w-[28vw] truncate hover:text-[#00655c]">
+          <Link href={`/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}`} className="max-w-[28vw] truncate hover:text-[#00655c]">
             {course.title}
           </Link>
           <span aria-hidden="true">‹</span>
@@ -175,8 +177,8 @@ export default function StudentCourseLessonPage({
             ) : null}
 
             <LessonPagination
-              previousHref={previousLesson ? lessonHref(course.slug, stage, previousLesson) : null}
-              nextHref={nextLesson ? lessonHref(course.slug, stage, nextLesson) : null}
+              previousHref={previousLesson ? lessonHref(preview, course.slug, stage, previousLesson) : null}
+              nextHref={nextLesson ? lessonHref(preview, course.slug, stage, nextLesson) : null}
             />
           </main>
 
@@ -206,6 +208,7 @@ function LessonSidebar({
   courseSlug: string;
   isCurrentCompleted: boolean;
 }) {
+  const preview = useCoursePreview();
   const completedCount = lessons.filter(
     (item) => item.isCompleted || (item.hasQuiz && item.isPassed) || (item.id === activeLessonId && isCurrentCompleted),
   ).length;
@@ -226,7 +229,7 @@ function LessonSidebar({
           return (
             <li key={item.id}>
               <Link
-                href={lessonHref(courseSlug, stage, item)}
+                href={lessonHref(preview, courseSlug, stage, item)}
                 aria-current={active ? "step" : undefined}
                 className={`grid min-h-[64px] grid-cols-[20px_minmax(0,1fr)_20px] items-center gap-2 rounded-xl border px-2.5 py-2 transition-colors ${
                   active
@@ -265,6 +268,7 @@ function CompletionButton({
   isCompleted: boolean;
   isCompleting: boolean;
 }) {
+  if (useCoursePreview()) return null;
   return (
     <button
       type="button"

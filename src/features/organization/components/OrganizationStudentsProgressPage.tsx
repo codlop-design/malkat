@@ -195,7 +195,7 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
   };
 
   return (
-    <main dir="rtl" className="container max-w-[1440px] !px-5 pb-10 pt-5 lg:!px-14 xl:!px-20">
+    <div className="min-w-0">
       <nav aria-label="مسار التصفح" className="mb-5">
         <ol className="inline-flex flex-wrap items-center gap-2 text-sm text-[#53605d]">
           <li><Link href="/organization/dashboard" className="transition hover:text-[#007c70]">لوحة الجهة</Link></li>
@@ -271,6 +271,6 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

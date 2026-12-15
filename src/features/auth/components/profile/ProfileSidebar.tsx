@@ -8,6 +8,7 @@ type Props = {
   activeTab: ProfileTabId;
   isTeacher?: boolean;
   isStudent?: boolean;
+  isOrganization?: boolean;
   onTabClick: (id: ProfileTabId) => void;
   onLogout: () => Promise<void>;
 };
@@ -15,11 +16,12 @@ export default function ProfileSidebar({
   activeTab,
   isTeacher = false,
   isStudent = false,
+  isOrganization = false,
   onTabClick,
   onLogout,
 }: Props) {
   const [pending, setPending] = useState(false);
-  const items = getProfileNavigation(isTeacher, isStudent);
+  const items = getProfileNavigation(isTeacher, isStudent, isOrganization);
 
   return <aside className="profile-sidebar">
     <nav aria-label="أقسام الحساب" className="profile-navigation">

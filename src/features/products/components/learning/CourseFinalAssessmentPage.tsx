@@ -26,6 +26,8 @@ import {
   type CourseQuizAnswerPayload,
 } from "@/src/features/products/api/getCourseQuizClient";
 import { AudioRecorder } from "@/src/features/products/components/quiz/CoursePerformanceTaskView";
+import { useQuizSubmission } from "../quiz/useQuizSubmission";
+import { useCoursePreview } from "./CoursePreview";
 import { SelectedMediaPreview } from "@/src/features/products/components/quiz/SelectedMediaPreview";
 import type {
   CourseQuizLoadResult,
@@ -51,7 +53,9 @@ type Answers = {
 const emptyAnswers = (): Answers => ({ choices: {}, text: {}, files: {} });
 
 export default function CourseFinalAssessmentPage({ slug, title, stages, finalExam }: Props) {
-  const courseHref = `/student/courses/${encodeURIComponent(slug)}`;
+  const preview = useCoursePreview();
+  const { allowSubmission } = useQuizSubmission();
+  const courseHref = `/${preview ?? "student"}/courses/${encodeURIComponent(slug)}`;
   const [load, setLoad] = useState<CourseQuizLoadResult | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [answers, setAnswers] = useState<Answers>(emptyAnswers);
@@ -159,6 +163,7 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
   }, [mode]);
 
   async function submitAnswers() {
+    if (!allowSubmission()) return;
     if (!exam || isSubmitting) return;
     setIsSubmitting(true);
     const payload: CourseQuizAnswerPayload[] = exam.questions.map((item) => {
@@ -221,7 +226,7 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
     <div className="min-h-screen bg-[#fafafa] pb-12" dir="rtl">
       <PageHeader
         title="التقويم النهائي الشامل"
-        breadcrumbs={[{ label: "برامجي", href: "/profile?tab=programs" }, { label: title, href: courseHref }, { label: "التقويم النهائي الشامل" }]}
+        breadcrumbs={[{ label: "برامجي", href: preview === "teacher" ? "/teacher" : "/profile?tab=programs" }, { label: title, href: courseHref }, { label: "التقويم النهائي الشامل" }]}
       />
       <main className="container mx-auto max-w-[1320px] px-4 pb-8 pt-12 sm:px-7 sm:pt-14 xl:px-10">
         <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#d8e0dd] bg-white px-4 py-3 text-sm">
@@ -360,7 +365,7 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
             <h1 className="text-xl font-bold">المراجعة قبل التسليم</h1>
             <p className="mt-2 text-sm text-[#64716d]">أجبت عن {answeredCount} من {questions.length} أسئلة، والمتبقي {questions.length - answeredCount}.</p>
             <div className="mt-5 space-y-2">{questions.map((item, index) => { const answered = item.type === "choice" ? answers.choices[item.id] != null : ["image", "audio", "video", "file"].includes(item.type) ? Boolean(answers.files[item.id]) : Boolean(answers.text[item.id]?.trim()); return <button key={item.id} type="button" onClick={() => { setCurrentIndex(index); setMode("exam"); }} className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#d8e0dd] p-4 text-right hover:bg-[#f5f8f6]"><span className="min-w-0"><span className="block text-xs font-semibold text-[#087c6b]">السؤال {index + 1}{flagged.includes(item.id) ? " · للمراجعة" : ""}</span><span className="mt-1 block truncate text-sm">{item.text}</span></span><span className={answered ? "text-[#087c6b]" : "text-[#a55a37]"}>{answered ? "تمت الإجابة" : "غير مجاب"}</span></button>; })}</div>
-            <div className="mt-6 flex flex-wrap justify-between gap-3"><Button type="button" variant="outline" className="h-12" onClick={() => setMode("exam")}>العودة للأسئلة</Button><Button type="button" className="h-12 bg-[#087c6b] px-6 text-white hover:bg-[#00655c]" onClick={() => setConfirmSubmit(true)}>تسليم التقويم النهائي</Button></div>
+            <div className="mt-6 flex flex-wrap justify-between gap-3"><Button type="button" variant="outline" className="h-12" onClick={() => setMode("exam")}>العودة للأسئلة</Button><Button type="button" className="h-12 bg-[#087c6b] px-6 text-white hover:bg-[#00655c]" onClick={() => { if (allowSubmission()) setConfirmSubmit(true); }}>تسليم التقويم النهائي</Button></div>
           </section>
         ) : null}
 

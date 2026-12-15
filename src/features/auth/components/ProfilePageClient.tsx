@@ -23,6 +23,7 @@ import OrdersTab, {
 import { parseProfileTab } from "./profile/profileNavigation";
 import LearningProfileTab from "./profile/LearningProfileTab";
 import StudentRecordsTab from "./profile/StudentRecordsTab";
+import OrganizationProgramsTab from "./profile/OrganizationProgramsTab";
 export default function ProfilePageClient() {
   const router = useRouter();
   const pathname = usePathname();
@@ -35,8 +36,18 @@ export default function ProfilePageClient() {
   const profileUser = user ?? fetchedUser;
   const isTeacher = getUserRole(profileUser) === "instructor";
   const isStudent = getUserRole(profileUser) === "student";
-  const activeTab = parseProfileTab(searchParams.get("tab"), isTeacher, isStudent);
+  const isOrganization = getUserRole(profileUser) === "organization";
+  const requestedTab = searchParams.get("tab");
+  const activeTab = parseProfileTab(requestedTab, isTeacher, isStudent, isOrganization);
   const showPasswordTab = profileUser?.has_password !== false;
+
+  useEffect(() => {
+    if (requestedTab && requestedTab !== activeTab) {
+      const next = new URLSearchParams(searchParams.toString());
+      next.set("tab", activeTab);
+      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    }
+  }, [requestedTab, activeTab, pathname, router, searchParams]);
 
   useEffect(() => {
     if (!profileUser || showPasswordTab || activeTab !== "password") {
@@ -128,6 +139,7 @@ export default function ProfilePageClient() {
             activeTab={activeTab}
             isTeacher={isTeacher}
             isStudent={isStudent}
+            isOrganization={isOrganization}
             onTabClick={(id) => {
                 setSearchParam("tab", id);
                 if (id === "favourites") {
@@ -153,9 +165,10 @@ export default function ProfilePageClient() {
               />
             </div>
             {activeTab === "teacher" && isTeacher && <TeacherProfileTab />}
-            {activeTab === "programs" && !isTeacher && <LearningProfileTab tab="programs" />}
+            {activeTab === "programs" && isStudent && <LearningProfileTab tab="programs" />}
+            {activeTab === "programs" && isOrganization && <OrganizationProgramsTab />}
             {(activeTab === "certificates" || activeTab === "assessments") && <StudentRecordsTab key={activeTab} tab={activeTab} /> }
-            {!isTeacher ? (
+            {isStudent ? (
               <div className={activeTab === "favourites" ? "block" : "hidden"}>
                 <FavouritesTab ref={favouritesRef} />
               </div>
@@ -163,7 +176,7 @@ export default function ProfilePageClient() {
             <div className={activeTab === "password" ? "block" : "hidden"}>
               <ChangePasswordTab />
             </div>
-            {!isTeacher ? (
+            {isStudent ? (
               <div className={activeTab === "orders" ? "block" : "hidden"}>
                 <OrdersTab ref={ordersRef} />
               </div>

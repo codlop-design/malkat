@@ -11,11 +11,13 @@ export type TeacherCourseActionMode =
 
 type TeacherCourseActionsProps = {
   mode: Exclude<TeacherCourseActionMode, null>;
+  continueLearningHref?: string;
   compact?: boolean;
 };
 
 export default function TeacherCourseActions({
   mode,
+  continueLearningHref,
   compact = false,
 }: TeacherCourseActionsProps) {
   const heightClass = compact ? "h-11 text-sm" : "h-12 text-sm";
@@ -23,14 +25,13 @@ export default function TeacherCourseActions({
   if (mode === "organization") {
     return (
       <Link
-        href="/organization/teachers"
+        href={continueLearningHref ?? "/organization/teachers"}
         className={cn(
           "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-white shadow-sm transition-colors hover:bg-primary/90",
           heightClass,
         )}
       >
-        <Users className="size-4 shrink-0" aria-hidden />
-        <span>المعلمين</span>
+        {continueLearningHref ? "أكمل التعلم" : <><Users className="size-4 shrink-0" aria-hidden /><span>المعلمين</span></>}
       </Link>
     );
   }

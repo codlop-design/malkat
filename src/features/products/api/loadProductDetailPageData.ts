@@ -16,6 +16,7 @@ export type ProductDetailPageData = {
   category: CatalogSectionKey;
   detailView: ProductDetailView;
   related: CatalogProduct[];
+  courseEnrolled: boolean;
   courseStages: CourseStage[] | null;
 };
 
@@ -38,5 +39,5 @@ export async function loadProductDetailPageData(
     notFound();
   }
 
-  return { category, detailView, related, courseStages };
+  return { category, detailView, related, courseStages: courseStages?.stages ?? null, courseEnrolled: courseStages?.enrolled ?? false };
 }

@@ -72,7 +72,7 @@ export default function ProductDetailMedia({
         </div>
       ) : teacherCourseMode ? (
         <div className="absolute inset-x-4 bottom-4 z-10 lg:hidden">
-          <TeacherCourseActions mode={teacherCourseMode} compact />
+          <TeacherCourseActions continueLearningHref={continueLearningHref} mode={teacherCourseMode} compact />
         </div>
       ) : (
         <div

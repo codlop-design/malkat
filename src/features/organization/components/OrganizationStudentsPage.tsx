@@ -157,7 +157,7 @@ function StudentModal({
 
   return (
     <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/45 p-3 sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="student-modal-title" dir="rtl" className="max-h-[94vh] w-full max-w-[630px] overflow-y-auto rounded-2xl border border-[#bdc9c6] bg-white shadow-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="student-modal-title" className="max-h-[94vh] w-full max-w-[630px] overflow-y-auto rounded-2xl border border-[#bdc9c6] bg-white shadow-2xl">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#d7e1de] bg-white px-4 py-4 sm:px-6">
           <h2 id="student-modal-title" className="text-lg font-bold text-[#181d1c] sm:text-xl">{student ? "تعديل بيانات الطالب" : "إضافة طالب جديد"}</h2>
           <button type="button" disabled={saving} onClick={onClose} aria-label="إغلاق" className="rounded-full p-2 text-[#53605d] transition hover:bg-[#f0f5f2] disabled:opacity-50"><X size={19} aria-hidden /></button>
@@ -198,7 +198,7 @@ function StudentAccountBadge({ isActive }: { isActive: boolean }) {
 }
 
 function StudentEmptyState({ organizationName, onAdd }: { organizationName: string; onAdd: () => void }) {
-  return <section className="mx-auto flex max-w-[736px] flex-col items-center rounded-2xl border border-[#bdc9c6] bg-white px-5 py-10 text-center shadow-[0_1px_2px_rgba(24,29,28,0.04)] sm:px-10 sm:py-12" dir="rtl"><span className="flex size-20 items-center justify-center rounded-full bg-[#dcefed] text-[#00655c]"><UsersRound size={40} strokeWidth={1.6} aria-hidden /></span><h2 className="mt-5 text-xl font-bold text-[#181d1c]">لا يوجد طلاب مسجلون بعد</h2><p className="mt-2 max-w-xl text-sm leading-6 text-[#586260]">أضف أول طالب في {organizationName} وأسنده إلى معلم معتمد ليتم إنشاء حسابه الخاص وبدء التعلم.</p><button type="button" onClick={onAdd} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#00655c] px-5 text-sm font-semibold text-white hover:bg-[#00574f]"><Image src="/user-add-01-white.svg" alt="" width={18} height={18} aria-hidden />إضافة طالب</button></section>;
+  return <section className="mx-auto flex max-w-[736px] flex-col items-center rounded-2xl border border-[#bdc9c6] bg-white px-5 py-10 text-center shadow-[0_1px_2px_rgba(24,29,28,0.04)] sm:px-10 sm:py-12"><span className="flex size-20 items-center justify-center rounded-full bg-[#dcefed] text-[#00655c]"><UsersRound size={40} strokeWidth={1.6} aria-hidden /></span><h2 className="mt-5 text-xl font-bold text-[#181d1c]">لا يوجد طلاب مسجلون بعد</h2><p className="mt-2 max-w-xl text-sm leading-6 text-[#586260]">أضف أول طالب في {organizationName} وأسنده إلى معلم معتمد ليتم إنشاء حسابه الخاص وبدء التعلم.</p><button type="button" onClick={onAdd} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#00655c] px-5 text-sm font-semibold text-white hover:bg-[#00574f]"><Image src="/user-add-01-white.svg" alt="" width={18} height={18} aria-hidden />إضافة طالب</button></section>;
 }
 
 export default function OrganizationStudentsPage({
@@ -392,7 +392,7 @@ export default function OrganizationStudentsPage({
   const emptyList = currentList?.total === 0 && !submittedSearch && filter === "all" && !teacherSlug;
 
   return (
-    <main dir="rtl" className="container !mt-8 max-w-[1440px] !px-5 pb-10 lg:!px-14 xl:!px-20">
+    <div className="min-w-0">
       <nav aria-label="مسار التصفح" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-[#53605d]"><Link href="/organization/dashboard" className="hover:text-[#007c70]">لوحة الجهة</Link><ChevronLeft size={14} aria-hidden /><span aria-current="page" className="font-medium text-[#006b62]">إدارة الطلاب</span></nav>
 
       <header className="flex flex-col justify-between gap-4 rounded-xl border border-[#d7e1de] bg-white p-5 sm:flex-row sm:items-center sm:p-6">
@@ -432,6 +432,6 @@ export default function OrganizationStudentsPage({
 
       {studentModalOpen ? <StudentModal key={editingStudent?.slug ?? "new"} student={editingStudent} organizationName={organizationName} teachers={lookups.status === "success" ? lookups.teachers : []} loadingLookups={lookups.status === "loading"} lookupError={lookups.status === "error" ? lookups.message : ""} onRetryLookups={() => { setLookups({ status: "loading" }); void loadLookups(); }} onClose={closeStudentModal} onSaved={saveStudent} /> : null}
       {confirmStudent ? <ConfirmStatusModal teacher={confirmStudent} entityLabel="الطالب" isActive={confirmStudent.is_active} busy={busySlug === confirmStudent.slug} uncertain={uncertainStatusSlug === confirmStudent.slug} onClose={() => { setConfirmStudent(null); setUncertainStatusSlug(""); }} onConfirm={() => void toggleStudent()} onRefresh={() => void refreshUncertainStatus()} /> : null}
-    </main>
+    </div>
   );
 }

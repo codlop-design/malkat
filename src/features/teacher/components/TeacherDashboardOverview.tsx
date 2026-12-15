@@ -222,7 +222,7 @@ export default function TeacherDashboardOverview({
         <Link
           href={
             primaryCourse
-              ? `/products/courses/${primaryCourse.slug}`
+              ? `/teacher/courses/${encodeURIComponent(primaryCourse.slug)}`
               : "/teacher"
           }
           className="group rounded-3xl border border-[#E5EFED] bg-white p-5 shadow-xs transition hover:border-primary/40 hover:shadow-md"
@@ -291,7 +291,7 @@ export default function TeacherDashboardOverview({
                     <span>طلاب البرنامج</span>
                   </Link>
                   <Link
-                    href={`/products/courses/${course.slug}`}
+                    href={`/teacher/courses/${encodeURIComponent(course.slug)}`}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E3E0] bg-white px-4 py-2 text-xs font-semibold text-[#171717] transition hover:border-primary hover:text-primary"
                   >
                     <span>معاينة البرنامج</span>

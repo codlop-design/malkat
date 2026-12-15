@@ -13,41 +13,25 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function getCourseStages(
   slug: string,
-): Promise<CourseStage[] | null> {
+): Promise<{ stages: CourseStage[]; enrolled: boolean } | null> {
   try {
     const fetchOptions = await getServerApiFetchOptions(CATALOG_REVALIDATE_SECONDS);
     const endpoint = `${API_URL}${PRODUCT_API_ENDPOINTS.courseStages(slug)}`;
 
     const response = await fetch(endpoint, fetchOptions);
 
-    console.log("[CourseStages][server] response status", {
-      slug,
-      endpoint,
-      status: response.status,
-    });
-
-    if (response.status === 401 || response.status === 419) {
-      return null;
-    }
-
     if (!response.ok) {
-      return [];
+      return null;
     }
 
     const json = (await response.json()) as CourseStagesApiResponse;
 
-    console.log("[CourseStages][server] raw result", {
-      slug,
-      endpoint,
-      raw: json,
-    });
-
     if (json.success === false) {
-      return [];
+      return null;
     }
 
-    return mapCourseStagesResponse(json);
+    return { stages: mapCourseStagesResponse(json), enrolled: json.course?.is_enrolled === true };
   } catch {
-    return [];
+    return null;
   }
 }

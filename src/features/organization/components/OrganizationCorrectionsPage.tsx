@@ -143,7 +143,7 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
   const pagination = currentList.status === "success" ? currentList.data.pagination : null;
 
   return (
-    <main dir="rtl" className="container mb-1 max-w-[1440px] !px-5 !pt-8 !pb-4 lg:!px-14 xl:!px-20">
+    <div className="min-w-0">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4" aria-labelledby="organization-corrections-title">
         <div className="flex flex-wrap items-center gap-4">
           <h1 id="organization-corrections-title" className="text-[26px] font-bold leading-tight text-[#181d1c] sm:text-[32px]">التسليمات</h1>
@@ -200,18 +200,18 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table dir="ltr" className="w-full min-w-[1040px] border-collapse text-right">
+              <table className="w-full min-w-[1040px] border-collapse text-right">
                 <thead className="bg-[#f0f5f2] text-sm font-semibold text-[#3e4947]">
-                  <tr>{["الإجراء", "الحالة", "وقت التسليم", "نوع التسليم", "المرحلة والعنصر", "الطالب والمعلم"].map((column) => <th key={column} scope="col" className="whitespace-nowrap border-b border-[#bdc9c6] px-4 py-3">{column}</th>)}</tr>
+                  <tr>{["الطالب والمعلم","المرحلة والعنصر","نوع التسليم","وقت التسليم","الحالة","الإجراء"].map((column) => <th key={column} scope="col" className="whitespace-nowrap border-b border-[#bdc9c6] px-4 py-3">{column}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-[#e4ebe8] text-sm">
                   {rows.map((item) => <tr key={item.slug} className="transition hover:bg-[#fafcfb]">
-                    <td className="px-4 py-4 text-left"><Link href={`/organization/corrections/${encodeURIComponent(item.slug)}${queryString ? `?${queryString}` : ""}`} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${item.needs_review ? "bg-[#00655c] text-white hover:bg-[#00574f]" : "border border-[#00655c] bg-white text-[#00655c] hover:bg-[#f0f5f2]"}`}><Eye size={16} aria-hidden />{item.needs_review ? "مراجعة" : "عرض"}</Link></td>
-                    <td className="px-4 py-4"><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusColor(item.status)}`}>{item.status_label}</span></td>
-                    <td className="px-4 py-4 text-sm text-[#3e4947]">{formatTeacherDateTime(item.submitted_at) ?? "—"}</td>
-                    <td className="px-4 py-4 text-sm text-[#3e4947]">اختبار مرحلة</td>
-                    <td className="max-w-[320px] px-4 py-4"><p className="font-semibold text-[#181d1c]">{item.exam_title}</p><p className="mt-1 text-xs text-[#687371]">{item.stage?.title ?? "مرحلة غير محددة"} • {item.course?.title ?? "برنامج غير محدد"}</p></td>
                     <td className="max-w-[250px] px-4 py-4"><p className="font-semibold text-[#181d1c]">{item.student?.name ?? "طالب غير محدد"}</p><p className="mt-1 text-xs text-[#687371]">المعلم: {item.teacher?.name ?? organizationName}</p></td>
+                    <td className="max-w-[320px] px-4 py-4"><p className="font-semibold text-[#181d1c]">{item.exam_title}</p><p className="mt-1 text-xs text-[#687371]">{item.stage?.title ?? "مرحلة غير محددة"} • {item.course?.title ?? "برنامج غير محدد"}</p></td>
+                    <td className="px-4 py-4 text-sm text-[#3e4947]">اختبار مرحلة</td>
+                    <td className="px-4 py-4 text-sm text-[#3e4947]">{formatTeacherDateTime(item.submitted_at) ?? "—"}</td>
+                    <td className="px-4 py-4"><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusColor(item.status)}`}>{item.status_label}</span></td>
+                    <td className="px-4 py-4 text-left"><Link href={`/organization/corrections/${encodeURIComponent(item.slug)}${queryString ? `?${queryString}` : ""}`} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${item.needs_review ? "bg-[#00655c] text-white hover:bg-[#00574f]" : "border border-[#00655c] bg-white text-[#00655c] hover:bg-[#f0f5f2]"}`}><Eye size={16} aria-hidden />{item.needs_review ? "مراجعة" : "عرض"}</Link></td>
                   </tr>)}
                 </tbody>
               </table>
@@ -227,6 +227,6 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }

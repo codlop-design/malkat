@@ -123,7 +123,7 @@ export function TeacherModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="teacher-form-title" dir="rtl" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#d8e2df] bg-white shadow-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="teacher-form-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#d8e2df] bg-white shadow-2xl">
         <header className="flex items-center justify-between border-b border-[#e9efed] px-6 py-5">
           <div><p className="text-xs font-semibold text-[#007c70]">إدارة المعلمين</p><h2 id="teacher-form-title" className="mt-1 text-xl font-bold">{teacher ? "تعديل بيانات المعلم" : "إضافة معلم"}</h2></div>
           <button type="button" disabled={saving} onClick={onClose} aria-label="إغلاق" className="rounded-full p-2 text-[#53605d] hover:bg-[#eef4f2] disabled:opacity-50"><X size={20} /></button>
@@ -149,7 +149,6 @@ export function ConfirmStatusModal({ teacher, entityLabel = "المعلم", busy
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="toggle-title"
-        dir="rtl"
         className="w-full max-w-[514px] overflow-hidden rounded-xl border border-[#bdc9c6] bg-white shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-[#d7e1de] px-5 py-4">
@@ -347,7 +346,7 @@ export default function OrganizationTeachersPage({ organizationName, initialSucc
   const count = totalTeachersCount ?? pagination?.total ?? 0;
   const pageNumbers = useMemo(() => pagination ? Array.from({ length: pagination.last_page }, (_, i) => i + 1) : [], [pagination]);
 
-  return <main dir="rtl" className="container max-w-[1440px] !px-5 pb-8 pt-10 lg:!px-14 xl:!px-20">
+  return <div className="min-w-0">
     <nav aria-label="مسار التصفح" className="mb-6 mt-2">
       <ol className="inline-flex flex-wrap items-center gap-2 text-sm text-[#53605d]">
         <li><Link href="/organization/dashboard" className="transition hover:text-[#007c70]">لوحة الجهة</Link></li>
@@ -369,6 +368,6 @@ export default function OrganizationTeachersPage({ organizationName, initialSucc
     </section>
     {modalOpen || queryWantsAdd ? <TeacherModal key={modalTeacher?.slug ?? "new"} teacher={modalTeacher} courses={courses} coursesLoading={coursesLoading} coursesError={coursesError} onRetryCourses={() => void loadCourses()} onClose={closeModal} onSaved={saved} /> : null}
     {confirmTeacher ? <ConfirmStatusModal teacher={confirmTeacher} isActive={confirmTeacher.is_active} busy={busySlug === confirmTeacher.slug} uncertain={uncertainStatusSlug === confirmTeacher.slug} onClose={() => setConfirmTeacher(null)} onConfirm={() => void toggleStatus(confirmTeacher)} onRefresh={() => void refreshUncertainStatus(confirmTeacher)} /> : null}
-    {detail ? <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setDetail(null); }}><section role="dialog" aria-modal="true" aria-labelledby="teacher-details-title" dir="rtl" className="w-full max-w-lg rounded-2xl border border-[#d8e2df] bg-white p-6 shadow-2xl"><header className="flex items-center justify-between"><h2 id="teacher-details-title" className="text-lg font-bold">بيانات المعلم</h2><button type="button" onClick={() => setDetail(null)} aria-label="إغلاق" className="rounded-full p-2 hover:bg-[#eef4f2]"><X size={19} /></button></header><dl className="mt-5 space-y-4 text-sm"><div><dt className="text-xs text-[#687371]">الاسم</dt><dd className="mt-1 font-semibold">{detail.name}</dd></div><div><dt className="text-xs text-[#687371]">البريد الإلكتروني</dt><dd dir="ltr" className="mt-1 text-right">{detail.email}</dd></div><div><dt className="text-xs text-[#687371]">رقم الجوال</dt><dd dir="ltr" className="mt-1 text-right">{detail.full_phone || "—"}</dd></div><div><dt className="text-xs text-[#687371]">البرامج</dt><dd className="mt-1">{detail.courses.map((course) => course.title).join("، ") || "لا توجد برامج مسندة"}</dd></div><div><dt className="text-xs text-[#687371]">الطلاب</dt><dd className="mt-1">{detail.students_count}</dd></div><div><dt className="text-xs text-[#687371]">حالة التأهيل</dt><dd className="mt-1"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getQualificationStatusClass(detail.status)}`}>{detail.status_label || detail.status || "—"}</span></dd></div></dl></section></div> : null}
-  </main>;
+    {detail ? <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setDetail(null); }}><section role="dialog" aria-modal="true" aria-labelledby="teacher-details-title" className="w-full max-w-lg rounded-2xl border border-[#d8e2df] bg-white p-6 shadow-2xl"><header className="flex items-center justify-between"><h2 id="teacher-details-title" className="text-lg font-bold">بيانات المعلم</h2><button type="button" onClick={() => setDetail(null)} aria-label="إغلاق" className="rounded-full p-2 hover:bg-[#eef4f2]"><X size={19} /></button></header><dl className="mt-5 space-y-4 text-sm"><div><dt className="text-xs text-[#687371]">الاسم</dt><dd className="mt-1 font-semibold">{detail.name}</dd></div><div><dt className="text-xs text-[#687371]">البريد الإلكتروني</dt><dd dir="ltr" className="mt-1 text-right">{detail.email}</dd></div><div><dt className="text-xs text-[#687371]">رقم الجوال</dt><dd dir="ltr" className="mt-1 text-right">{detail.full_phone || "—"}</dd></div><div><dt className="text-xs text-[#687371]">البرامج</dt><dd className="mt-1">{detail.courses.map((course) => course.title).join("، ") || "لا توجد برامج مسندة"}</dd></div><div><dt className="text-xs text-[#687371]">الطلاب</dt><dd className="mt-1">{detail.students_count}</dd></div><div><dt className="text-xs text-[#687371]">حالة التأهيل</dt><dd className="mt-1"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getQualificationStatusClass(detail.status)}`}>{detail.status_label || detail.status || "—"}</span></dd></div></dl></section></div> : null}
+  </div>;
 }

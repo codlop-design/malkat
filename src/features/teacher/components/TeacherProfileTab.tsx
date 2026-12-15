@@ -218,7 +218,7 @@ export default function TeacherProfileTab() {
 
         {primaryCourse ? (
           <Link
-            href={`/products/courses/${primaryCourse.slug}`}
+            href={`/teacher/courses/${encodeURIComponent(primaryCourse.slug)}`}
             className="flex items-center justify-between rounded-2xl border border-[#E5EFED] bg-white p-4 transition hover:border-primary/40 hover:bg-[#FAFDFC]"
           >
             <div className="flex items-center gap-3">

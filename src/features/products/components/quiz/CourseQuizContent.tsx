@@ -11,6 +11,7 @@ import BookLoader from "@/src/components/BookLoader";
 import CircularLoader from "@/src/components/CircularLoader";
 import { Button } from "@/src/components/ui/button";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { useQuizSubmission } from "./useQuizSubmission";
 import {
   getCourseQuizClient,
   submitCourseQuizClient,
@@ -18,7 +19,7 @@ import {
   type StageExamCategory,
 } from "@/src/features/products/api/getCourseQuizClient";
 import QuizResultModal from "@/src/features/products/components/quiz/QuizResultModal";
-import CoursePerformanceTaskView, { AudioRecorder } from "@/src/features/products/components/quiz/CoursePerformanceTaskView";
+import { AudioRecorder } from "@/src/features/products/components/quiz/CoursePerformanceTaskView";
 import type {
   CourseQuiz,
   CourseQuizLoadResult,
@@ -107,6 +108,9 @@ export default function CourseQuizContent({
     searchParams.get("returnTo") ?? productDetailHref("courses", slug);
 
   const { isAuthenticated, isAuthReady } = useAuth();
+  const { isPreview, allowSubmission, role } = useQuizSubmission();
+  const coursePath = role === "instructor" ? "teacher" : role === "organization" ? "organization" : "student";
+  const courseHref = `/${coursePath}/courses/${encodeURIComponent(slug)}`;
 
   const quizCacheKey = `${slug}:${quizTarget}:${lessonId}:${contentQuizId ?? "default"}:${stageExamCategory ?? "all"}`;
   const hasServerReview =
@@ -193,7 +197,6 @@ export default function CourseQuizContent({
 
   const totalQuestions = quiz?.questions.length ?? 0;
   const performanceQuestions = quiz?.questions.filter((question) => question.category === "performance_task") ?? [];
-  const assessmentQuestions = quiz?.questions.filter((question) => question.category === "assessment") ?? [];
   const hasPerformanceTasks = performanceQuestions.length > 0;
   const performanceAttempt = result?.attempt ?? review?.attempt ?? quiz?.lastAttempt ?? null;
   const isPendingReview = Boolean(
@@ -214,10 +217,6 @@ export default function CourseQuizContent({
           submittedQuestions: performanceAttempt?.questions ?? [],
         }
     : null;
-  const performanceTaskIsEditable = !isReviewMode && (
-    !isSubmitted || performanceAttempt?.status === "rejected"
-  );
-
   const allAnswered =
     quiz != null &&
     quiz.questions.every((question) => {
@@ -231,11 +230,11 @@ export default function CourseQuizContent({
 
   const breadcrumbs = useMemo(
     () => [
-      { label: "برامجي", href: "/profile?tab=programs" },
+      { label: "برامجي", href: role === "instructor" ? "/teacher" : "/profile?tab=programs" },
       { label: courseTitle, href: returnTo },
       { label: isReviewMode ? "مراجعة الاختبار" : stageTitle },
     ],
-    [courseTitle, isReviewMode, returnTo, stageTitle],
+    [courseTitle, isReviewMode, returnTo, stageTitle, role],
   );
 
   function handleSelectAnswer(questionId: number, answerId: number) {
@@ -248,6 +247,7 @@ export default function CourseQuizContent({
   }
 
   async function handleSubmit() {
+    if (!allowSubmission()) return;
     if (!quiz || !allAnswered || isSubmitted || isReviewMode) return;
 
     const payload: CourseQuizAnswerPayload[] = quiz.questions.map((question) => ({
@@ -333,28 +333,7 @@ export default function CourseQuizContent({
               </div>
             ) : (
               <>
-                {hasPerformanceTasks ? (
-                  <CoursePerformanceTaskView
-                    title={performanceQuestions.length === 1 ? performanceQuestions[0].text : quiz.title}
-                    questions={performanceQuestions}
-                    attempt={performanceAttempt}
-                    selectedFiles={fileAnswers}
-                    isEditable={performanceTaskIsEditable}
-                    isSubmitting={isSubmitting}
-                    canSubmit={allAnswered}
-                    submitError={!isSubmitted && result?.attempt === null ? result.message : null}
-                    onFileChange={(questionId, file) => setFileAnswers((current) => {
-                      const next = { ...current };
-                      if (file) next[questionId] = file;
-                      else delete next[questionId];
-                      return next;
-                    })}
-                    onSubmit={() => void handleSubmit()}
-                    onBack={() => router.push(returnTo)}
-                  />
-                ) : null}
-
-                {assessmentQuestions.length > 0 ? <>
+                {quiz.questions.length > 0 ? <>
                 {isReviewMode && review ? (
                   <div className="mb-6 rounded-xl border border-[#dce7e3] bg-white p-4 shadow-sm sm:p-5 mt-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -385,9 +364,9 @@ export default function CourseQuizContent({
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col ةف-2 gap-3 sm:flex-row sm:items-center sm:justify-between mt-5">
+                  <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-[#454545]">
-                      يتكون الإختبار التقييمي من {assessmentQuestions.length} أسئلة
+                      يتكون الاختبار من {totalQuestions} أسئلة
                     </p>
                     <p className="text-sm text-[#454545]">
                       لتجاوز الاختبار عليك الحصول على {quiz.passingPercentage}%
@@ -404,7 +383,7 @@ export default function CourseQuizContent({
                 </div>
 
                 <div className="mt-8 flex flex-col gap-6">
-                  {assessmentQuestions.map((question, index) => (
+                  {quiz.questions.map((question, index) => (
                     <div
                       key={question.id}
                       dir="rtl"
@@ -412,7 +391,7 @@ export default function CourseQuizContent({
                     >
                       <div className="flex flex-col items-start gap-1 text-right">
                         <p className="text-xs font-semibold text-[#00655c]">
-                          السؤال {index + 1} • {question.type === "choice" ? "اختيار من متعدد" : "سؤال مقالي"}
+                          السؤال {index + 1} • {question.category === "performance_task" ? "مهمة أدائية" : "اختبار تقييمي"} • {question.typeLabel || (question.type === "choice" ? "اختيار من متعدد" : "سؤال مقالي")}
                         </p>
                         {shouldShowQuizText(question.text) ? (
                           <p className="text-xl font-bold leading-9 text-[#181d1c] md:text-2xl">
@@ -492,7 +471,7 @@ export default function CourseQuizContent({
                             </label>
                           );
                         }) : null}
-                        {!isReviewMode && !isSubmitted && question.type === "essay" ? (
+                        {!isReviewMode && !isSubmitted && question.type === "essay" && !question.requiresStudentUpload ? (
                           <textarea
                             value={textAnswers[question.id] ?? ""}
                             onChange={(event) => setTextAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
@@ -524,13 +503,15 @@ export default function CourseQuizContent({
                           ) : (
                             <div className="rounded-xl border-2 border-dashed border-[#d9e5e4] bg-[#f6faf9] p-6 text-right">
                               {question.studentHint ? <p className="mb-4 text-sm text-[#454545]">{question.studentHint}</p> : null}
+                              <label htmlFor={`quiz-upload-${question.id}`} className="mb-2 block text-sm font-semibold text-[#181d1c]">{question.typeLabel || "أرفق إجابتك"}</label>
                               <input
+                                id={`quiz-upload-${question.id}`}
                                 type="file"
                                 accept={question.upload?.accept}
                                 required
                                 aria-label={`ملف إجابة السؤال ${index + 1} (${question.typeLabel})`}
                                 onChange={(event) => {
-                                  const file = event.target.files?.[0];
+                                  const file = event.currentTarget.files?.[0];
                                   if (!file) return;
                                   const maxBytes = (question.upload?.maxKilobytes ?? 51200) * 1024;
                                   if (file.size > maxBytes) {
@@ -552,7 +533,7 @@ export default function CourseQuizContent({
                   ))}
                 </div>
 
-                {!hasPerformanceTasks && isReviewMode ? (
+                {isReviewMode ? (
                   <div className="mt-8 flex justify-end">
                     <Button
                       type="button"
@@ -563,12 +544,12 @@ export default function CourseQuizContent({
                       العودة لصفحة المرحلة
                     </Button>
                   </div>
-                ) : !hasPerformanceTasks && !isSubmitted ? (
+                ) : !isSubmitted ? (
                   <div className="mt-8 flex justify-end">
                     <Button
                       type="button"
                       className="h-11 min-w-40 px-8"
-                      disabled={!allAnswered || isSubmitting}
+                      disabled={(!isPreview && !allAnswered) || isSubmitting}
                       onClick={() => void handleSubmit()}
                     >
                       {isSubmitting ? <><CircularLoader size="sm" className="text-white" label="جارٍ إرسال الاختبار" /> جاري الإرسال...</> : "إنهاء الاختبار"}
@@ -586,7 +567,7 @@ export default function CourseQuizContent({
         <QuizResultModal
           result={pendingReviewResult}
           onBack={() => router.push(returnTo)}
-          onBackToCourse={() => router.push(`/student/courses/${encodeURIComponent(slug)}`)}
+          onBackToCourse={() => router.push(courseHref)}
           onReviewStages={() => router.push(returnTo)}
           onRetake={handleRetake}
         />
@@ -594,7 +575,7 @@ export default function CourseQuizContent({
         <QuizResultModal
           result={result}
           onBack={() => router.push(returnTo)}
-          onBackToCourse={() => router.push(`/student/courses/${encodeURIComponent(slug)}`)}
+          onBackToCourse={() => router.push(courseHref)}
           onReviewStages={() => router.push(returnTo)}
           onRetake={handleRetake}
         />

@@ -18,10 +18,10 @@ export default function OrganizationStatCard({
   compact?: boolean;
 }) {
   return (
-    <article className={`min-w-0 rounded-xl border border-[#d7e1de] bg-white shadow-[0_1px_2px_rgba(24,29,28,0.02)] ${compact ? "p-3" : "p-4"}`}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-[#454f4d]">{title}</h2>
-        <span className={`flex shrink-0 items-center justify-center text-[#25302e] ${iconBadgeClassName ?? `rounded-lg bg-[#dcefed] ${compact ? "size-8" : "size-9"}`}`}>
+    <article className={`min-w-0 rounded-3xl border border-[#E5EFED] bg-white shadow-xs ${compact ? "p-3" : "p-3 sm:p-5"}`}>
+      <div className="flex items-start justify-between gap-2 sm:items-center sm:gap-3">
+        <h2 className="min-w-0 break-words text-xs font-medium text-[#454f4d] sm:text-sm">{title}</h2>
+        <span className={`flex shrink-0 items-center justify-center ${iconBadgeClassName ?? `rounded-lg bg-[#dcefed] text-[#25302e] ${compact ? "size-8" : "size-9"}`}`}>
           {iconSrc ? <Image src={iconSrc} width={22} height={22} alt="" aria-hidden /> : <Icon size={19} strokeWidth={1.7} aria-hidden />}
         </span>
       </div>

@@ -11,7 +11,6 @@ import {
   UserRoundPlus,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import {
@@ -51,16 +50,16 @@ const quickActions = [
 
 function DashboardSkeleton() {
   return (
-    <div className="container max-w-[1440px] !px-5 py-8 lg:!px-14 xl:!px-20" aria-busy="true" aria-label="جارٍ تحميل لوحة الجهة">
+    <div className="min-w-0" aria-busy="true" aria-label="جارٍ تحميل لوحة الجهة">
       <div className="h-32 animate-pulse rounded-xl border border-[#d7e1de] bg-white" />
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
           <div key={index} className="h-[118px] animate-pulse rounded-xl border border-[#d7e1de] bg-white" />
         ))}
       </div>
       <div className="mt-8 h-7 w-40 animate-pulse rounded bg-[#e7efec]" />
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+        {Array.from({ length: 4 }, (_, index) => (
           <div key={index} className="h-[76px] animate-pulse rounded-xl border border-[#d7e1de] bg-white" />
         ))}
       </div>
@@ -70,7 +69,7 @@ function DashboardSkeleton() {
 
 function DashboardError({ state, onRetry }: { state: Extract<LoadState, { status: "error" }>; onRetry: () => void }) {
   return (
-    <section className="container max-w-[1440px] !px-5 py-12 lg:!px-14 xl:!px-20" dir="rtl" role="alert">
+    <section className="min-w-0" role="alert">
       <div className="mx-auto flex max-w-2xl flex-col items-center rounded-2xl border border-[#d7e1de] bg-white px-6 py-12 text-center shadow-sm">
         <span className="flex size-14 items-center justify-center rounded-full bg-[#e3f1ee] text-[#006b62]">
           {state.kind === "forbidden" ? <UsersRound aria-hidden /> : <Activity aria-hidden />}
@@ -95,8 +94,8 @@ function DashboardError({ state, onRetry }: { state: Extract<LoadState, { status
 
 function OrganizationDashboardStats({ data }: { data: OrganizationDashboardSummary }) {
   return (
-    <section aria-label="إحصائيات الجهة" className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <OrganizationStatCard title="البرامج المسجلة لدى الجهة" icon={BookOpen}>
+    <section aria-label="إحصائيات الجهة" className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <OrganizationStatCard title="البرامج المسجلة لدى الجهة" icon={BookOpen} iconBadgeClassName="size-10 rounded-2xl bg-sky-50 text-sky-600">
         {data.courses.length ? (
           <div className="space-y-2">
             {data.courses.map((course) => (
@@ -111,18 +110,18 @@ function OrganizationDashboardStats({ data }: { data: OrganizationDashboardSumma
         )}
       </OrganizationStatCard>
 
-      <OrganizationStatCard title="عدد المعلمين" icon={UsersRound}>
-        <p className="text-lg font-semibold">{data.teachers_count} معلم</p>
+      <OrganizationStatCard title="عدد المعلمين" icon={UsersRound} iconBadgeClassName="size-10 rounded-2xl bg-amber-50 text-amber-600">
+        <p className="text-xl font-bold">{data.teachers_count} معلم</p>
       </OrganizationStatCard>
 
-      <OrganizationStatCard title="عدد الطلاب" icon={Users}>
-        <p className="text-lg font-semibold">{data.students_count} طالب</p>
+      <OrganizationStatCard title="عدد الطلاب" icon={Users} iconBadgeClassName="size-10 rounded-2xl bg-[#E8F6F4] text-primary">
+        <p className="text-xl font-bold">{data.students_count} طالب</p>
       </OrganizationStatCard>
 
-      <OrganizationStatCard title="نسبة الإنجاز العامة" icon={Activity}>
-        <p className="mb-2 text-sm font-semibold text-[#006b62]">{data.overall_progress_percentage}%</p>
+      <OrganizationStatCard title="نسبة الإنجاز العامة" icon={Activity} iconBadgeClassName="size-10 rounded-2xl bg-emerald-50 text-emerald-600">
+        <p className="mb-3 text-xl font-bold"><bdi dir="ltr">{data.overall_progress_percentage}%</bdi></p>
         <div
-          className="h-2 overflow-hidden rounded-full bg-[#e1e7e4]"
+          className="flex h-2 overflow-hidden rounded-full bg-[#e1e7e4]"
           role="progressbar"
           aria-label="نسبة الإنجاز العامة"
           aria-valuemin={0}
@@ -138,20 +137,21 @@ function OrganizationDashboardStats({ data }: { data: OrganizationDashboardSumma
 
 function OrganizationWelcomeBanner({ hasTeachers, organizationName }: { hasTeachers: boolean; organizationName: string }) {
   return (
-    <section className="mt-6 flex flex-col items-start justify-between gap-5 rounded-xl border border-[#d7e1de] bg-white px-5 py-5 sm:flex-row sm:items-center sm:px-6 sm:py-6" dir="rtl">
+    <section className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-primary p-6 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:flex-row sm:items-center sm:p-7">
       <div className="min-w-0">
-        <span className="inline-flex rounded-full bg-[#dcefed] px-3 py-1 text-xs font-medium text-[#006b62]">
-          {hasTeachers ? "بوابة الجهة" : "حساب الجهة"}
-        </span>
-        <h1 className="mt-3 break-words text-xl font-bold text-[#181d1c] sm:text-2xl">
-          أهلًا بكم، {organizationName}
+        <p className="text-xs font-semibold text-white/90">مرحبًا بك في بوابة الجهة</p>
+        <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
+          أهلًا، <bdi>{organizationName}</bdi>
         </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#586260]">
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-white/90">
           تابعوا أداء المعلمين والطلاب ونسبة الإنجاز العامة في البرامج المسجلة من مكان واحد.
         </p>
       </div>
       {hasTeachers ? (
-        <ShortcutAction action="teacher" className="shrink-0" label="إضافة معلم" icon />
+        <Link href="/organization/teachers?action=add" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0F4C46] transition hover:bg-white/90">
+          <UserRoundPlus className="size-5" aria-hidden />
+          إضافة معلم
+        </Link>
       ) : null}
     </section>
   );
@@ -172,7 +172,7 @@ function ShortcutAction({
 }) {
   const content = (
     <>
-      {!icon ? <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#dcefed] text-[#25302e]">
+      {!icon ? <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#E8F6F4] text-primary">
         {action === "teacher" ? <UserRoundPlus size={20} strokeWidth={1.7} aria-hidden /> : null}
         {action === "student" ? <UsersRound size={20} strokeWidth={1.7} aria-hidden /> : null}
         {action === "corrections" ? <ClipboardCheck size={20} strokeWidth={1.7} aria-hidden /> : null}
@@ -194,12 +194,12 @@ function ShortcutAction({
           </span>
         ) : null}
       </span>
-      {icon ? <Image src="/user-add-01-white.svg" alt="" width={22} height={22} className="size-[22px] shrink-0" aria-hidden /> : null}
+      {icon ? <UserRoundPlus className="size-5 shrink-0" aria-hidden /> : null}
       {!icon ? <ArrowLeft className="size-4 shrink-0 text-[#53605d] transition-transform group-hover:-translate-x-1" aria-hidden /> : null}
     </>
   );
 
-  const actionClassName = `group flex items-center gap-3 rounded-xl border px-4 py-3 text-right transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007c70] ${icon ? "min-h-11 w-auto border-[#00655c] bg-[#00655c] text-white hover:bg-[#00574f]" : "min-h-[72px] w-full border-[#d2ddda] bg-white hover:border-[#99c4bd] hover:shadow-sm"} ${className}`;
+  const actionClassName = `group flex items-center gap-3 border px-4 py-3 text-start transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007c70] ${icon ? "min-h-11 w-auto rounded-xl border-[#00655c] bg-[#00655c] text-white hover:bg-[#00574f]" : "min-h-20 w-full rounded-2xl border-[#dcefed] bg-white shadow-xs hover:border-[#99c4bd] hover:shadow-sm"} ${className}`;
 
   if (action === "teacher") {
     return (
@@ -234,9 +234,9 @@ function ShortcutAction({
 
 function OrganizationQuickShortcuts({ pendingCorrections }: { pendingCorrections: number }) {
   return (
-    <section className="mt-7" dir="rtl">
+    <section className="mt-7">
       <h2 className="text-lg font-semibold text-[#181d1c]">اختصارات سريعة</h2>
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
         {quickActions.map((item) => (
           <ShortcutAction
             key={item.action}
@@ -252,7 +252,7 @@ function OrganizationQuickShortcuts({ pendingCorrections }: { pendingCorrections
 
 function OrganizationEmptyState() {
   return (
-    <section className="mt-7" dir="rtl">
+    <section className="mt-7">
       <h2 className="text-lg font-semibold text-[#181d1c]">اختصارات سريعة</h2>
       <div className="mt-4 flex flex-col items-center rounded-xl border border-[#d2ddda] bg-white px-5 py-6 text-center sm:px-8 sm:py-7">
         <span className="flex size-14 items-center justify-center rounded-full bg-[#dcefed] text-[#25302e]">
@@ -308,7 +308,7 @@ export default function OrganizationDashboardPage({ organizationName }: { organi
   const hasTeachers = state.data.teachers_count > 0;
 
   return (
-    <div className="container max-w-[1440px] !px-5 py-7 sm:py-8 lg:!px-14 xl:!px-20" dir="rtl">
+    <div className="min-w-0">
       <OrganizationWelcomeBanner hasTeachers={hasTeachers} organizationName={organizationName} />
       <OrganizationDashboardStats data={state.data} />
       {hasTeachers ? (

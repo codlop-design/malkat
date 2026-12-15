@@ -15,7 +15,7 @@ export default async function CourseStagePerformanceTaskPage({ params }: PagePro
   const { slug, contentId: contentIdParam } = await params;
   const user = await getServerUser();
   if (!user) redirect("/login");
-  if (user.user_type !== "student") redirect("/profile");
+  if (!["student", "organization", "instructor"].includes(user.user_type ?? "")) redirect("/profile");
 
   const contentId = Number(contentIdParam);
   if (!Number.isInteger(contentId) || contentId <= 0) notFound();

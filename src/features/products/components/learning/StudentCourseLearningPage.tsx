@@ -1,5 +1,6 @@
 "use client";
 
+import { useCoursePreview } from "./CoursePreview";
 import Link from "next/link";
 import {
   Award,
@@ -29,12 +30,13 @@ export default function StudentCourseLearningPage({
   course,
   stages,
 }: StudentCourseLearningData) {
+  const preview = useCoursePreview();
   const progress = safeProgress(course.progress_percentage);
   const finalExam = course.final_exam;
   const finalEvaluationPassed = finalExam?.is_passed === true;
   const finalEvaluationLocked = !finalExam || finalExam.is_locked;
   const finalEvaluationHref = finalExam?.has_quiz
-    ? `/student/courses/${encodeURIComponent(course.slug)}/final-assessment`
+    ? `/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}/final-assessment`
     : null;
 
   return (
@@ -49,7 +51,7 @@ export default function StudentCourseLearningPage({
           </Link>
           <ChevronLeft aria-hidden="true" className="size-3.5" />
           <Link
-            href="/profile?tab=programs"
+            href={preview === "teacher" ? "/teacher" : "/profile?tab=programs"}
             className="transition-colors hover:text-[#00655c]"
           >
             برامجي
@@ -231,6 +233,7 @@ function CourseStageCard({
   courseSlug: string;
   stage: CourseStage;
 }) {
+  const preview = useCoursePreview();
   const completed = stage.status === "completed";
   const locked = stage.status === "locked";
   const stageProgress = safeProgress(stage.progressPercentage);
@@ -314,7 +317,7 @@ function CourseStageCard({
           </span>
 
           <Link
-            href={`/student/courses/${encodeURIComponent(courseSlug)}/stages/${stage.id}#lesson-quizzes`}
+            href={`/${preview ?? "student"}/courses/${encodeURIComponent(courseSlug)}/stages/${stage.id}#lesson-quizzes`}
             className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border px-3 text-xs font-semibold transition-colors sm:self-center ${
               locked
                 ? "border-[#d7e0dc] bg-[#f5f8f6] text-[#86918d]"
@@ -324,7 +327,7 @@ function CourseStageCard({
             }`}
           >
             {locked ? <LockKeyhole className="size-3.5" /> : null}
-            {buttonLabel}
+            {preview ? "عرض المرحلة" : buttonLabel}
           </Link>
         </div>
       </div>

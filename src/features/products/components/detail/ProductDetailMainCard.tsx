@@ -140,7 +140,7 @@ export default function ProductDetailMainCard({
                 </div>
               ) : teacherCourseMode ? (
                 <div className="mt-6 hidden lg:block">
-                  <TeacherCourseActions mode={teacherCourseMode} />
+                  <TeacherCourseActions continueLearningHref={continueLearningHref} mode={teacherCourseMode} />
                 </div>
               ) : (
                 <div

@@ -39,9 +39,12 @@ export async function getOrganizationTeachers(
   return response.data;
 }
 
-export async function getOrganizationCourses(): Promise<OrganizationCourseListResponse> {
+export async function getOrganizationCourses(
+  signal?: AbortSignal,
+): Promise<OrganizationCourseListResponse> {
   const response = await apiClient.get<OrganizationCourseListResponse>(
     ORGANIZATION_API_ENDPOINTS.courses,
+    { signal },
   );
   return response.data;
 }

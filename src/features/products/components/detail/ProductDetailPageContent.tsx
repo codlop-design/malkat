@@ -23,6 +23,7 @@ type ProductDetailPageContentProps = {
   product: CatalogProduct;
   detail: ProductDetailMeta;
   related: CatalogProduct[];
+  courseEnrolled?: boolean;
   courseStages?: CourseStage[] | null;
 };
 
@@ -30,6 +31,7 @@ export default function ProductDetailPageContent({
   product,
   detail,
   related,
+  courseEnrolled = false,
   courseStages = null,
 }: ProductDetailPageContentProps) {
   const { category, data } = product;
@@ -121,11 +123,14 @@ export default function ProductDetailPageContent({
     isAuthReady &&
     isAuthenticated &&
     getUserRole(user) === "student" &&
-    liveDetail.isBought === true;
+    (courseEnrolled || liveDetail.isBought === true);
   const continueLearningHref = isEnrolledStudent
     ? `/student/courses/${encodeURIComponent(data.slug)}`
-    : undefined;
-  const hideCurriculum =
+    : isOrganization && courseEnrolled
+      ? `/organization/courses/${encodeURIComponent(data.slug)}`
+      : undefined;
+  const hideStages = showCourseStages && (!isAuthReady || isAuthenticated);
+  const hideCurriculum = hideStages ||
     hasLoadedCourseStagesWithLessons || hasFallbackCourseStages;
 
   return (
@@ -148,7 +153,7 @@ export default function ProductDetailPageContent({
           hideCurriculum={hideCurriculum}
         />
 
-        {showCourseStages && !isEnrolledStudent ? (
+        {showCourseStages && !hideStages ? (
           <Suspense fallback={null}>
             <CourseStagesSection
               slug={data.slug}
