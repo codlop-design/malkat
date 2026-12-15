@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import PageHeader from "@/src/components/PageHeader";
+import BookLoader from "@/src/components/BookLoader";
+import CircularLoader from "@/src/components/CircularLoader";
 import { Button } from "@/src/components/ui/button";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import {
@@ -29,6 +31,7 @@ type CourseQuizContentProps = {
   slug: string;
   lessonId: number;
   quizTarget?: "lesson" | "content" | "stageExam";
+  contentQuizId?: number;
   stageExamCategory?: StageExamCategory;
   courseTitle: string;
   isReview?: boolean;
@@ -86,6 +89,7 @@ export default function CourseQuizContent({
   slug,
   lessonId,
   quizTarget = "lesson",
+  contentQuizId,
   stageExamCategory: forcedStageExamCategory,
   courseTitle,
   isReview = false,
@@ -104,7 +108,7 @@ export default function CourseQuizContent({
 
   const { isAuthenticated, isAuthReady } = useAuth();
 
-  const quizCacheKey = `${slug}:${quizTarget}:${lessonId}:${stageExamCategory ?? "all"}`;
+  const quizCacheKey = `${slug}:${quizTarget}:${lessonId}:${contentQuizId ?? "default"}:${stageExamCategory ?? "all"}`;
   const hasServerReview =
     isReview && initialQuizLoad?.mode === "review" ? initialQuizLoad : null;
 
@@ -156,6 +160,7 @@ export default function CourseQuizContent({
         lessonId,
         quizTarget,
         quizTarget === "stageExam" ? stageExamCategory : undefined,
+        contentQuizId,
       );
 
       if (cancelled) return;
@@ -179,6 +184,7 @@ export default function CourseQuizContent({
     isAuthReady,
     lessonId,
     quizTarget,
+    contentQuizId,
     loadState.key,
     quizCacheKey,
     slug,
@@ -258,6 +264,7 @@ export default function CourseQuizContent({
       payload,
       quizTarget,
       quizTarget === "stageExam" ? stageExamCategory : undefined,
+      contentQuizId,
     );
     setIsSubmitting(false);
 
@@ -301,7 +308,9 @@ export default function CourseQuizContent({
         <div className="container" dir="rtl">
           <div className="rounded-2xl border border-[#E8E8E8] bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.05)] md:p-8">
             {!hasServerReview && (!isAuthReady || isQuizLoading) ? (
-              <p className="text-sm text-[#717171]">جاري تحميل الاختبار...</p>
+              <div className="flex min-h-40 items-center justify-center">
+                <BookLoader label="جارٍ تحميل الاختبار" />
+              </div>
             ) : !hasServerReview && !isAuthenticated ? (
               <div>
                 <p className="text-sm text-[#454545]">
@@ -562,7 +571,7 @@ export default function CourseQuizContent({
                       disabled={!allAnswered || isSubmitting}
                       onClick={() => void handleSubmit()}
                     >
-                      {isSubmitting ? "جاري الإرسال..." : "إنهاء الاختبار"}
+                      {isSubmitting ? <><CircularLoader size="sm" className="text-white" label="جارٍ إرسال الاختبار" /> جاري الإرسال...</> : "إنهاء الاختبار"}
                     </Button>
                   </div>
                 ) : null}

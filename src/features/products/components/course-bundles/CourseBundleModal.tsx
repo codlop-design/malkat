@@ -5,7 +5,6 @@ import {
   BookOpen,
   Calendar,
   GraduationCap,
-  Loader2,
   Star,
   UsersRound,
   X,
@@ -21,6 +20,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import BookLoader from "@/src/components/BookLoader";
 
 import AddToCartButton from "@/src/features/cart/components/AddToCartButton";
 import { buildCartPayload } from "@/src/features/cart/lib/buildCartPayload";
@@ -284,11 +284,7 @@ export default function CourseBundleModal({
                 <div className="min-h-0 bg-[#FAFAFA] p-5 sm:p-6 lg:p-8">
                   {isLoading ? (
                     <div className="flex min-h-[280px] items-center justify-center">
-                      <Loader2
-                        className="size-8 animate-spin text-primary"
-                        strokeWidth={1.8}
-                        aria-hidden
-                      />
+                      <BookLoader label="جارٍ تحميل البرامج" />
                     </div>
                   ) : courses.length > 0 ? (
                     <div className="-mx-5 overflow-x-auto overflow-y-hidden px-5 pb-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 [scrollbar-color:#008075_#E7ECEB] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-primary/75 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#E7ECEB]">
@@ -406,7 +402,7 @@ function BundleCourseItem({
               aria-label="جاري التحقق من حالة المنتج"
               aria-busy="true"
             >
-              <Loader2 className="size-5 animate-spin" strokeWidth={1.8} />
+              <BookLoader size="xs" tone="inverse" showLabel={false} label="جارٍ التحقق من حالة البرنامج" />
             </button>
           ) : !shouldHideUnverifiedDirectJoin ? (
             <AddToCartButton

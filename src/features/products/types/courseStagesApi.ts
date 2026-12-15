@@ -26,6 +26,14 @@ export interface CourseStageExamApi {
   feedback?: string | null;
 }
 
+export interface CourseStageContentExamApi extends CourseStageExamApi {
+  position?: number;
+}
+
+export type CourseStageItemApi =
+  | ({ kind: "lesson"; position?: number } & CourseStageLessonApi)
+  | ({ kind: "exam"; position?: number } & CourseStageContentExamApi);
+
 export interface CourseStageApi {
   id: number;
   title: string;
@@ -44,6 +52,9 @@ export interface CourseStageApi {
   exam?: CourseStageExamApi | null;
   stage_exam?: CourseStageExamApi | null;
   stage_exams?: CourseStageExamApi[];
+  /** Ordered mixture of lessons and standalone quizzes (V2). */
+  items?: CourseStageItemApi[];
+  exams?: CourseStageContentExamApi[];
 }
 
 export interface StudentCourseStagesSummaryApi {
@@ -173,7 +184,7 @@ export interface CourseQuizSnapshotItemApi {
   text_answer?: string | null;
   file?: string | null;
   admin_comment?: string | null;
-  answers: CourseQuizSnapshotAnswerApi[];
+  answers?: CourseQuizSnapshotAnswerApi[] | null;
 }
 
 export interface CourseQuizSnapshotPayload extends CourseQuizAttemptApi {
@@ -229,13 +240,19 @@ export interface CourseLessonCompletionApiResponse {
 export interface CourseCertificateApi {
   course_name: string;
   user_name: string;
+  certificate_number?: string | null;
+  score?: number | null;
+  grade?: string | null;
   issued_at: string;
-  logo: string;
+  issued_at_hijri?: string | null;
+  logo?: string | null;
 }
 
 export interface CourseCertificateApiResponse {
   success?: boolean;
   message?: string;
-  earned?: boolean;
-  certificate?: CourseCertificateApi | null;
+  data?: {
+    earned?: boolean;
+    certificate?: CourseCertificateApi | null;
+  } | null;
 }

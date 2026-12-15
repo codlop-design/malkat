@@ -1,21 +1,24 @@
 "use client";
 import { LayoutDashboard } from "lucide-react";
 import { useState } from "react";
+import BookLoader from "@/src/components/BookLoader";
 import { getProfileNavigation, type ProfileTabId } from "./profileNavigation";
 type Props = {
   activeTab: ProfileTabId;
   isTeacher?: boolean;
+  isStudent?: boolean;
   onTabClick: (id: ProfileTabId) => void;
   onLogout: () => Promise<void>;
 };
 export default function ProfileSidebar({
   activeTab,
   isTeacher = false,
+  isStudent = false,
   onTabClick,
   onLogout,
 }: Props) {
   const [pending, setPending] = useState(false);
-  const items = getProfileNavigation(isTeacher);
+  const items = getProfileNavigation(isTeacher, isStudent);
 
   return <aside className="profile-sidebar">
     <nav aria-label="أقسام الحساب" className="profile-navigation">
@@ -35,7 +38,7 @@ export default function ProfileSidebar({
     </nav>
     <button type="button" disabled={pending} className="profile-logout" onClick={async () => { setPending(true); try { await onLogout(); } finally { setPending(false); } }}>
       <span className="profile-navigation-icon"><img src="/profile/logout.svg" alt="" /></span>
-      {pending ? "جارٍ تسجيل الخروج…" : "تسجيل الخروج"}
+      {pending ? <><BookLoader size="xs" label="جارٍ تسجيل الخروج" showLabel={false} /><span>جارٍ تسجيل الخروج…</span></> : "تسجيل الخروج"}
     </button>
   </aside>;
 }

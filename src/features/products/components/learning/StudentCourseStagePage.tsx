@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import BookLoader from "@/src/components/BookLoader";
+import LoadingDots from "@/src/components/LoadingDots";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -202,15 +204,15 @@ export default function StudentCourseStagePage({
               <StageSectionLink
                 onClick={() => setActiveSection("tasks")}
                 icon="quiz"
-                title={`2. المهام الأدائية (${isStageQuizLoading ? "…" : performanceTasks.length ? 1 : 0})`}
-                value={isStageQuizLoading ? "…" : stageExamStatus ?? `${performanceTasks.length && stageExamPassed ? 1 : 0}/${performanceTasks.length ? 1 : 0}`}
+                title={`2. المهام الأدائية${isStageQuizLoading ? "" : ` (${performanceTasks.length ? 1 : 0})`}`}
+                value={isStageQuizLoading ? <LoadingDots label="جارٍ تحميل عدد المهام الأدائية" /> : stageExamStatus ?? `${performanceTasks.length && stageExamPassed ? 1 : 0}/${performanceTasks.length ? 1 : 0}`}
                 active={activeSection === "tasks"}
               />
               <StageSectionLink
                 onClick={() => setActiveSection("assessments")}
                 icon="assessment"
-                title={`3. التقويمات (${isStageQuizLoading ? "…" : stageAssessments.length ? 1 : 0})`}
-                value={isStageQuizLoading ? "…" : stageExamStatus ?? `${stageAssessments.length && stageExamPassed ? 1 : 0}/${stageAssessments.length ? 1 : 0}`}
+                title={`3. التقويمات${isStageQuizLoading ? "" : ` (${stageAssessments.length ? 1 : 0})`}`}
+                value={isStageQuizLoading ? <LoadingDots label="جارٍ تحميل عدد التقويمات" /> : stageExamStatus ?? `${stageAssessments.length && stageExamPassed ? 1 : 0}/${stageAssessments.length ? 1 : 0}`}
                 active={activeSection === "assessments"}
               />
             </nav>
@@ -220,20 +222,28 @@ export default function StudentCourseStagePage({
             {activeSection === "content" ? (
               <section id="lesson-list" aria-labelledby="lesson-list-title" className="scroll-mt-24">
                 <h2 id="lesson-list-title" className="sr-only">محتوى المرحلة</h2>
-              {stage.lessons.length ? (
+              {stage.contentItems.length ? (
                 <ul className="flex flex-col gap-4">
-                  {stage.lessons.map((lesson) => (
+                  {stage.contentItems.map((item) => item.kind === "lesson" ? (
                     <LessonCard
-                      key={lesson.id}
+                      key={`lesson-${item.lesson.id}`}
                       courseSlug={course.slug}
                       courseTitle={course.title}
                       stage={stage}
-                      lesson={lesson}
-                      quizHref={`${courseLessonPerformanceTaskHref(course.slug, lesson.id)}?${new URLSearchParams({
+                      lesson={item.lesson}
+                      quizHref={`${courseLessonPerformanceTaskHref(course.slug, item.lesson.id)}?${new URLSearchParams({
                         stage: stage.title,
                         returnTo: lessonQuizReturn,
-                        ...(lesson.isPassed ? { review: "1" } : {}),
+                        ...(item.lesson.isPassed ? { review: "1" } : {}),
                       }).toString()}`}
+                    />
+                  ) : (
+                    <StandaloneStageQuizCard
+                      key={`exam-${item.exam.id}`}
+                      courseSlug={course.slug}
+                      stage={stage}
+                      exam={item.exam}
+                      returnTo={stageHref}
                     />
                   ))}
                 </ul>
@@ -278,7 +288,7 @@ export default function StudentCourseStagePage({
                 </div>
               ) : (
                   <p className="rounded-xl border border-[#cbd8d4] bg-white p-4 text-xs text-[#69726f]">
-                  {isStageQuizLoading ? "جاري تحميل مهام المرحلة..." : "لا توجد مهام أدائية منشورة في هذه المرحلة."}
+                  {isStageQuizLoading ? <BookLoader size="sm" label="جارٍ تحميل مهام المرحلة" /> : "لا توجد مهام أدائية منشورة في هذه المرحلة."}
                 </p>
               )}
             </section> : null}
@@ -320,7 +330,7 @@ export default function StudentCourseStagePage({
                 </div>
               ) : (
                 <p className="rounded-xl border border-[#cbd8d4] bg-white p-4 text-xs text-[#69726f]">
-                  {isStageQuizLoading ? "جاري تحميل تقويمات المرحلة..." : "لا توجد تقويمات منشورة لهذه المرحلة."}
+                  {isStageQuizLoading ? <BookLoader size="sm" label="جارٍ تحميل تقويمات المرحلة" /> : "لا توجد تقويمات منشورة لهذه المرحلة."}
                 </p>
               )}
             </section> : null}
@@ -341,7 +351,7 @@ function StageSectionLink({
   onClick: () => void;
   icon: "content" | "quiz" | "assessment";
   title: string;
-  value: string;
+  value: React.ReactNode;
   active?: boolean;
 }) {
   const Icon = icon === "content" ? BookOpen : icon === "quiz" ? FileText : ClipboardCheck;
@@ -421,6 +431,51 @@ function LessonCard({
       </div>
 
       <span className="sr-only">المساق: {courseTitle}</span>
+    </li>
+  );
+}
+
+function StandaloneStageQuizCard({
+  courseSlug,
+  stage,
+  exam,
+  returnTo,
+}: {
+  courseSlug: string;
+  stage: CourseStage;
+  exam: CourseStage["contentExams"][number];
+  returnTo: string;
+}) {
+  const statusLabel = exam.statusLabel ?? (exam.needsReview ? "قيد المراجعة" : exam.isPassed ? "مكتمل" : exam.isLocked ? "مقفل" : "غير مكتمل");
+  const href = `/products/courses/${encodeURIComponent(courseSlug)}/assessments/${stage.id}?${new URLSearchParams({
+    kind: "content",
+    quizId: String(exam.id),
+    stage: stage.title,
+    returnTo,
+    ...(exam.isPassed ? { review: "1" } : {}),
+  }).toString()}`;
+
+  return (
+    <li className="flex flex-col gap-3 rounded-xl border border-[#cbd8d4] bg-white p-3 sm:min-h-[120px] sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-4">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#e6f4f0] text-[#00655c]">
+        {exam.isPassed ? <Check aria-hidden="true" className="size-[18px]" /> : <ClipboardCheck aria-hidden="true" className="size-[18px]" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="mb-1 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-medium text-[#62716c]">اختبار مستقل</span>
+          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${exam.isPassed ? "bg-[#d6f4e7] text-[#087c55]" : "bg-[#edf2ef] text-[#66716d]"}`}>
+            {statusLabel}
+          </span>
+        </div>
+        <h3 className="break-words text-sm font-semibold leading-6 text-[#202724]">{exam.title}</h3>
+        <p className="mt-0.5 text-[11px] leading-5 text-[#69726f]">اختبار منشور ضمن محتوى المرحلة دون درس مرتبط به.</p>
+      </div>
+      {exam.isLocked ? <LockedAction /> : (
+        <Link href={href} className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#087c6b] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#00655c]">
+          <ClipboardCheck aria-hidden="true" className="size-3.5" />
+          {exam.isPassed ? "مراجعة الاختبار" : exam.needsReview ? "قيد المراجعة" : "ابدأ الاختبار"}
+        </Link>
+      )}
     </li>
   );
 }

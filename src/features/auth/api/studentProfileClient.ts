@@ -21,6 +21,11 @@ export type StudentCertificate = {
   certificate_number: string | null;
   issued_at: string | null;
   issued_at_hijri: string | null;
+  score: number | null;
+  grade: string | null;
+  progress_percentage: number;
+  completed_stages: number;
+  total_stages: number;
   current_stage: string | null;
 };
 export type StudentAssessment = {
@@ -49,6 +54,7 @@ async function getStudentPage<T>(path: string, page: number, signal?: AbortSigna
 }
 export const getStudentCertificates = (page: number, signal?: AbortSignal) =>
   getStudentPage<StudentCertificate>(AUTH_API_ENDPOINTS.studentCertificates, page, signal);
+
 export const getStudentAssessments = (page: number, signal?: AbortSignal) =>
   getStudentPage<StudentAssessment>(AUTH_API_ENDPOINTS.studentAssessments, page, signal);
 

@@ -8,13 +8,13 @@ import {
   BookOpen,
   ClipboardCheck,
   LayoutDashboard,
-  Loader2,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
+import BookLoader from "@/src/components/BookLoader";
 import type { TeacherDashboardSummary } from "@/src/features/teacher/types";
 import { apiClient } from "@/src/lib/apiClient";
 import { cn } from "@/src/lib/utils";
@@ -54,7 +54,7 @@ export default function TeacherProfileTab() {
   if (isLoading) {
     return (
       <div className="flex min-h-[260px] items-center justify-center rounded-3xl border border-[#E5EFED] bg-white">
-        <Loader2 className="size-7 animate-spin text-primary" aria-hidden />
+        <BookLoader label="جارٍ تحميل الملف التعريفي" />
       </div>
     );
   }

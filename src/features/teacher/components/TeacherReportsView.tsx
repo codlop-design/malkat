@@ -7,7 +7,6 @@ import {
   BarChart3,
   ClipboardCheck,
   Clock,
-  Loader2,
   RotateCcw,
   TrendingUp,
   Users,
@@ -15,6 +14,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import BookLoader from "@/src/components/BookLoader";
 
 import { fetchTeacherReports } from "@/src/features/teacher/api/reportsClient";
 import {
@@ -166,7 +166,7 @@ export default function TeacherReportsView({
             className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-bold text-white transition hover:bg-primary/90 disabled:opacity-60"
           >
             {isLoading ? (
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              <BookLoader size="xs" showLabel={false} tone="inverse" label="جارٍ تطبيق التصفية" />
             ) : null}
             <span>تطبيق</span>
           </button>

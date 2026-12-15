@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Loader2, ShoppingBag, X } from "lucide-react";
+import { ArrowLeft, ShoppingBag, X } from "lucide-react";
 
+import BookLoader from "@/src/components/BookLoader";
 import { Button } from "@/src/components/ui/button";
 import {
   Drawer,
@@ -42,25 +43,21 @@ const SideCart = ({ isLoading = false }: SideCartProps) => {
     <Drawer direction="left" open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
         <Button
-          className="relative h-10 gap-2 rounded-full border-primary/30 bg-[#E8F6F4]/60 px-3.5 text-primary shadow-xs transition-all hover:border-primary/60 hover:bg-[#E8F6F4] hover:text-primary sm:px-4"
+          className="relative size-9 shrink-0 gap-0 rounded-full border-primary/30 bg-[#E8F6F4]/60 p-0 text-primary shadow-xs transition-all hover:border-primary/60 hover:bg-[#E8F6F4] hover:text-primary sm:h-[46px] sm:w-auto sm:gap-2 sm:px-4"
           variant="outline"
           aria-busy={showSkeleton}
           aria-label={itemCount > 0 ? `السلة (${itemCount})` : "السلة"}
         >
           {showSkeleton ? (
-            <Loader2
-              className="size-[18px] animate-spin text-primary"
-              strokeWidth={1.8}
-              aria-hidden
-            />
+            <BookLoader size="xs" label="جارٍ تحميل السلة" showLabel={false} />
           ) : (
             <svg
-              width="20"
-              height="20"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="size-[18px]"
+              className="size-4 sm:size-[18px]"
               aria-hidden
             >
               <path
@@ -76,7 +73,7 @@ const SideCart = ({ isLoading = false }: SideCartProps) => {
               />
             </svg>
           )}
-          <span className="text-sm font-semibold">السلة</span>
+          <span className="hidden text-sm font-semibold sm:inline">السلة</span>
           <AnimatePresence mode="popLayout" initial={false}>
             {itemCount > 0 ? (
               <motion.span
@@ -85,7 +82,7 @@ const SideCart = ({ isLoading = false }: SideCartProps) => {
                 animate={{ scale: 1, opacity: 1 }}
                 exit={shouldReduceMotion ? undefined : { scale: 0.6, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 450, damping: 24 }}
-                className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white"
+                className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white sm:static sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-[11px]"
               >
                 {itemCount > 99 ? "99+" : itemCount}
               </motion.span>

@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { BadgePlus, Loader2 } from "lucide-react";
+import { BadgePlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/src/components/ui/button";
+import CircularLoader from "@/src/components/CircularLoader";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { placeFreeOrder } from "@/src/features/cart/api/placeFreeOrderClient";
 import { useCart } from "@/src/features/cart/context/CartProvider";
@@ -84,7 +85,7 @@ export default function AddToCartButton({
 
   const isLoading = isPending || forceLoading;
   const icon = isLoading ? (
-    <Loader2 className="animate-spin" width={iconSize} height={iconSize} />
+    <CircularLoader size="sm" />
   ) : isFree ? (
     <BadgePlus width={iconSize} height={iconSize} strokeWidth={2.15} />
   ) : (

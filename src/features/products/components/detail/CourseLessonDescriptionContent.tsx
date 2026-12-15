@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import PageHeader from "@/src/components/PageHeader";
+import BookLoader from "@/src/components/BookLoader";
 import { Button } from "@/src/components/ui/button";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { getCourseLessonDescriptionClient } from "@/src/features/products/api/getCourseLessonDescriptionClient";
@@ -83,7 +84,9 @@ export default function CourseLessonDescriptionContent({
         <div className="container" dir="rtl">
           <div className="rounded-2xl border border-[#E8E8E8] bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.05)] md:p-8">
             {!isAuthReady || isLoading ? (
-              <p className="text-sm text-[#717171]">جاري تحميل المحتوى...</p>
+              <div className="flex min-h-40 items-center justify-center">
+                <BookLoader label="جارٍ تحميل محتوى الدرس" />
+              </div>
             ) : !isAuthenticated ? (
               <div>
                 <p className="text-sm text-[#454545]">

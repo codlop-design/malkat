@@ -7,6 +7,7 @@ import {
 import AddToCartButton from "@/src/features/cart/components/AddToCartButton";
 import type { AddToCartPayload } from "@/src/features/cart/types/cart-types";
 import ProductCategoryInfo from "@/src/features/products/components/detail/ProductCategoryInfo";
+import ContinueLearningButton from "@/src/features/products/components/detail/ContinueLearningButton";
 import ProductInterestButton from "@/src/features/products/components/detail/ProductInterestButton";
 import ProductDetailMedia from "@/src/features/products/components/detail/ProductDetailMedia";
 import StarRating from "@/src/features/products/components/detail/StarRating";
@@ -18,6 +19,7 @@ type ProductDetailMainCardProps = {
   detail: ProductDetailMeta;
   cartPayload: AddToCartPayload;
   showAddToCart: boolean;
+  continueLearningHref?: string;
   rating: number;
   reviewCount: number;
 };
@@ -27,6 +29,7 @@ export default function ProductDetailMainCard({
   detail,
   cartPayload,
   showAddToCart,
+  continueLearningHref,
   rating,
   reviewCount,
 }: ProductDetailMainCardProps) {
@@ -46,6 +49,7 @@ export default function ProductDetailMainCard({
               slug={data.slug}
               cartPayload={cartPayload}
               showAddToCart={showAddToCart}
+              continueLearningHref={continueLearningHref}
             />
           </div>
         ) : null}
@@ -119,11 +123,20 @@ export default function ProductDetailMainCard({
             {category === "courses" ? (
               <div
                 className={`mt-6 hidden gap-3 lg:grid ${
-                  showAddToCart ? "grid-cols-2" : "grid-cols-1"
+                  continueLearningHref || showAddToCart ? "grid-cols-2" : "grid-cols-1"
                 }`}
               >
-                <ProductInterestButton className="h-12 rounded-xl" />
-                {showAddToCart ? (
+                {continueLearningHref ? (
+                  <ContinueLearningButton
+                    href={continueLearningHref}
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+                  />
+                ) : (
+                  <ProductInterestButton className="h-12 rounded-xl" />
+                )}
+                {continueLearningHref ? (
+                  <ProductInterestButton className="h-12 rounded-xl" />
+                ) : showAddToCart ? (
                   <AddToCartButton
                     payload={cartPayload}
                     label={CART_LABEL[category]}

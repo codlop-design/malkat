@@ -57,12 +57,6 @@ export default function QuizResultModal({
   const reviewDescription = manualReviewTypes.length
     ? `ستظهر النتيجة النهائية بعد مراجعة المعلم لـ ${manualReviewTypes.join("، ")}.`
     : "ستظهر النتيجة النهائية فور انتهاء المعلم من مراجعة إجاباتك.";
-  const incorrectQuestions = result.submittedQuestions.filter((question) =>
-    question.type === "choice" &&
-    question.answers.some((answer) => answer.isSelected) &&
-    !question.answers.some((answer) => answer.isSelected && answer.isCorrect),
-  );
-
   return (
     <div className={needsReview
       ? "mx-auto flex min-h-[55vh] w-full max-w-5xl items-center justify-center px-4 py-10 md:px-8 md:py-14"
@@ -78,7 +72,7 @@ export default function QuizResultModal({
         {needsReview ? (
           <>
             <div className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#ffe8c2] text-[#522e00]">
-              <Hourglass aria-hidden="true" className="size-10 animate-spin" strokeWidth={2} />
+              <Hourglass aria-hidden="true" className="size-10" strokeWidth={2} />
             </div>
             <span className="rounded-full bg-[#ffe8c2] px-3 py-1 text-sm font-semibold text-[#522e00]">
               قيد المراجعة من المعلم
@@ -175,24 +169,6 @@ export default function QuizResultModal({
                 <span>الإجابات الصحيحة: {result.correctAnswers} من {result.totalQuestions} سؤالاً</span>
               </div>
             </div>
-
-            {incorrectQuestions.length > 0 ? (
-              <div className="w-full">
-                <h3 className="mb-3 text-right text-base font-semibold text-[#181d1c]">
-                  أسئلة يُنصح بمراجعتها قبل المحاولة القادمة:
-                </h3>
-                <ul className="grid w-full gap-3 sm:grid-cols-2">
-                  {incorrectQuestions.slice(0, 4).map((question) => (
-                    <li key={question.id} className="flex items-center justify-between gap-4 rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] p-4">
-                      <span className="text-sm font-semibold text-[#181d1c]">{question.text}</span>
-                      <button type="button" className="shrink-0 text-sm font-semibold text-[#00655c]" onClick={onReviewStages}>
-                        مراجعة
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
 
             <div className="flex w-full flex-wrap items-center justify-start gap-3 border-t border-[#e5ece9] pt-4">
               <button type="button" className="rounded-xl px-4 py-3 text-sm font-semibold text-[#00655c]" onClick={onBackToCourse}>

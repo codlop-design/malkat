@@ -5,6 +5,7 @@ import { FileText, Image as ImageIcon, Mic, Pause, Play, RotateCcw, Square, Vide
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/src/components/ui/button";
+import CircularLoader from "@/src/components/CircularLoader";
 import type {
   CourseQuizAttempt,
   CourseQuizQuestion,
@@ -43,11 +44,13 @@ export function AudioRecorder({
   questionId,
   file,
   maxKilobytes,
+  externalError,
   onFileChange,
 }: {
   questionId: number;
   file: File | undefined;
   maxKilobytes: number;
+  externalError?: string | null;
   onFileChange: (file: File | null) => void;
 }) {
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -134,6 +137,9 @@ export function AudioRecorder({
 
   function clearRecording() {
     audioRef.current?.pause();
+    if (playbackUrlRef.current) URL.revokeObjectURL(playbackUrlRef.current);
+    playbackUrlRef.current = null;
+    if (audioRef.current) audioRef.current.removeAttribute("src");
     setIsPlaying(false);
     setElapsedSeconds(0);
     setError(null);
@@ -180,15 +186,12 @@ export function AudioRecorder({
           </Button>
         ) : file ? (
           <>
-            <Button type="button" variant="outline" className="h-9 gap-1.5 rounded-full bg-white px-4" onClick={clearRecording}>
-              <RotateCcw aria-hidden="true" className="size-3.5" /> إعادة التسجيل
-            </Button>
             <Button type="button" className="h-9 gap-1.5 rounded-full px-4" onClick={() => void togglePlayback()}>
               {isPlaying ? <Pause aria-hidden="true" className="size-3.5" /> : <Play aria-hidden="true" className="size-3.5" />}
-              {isPlaying ? "إيقاف التشغيل" : "تشغيل للمراجعة"}
+              {isPlaying ? "إيقاف الاستماع" : "استمع للإجابة"}
             </Button>
-            <Button type="button" className="h-9 gap-1.5 rounded-full bg-[#bf1b22] px-4 text-white hover:bg-[#a4161c]" onClick={() => { clearRecording(); void startRecording(); }}>
-              <Mic aria-hidden="true" className="size-3.5" /> تسجيل جديد
+            <Button type="button" className="h-9 gap-1.5 rounded-full bg-[#bf1b22] px-5 text-white hover:bg-[#a4161c]" onClick={() => { clearRecording(); void startRecording(); }}>
+              <RotateCcw aria-hidden="true" className="size-3.5" /> إعادة التسجيل
             </Button>
           </>
         ) : (
@@ -198,8 +201,8 @@ export function AudioRecorder({
         )}
       </div>
       <audio ref={audioRef} onEnded={() => setIsPlaying(false)} onPause={() => setIsPlaying(false)} className="sr-only" />
-      {file ? <p className="mt-2 text-xs text-[#53625d]">التسجيل جاهز للإرسال · {file.name}</p> : null}
-      {error ? <p role="alert" className="mt-3 text-xs font-medium text-[#a42323]">{error}</p> : null}
+      {file ? <p className="mt-2 text-xs font-medium text-[#53625d]">التسجيل جاهز للإرسال</p> : null}
+      {error || externalError ? <p role="alert" className="mt-3 text-xs font-medium text-[#a42323]">{error || externalError}</p> : null}
     </div>
   );
 }
@@ -407,7 +410,7 @@ export default function CoursePerformanceTaskView({
           {submitError ? <p role="alert" className="mt-4 rounded-lg bg-[#fff0ee] p-3 text-sm text-[#8f2424]">{submitError}</p> : null}
           <div className="mt-5 flex justify-start border-t border-[#e5ece9] pt-4">
             <Button type="button" className="h-12 min-w-52 px-7" disabled={!canSubmit || isSubmitting} onClick={onSubmit}>
-              {isSubmitting ? "جاري الإرسال..." : attempt?.status === "rejected" ? "تعديل وإعادة التسليم" : "إرسال المهمة"}
+              {isSubmitting ? <><CircularLoader size="sm" className="text-white" label="جارٍ إرسال المهمة" /> جاري الإرسال...</> : attempt?.status === "rejected" ? "تعديل وإعادة التسليم" : "إرسال المهمة"}
             </Button>
           </div>
         </section>

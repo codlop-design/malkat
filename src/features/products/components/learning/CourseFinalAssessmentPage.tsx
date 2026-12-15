@@ -15,23 +15,20 @@ import {
   Flag,
   LockKeyhole,
   WifiOff,
-  X,
 } from "lucide-react";
 
 import PageHeader from "@/src/components/PageHeader";
+import BookLoader from "@/src/components/BookLoader";
 import { Button } from "@/src/components/ui/button";
 import {
   getCourseQuizClient,
   submitCourseQuizClient,
   type CourseQuizAnswerPayload,
 } from "@/src/features/products/api/getCourseQuizClient";
-import { getCourseCertificateClient } from "@/src/features/products/api/getCourseCertificateClient";
-import CourseCertificateView, { printCourseCertificate } from "@/src/features/products/components/detail/CourseCertificateView";
 import { AudioRecorder } from "@/src/features/products/components/quiz/CoursePerformanceTaskView";
 import type {
   CourseQuizLoadResult,
   CourseQuizSubmitResult,
-  CourseCertificate,
   CourseQuizQuestion,
   CourseStage,
 } from "@/src/features/products/data/courseStages";
@@ -64,8 +61,6 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [certificate, setCertificate] = useState<CourseCertificate | null>(null);
-  const [certificateOpen, setCertificateOpen] = useState(false);
   const [uploadErrors, setUploadErrors] = useState<Record<number, string>>({});
   const [online, setOnline] = useState(true);
 
@@ -140,10 +135,6 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
           submittedQuestions: result.review.questions,
         });
         setMode("result");
-        if (result.review.passed) {
-          const certificateResult = await getCourseCertificateClient(slug);
-          if (!cancelled && certificateResult?.earned) setCertificate(certificateResult.certificate);
-        }
       } else {
         setMode("intro");
       }
@@ -186,10 +177,6 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
       setSubmitResult(result);
       setMode("result");
       setConfirmSubmit(false);
-      if (result.passed) {
-        const certificateResult = await getCourseCertificateClient(slug);
-        if (certificateResult?.earned) setCertificate(certificateResult.certificate);
-      }
     } catch {
       setLoadError(true);
     } finally {
@@ -235,7 +222,7 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
         title="التقويم النهائي الشامل"
         breadcrumbs={[{ label: "برامجي", href: "/profile?tab=programs" }, { label: title, href: courseHref }, { label: "التقويم النهائي الشامل" }]}
       />
-      <main className="container mx-auto max-w-[1320px] px-4 py-8 sm:px-7 xl:px-10">
+      <main className="container mx-auto max-w-[1320px] px-4 pb-8 pt-12 sm:px-7 sm:pt-14 xl:px-10">
         <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#d8e0dd] bg-white px-4 py-3 text-sm">
           <span className="truncate text-[#64716d]">{title}</span>
           <Link href={courseHref} className="shrink-0 font-semibold text-[#00655c] hover:underline">العودة للمساق</Link>
@@ -243,13 +230,12 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
 
         {visibleMode === "loading" ? (
           <section className="rounded-2xl border border-[#d8e0dd] bg-white p-10 text-center" aria-live="polite">
-            <span className="mx-auto block size-10 animate-spin rounded-full border-4 border-[#dce8e3] border-t-[#087c6b]" />
-            <p className="mt-4 text-sm text-[#64716d]">جارٍ تحميل التقويم النهائي…</p>
+            <BookLoader label="جارٍ تحميل التقويم النهائي" />
           </section>
         ) : null}
 
         {visibleMode === "pending" ? (
-          <StatusCard icon={<Clock3 className="size-7 animate-pulse" />} tone="pending" title="تم تسليم التقويم النهائي، وهو قيد المراجعة" message={finalExam?.feedback || "ستظهر النتيجة النهائية بعد انتهاء المعلم من مراجعة إجاباتك."} courseHref={courseHref} />
+          <StatusCard icon={<Clock3 className="size-7" />} tone="pending" title="تم تسليم التقويم النهائي، وهو قيد المراجعة" message={finalExam?.feedback || "ستظهر النتيجة النهائية بعد انتهاء المعلم من مراجعة إجاباتك."} certificateHref={`/student/certificates/${encodeURIComponent(slug)}`} certificateActionLabel="عرض حالة المراجعة" showCertificateAction courseHref={courseHref} />
         ) : null}
 
         {visibleMode === "result" ? (
@@ -260,8 +246,9 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
             message={submitResult?.attempt?.feedback || finalExam?.feedback || (submitResult?.passed || isPreviouslyPassed ? "تم اعتماد اجتيازك للمساق." : finalExam?.status_label || "تعذر تحميل تفاصيل النتيجة من الخادم.")}
             score={submitResult?.score}
             passing={submitResult?.passingPercentage ?? exam?.passingPercentage}
-            hasCertificate={Boolean(certificate)}
-            onViewCertificate={() => setCertificateOpen(true)}
+            showCertificateAction={Boolean(submitResult?.attempt?.needsReview || isPending || ((submitResult?.passed || isPreviouslyPassed) && !submitResult?.attempt?.needsReview))}
+            certificateHref={`/student/certificates/${encodeURIComponent(slug)}`}
+            certificateActionLabel={submitResult?.attempt?.needsReview || isPending ? "عرض حالة المراجعة" : "عرض حالة الشهادة"}
             courseHref={courseHref}
           />
         ) : null}
@@ -283,9 +270,8 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                   <h1 className="mt-1 text-xl font-bold text-[#181d1c] sm:text-2xl">{exam.title} · {title}</h1>
                 </div>
               </div>
-              <div className="mt-7 grid gap-3 sm:grid-cols-3">
+              <div className="mt-7 grid gap-3 sm:grid-cols-2">
                 <StatCard value={String(exam.totalQuestions)} label="سؤالاً شاملاً" />
-                <StatCard value="غير محددة" label="المدة المحددة" />
                 <StatCard value={`${exam.passingPercentage}%`} label="درجة الاجتياز" />
               </div>
               <div className="mt-5 rounded-xl border border-[#d8e0dd] bg-[#f5f8f6] p-5">
@@ -327,7 +313,7 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                   {question.type === "choice" ? (
                     <fieldset className="mt-5 space-y-3"><legend className="sr-only">اختيارات السؤال</legend>{question.answers.map((answer) => <label key={answer.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${answers.choices[question.id] === answer.id ? "border-[#087c6b] bg-[#eff7f3]" : "border-[#d8e0dd]"}`}><input type="radio" name={`question-${question.id}`} checked={answers.choices[question.id] === answer.id} onChange={() => updateAnswer("choices", question.id, answer.id)} className="accent-[#087c6b]" /><span>{answer.text}</span>{answer.image ? <img src={answer.image} alt="" className="size-12 rounded object-cover" /> : null}</label>)}</fieldset>
                   ) : question.type === "image" || question.type === "audio" || question.type === "video" || question.type === "file" ? (
-                    <div className="mt-5">{question.type === "audio" ? <AudioRecorder questionId={question.id} file={answers.files[question.id]} maxKilobytes={question.upload?.maxKilobytes ?? 51200} onFileChange={(file) => handleFileChange(question, file)} /> : <label className="block rounded-xl border border-dashed border-[#9fbdb2] bg-[#f5f8f6] p-5 text-sm"><span className="mb-3 block font-semibold text-[#00655c]">{question.studentHint || "ارفع ملف الإجابة"}</span><input type="file" accept={question.upload?.accept} onChange={(event) => handleFileChange(question, event.target.files?.[0] ?? null)} className="block w-full text-sm" />{answers.files[question.id] ? <span className="mt-2 block text-xs text-[#53625d]">{answers.files[question.id].name}</span> : null}{uploadErrors[question.id] ? <span role="alert" className="mt-2 block text-xs text-[#a42323]">{uploadErrors[question.id]}</span> : null}</label>}</div>
+                    <div className="mt-5">{question.type === "audio" ? <AudioRecorder questionId={question.id} file={answers.files[question.id]} maxKilobytes={question.upload?.maxKilobytes ?? 51200} externalError={uploadErrors[question.id]} onFileChange={(file) => handleFileChange(question, file)} /> : <label className="block rounded-xl border border-dashed border-[#9fbdb2] bg-[#f5f8f6] p-5 text-sm"><span className="mb-3 block font-semibold text-[#00655c]">{question.studentHint || "ارفع ملف الإجابة"}</span><input type="file" accept={question.upload?.accept} onChange={(event) => handleFileChange(question, event.target.files?.[0] ?? null)} className="block w-full text-sm" />{answers.files[question.id] ? <span className="mt-2 block text-xs text-[#53625d]">{answers.files[question.id].name}</span> : null}{uploadErrors[question.id] ? <span role="alert" className="mt-2 block text-xs text-[#a42323]">{uploadErrors[question.id]}</span> : null}</label>}</div>
                   ) : <textarea value={answers.text[question.id] ?? ""} onChange={(event) => updateAnswer("text", question.id, event.target.value)} rows={6} maxLength={5000} placeholder="اكتب إجابتك هنا" className="mt-5 w-full resize-y rounded-xl border border-[#bdc9c6] p-4 text-sm outline-none focus:border-[#087c6b]" />}
                 </article>
                 <div className="mt-5 flex flex-wrap justify-between gap-3">
@@ -338,10 +324,31 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
               <aside className="h-fit rounded-2xl border border-[#d8e0dd] bg-white p-4 sm:p-5">
                 <h2 className="font-bold">التنقل بين الأسئلة</h2>
                 <p className="mt-1 text-xs text-[#64716d]">تمت الإجابة عن {answeredCount} من {questions.length}</p>
-                <div className="mt-4 grid grid-cols-5 gap-2">{questions.map((item, index) => { const answered = item.type === "choice" ? answers.choices[item.id] != null : ["image", "audio", "video", "file"].includes(item.type) ? Boolean(answers.files[item.id]) : Boolean(answers.text[item.id]?.trim()); return <button key={item.id} type="button" onClick={() => setCurrentIndex(index)} aria-label={`الانتقال للسؤال ${index + 1}`} className={`relative aspect-square rounded-lg border text-sm font-semibold ${index === currentIndex ? "border-[#087c6b] bg-[#087c6b] text-white" : flagged.includes(item.id) ? "border-[#d48b27] bg-[#fff4df] text-[#8a5600]" : answered ? "border-[#a9dfc9] bg-[#e8f8f1] text-[#07583e]" : "border-[#d8e0dd] bg-white text-[#64716d]"}`}>{index + 1}{flagged.includes(item.id) ? <Flag className="absolute -end-1 -top-1 size-3 fill-[#d48b27] text-[#d48b27]" /> : null}</button>; })}</div>
+                <div className="mt-4 grid grid-cols-5 justify-items-center gap-x-1 gap-y-2">
+                  {questions.map((item, index) => {
+                    const answered = item.type === "choice"
+                      ? answers.choices[item.id] != null
+                      : ["image", "audio", "video", "file"].includes(item.type)
+                        ? Boolean(answers.files[item.id])
+                        : Boolean(answers.text[item.id]?.trim());
+
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setCurrentIndex(index)}
+                        aria-label={`الانتقال للسؤال ${index + 1}`}
+                        className={`relative flex size-14 items-center justify-center rounded-lg border text-sm font-semibold ${index === currentIndex ? "border-[#087c6b] bg-[#087c6b] text-white" : flagged.includes(item.id) ? "border-[#d48b27] bg-[#fff4df] text-[#8a5600]" : answered ? "border-[#a9dfc9] bg-[#e8f8f1] text-[#07583e]" : "border-[#d8e0dd] bg-white text-[#64716d]"}`}
+                      >
+                        {index + 1}
+                        {flagged.includes(item.id) ? <Flag className="absolute end-1 top-1 size-2.5 fill-[#d48b27] text-[#d48b27]" /> : null}
+                      </button>
+                    );
+                  })}
+                </div>
                 <div className="mt-4 space-y-2 text-xs text-[#64716d]"><Legend icon={<CheckCircle2 className="size-3.5 text-[#087c6b]" />} label="تمت الإجابة" /><Legend icon={<Circle className="size-3.5" />} label="لم تتم الإجابة" /><Legend icon={<Flag className="size-3.5 text-[#d48b27]" />} label="معلم للمراجعة" /></div>
-                <Button type="button" className="mt-5 w-full bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setMode("review")}>مراجعة قبل التسليم</Button>
-                <button type="button" onClick={() => setConfirmExit(true)} className="mt-3 w-full py-2 text-xs text-[#64716d] underline">مغادرة التقويم</button>
+                <Button type="button" className="mt-5 h-12 w-full bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setMode("review")}>مراجعة قبل التسليم</Button>
+                <button type="button" onClick={() => setConfirmExit(true)} className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-md bg-[#bf1b22] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#a4161c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bf1b22] focus-visible:ring-offset-2">مغادرة التقويم</button>
               </aside>
             </section>
           </div>
@@ -352,13 +359,12 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
             <h1 className="text-xl font-bold">المراجعة قبل التسليم</h1>
             <p className="mt-2 text-sm text-[#64716d]">أجبت عن {answeredCount} من {questions.length} أسئلة، والمتبقي {questions.length - answeredCount}.</p>
             <div className="mt-5 space-y-2">{questions.map((item, index) => { const answered = item.type === "choice" ? answers.choices[item.id] != null : ["image", "audio", "video", "file"].includes(item.type) ? Boolean(answers.files[item.id]) : Boolean(answers.text[item.id]?.trim()); return <button key={item.id} type="button" onClick={() => { setCurrentIndex(index); setMode("exam"); }} className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#d8e0dd] p-4 text-right hover:bg-[#f5f8f6]"><span className="min-w-0"><span className="block text-xs font-semibold text-[#087c6b]">السؤال {index + 1}{flagged.includes(item.id) ? " · للمراجعة" : ""}</span><span className="mt-1 block truncate text-sm">{item.text}</span></span><span className={answered ? "text-[#087c6b]" : "text-[#a55a37]"}>{answered ? "تمت الإجابة" : "غير مجاب"}</span></button>; })}</div>
-            <div className="mt-6 flex flex-wrap justify-between gap-3"><Button type="button" variant="outline" onClick={() => setMode("exam")}>العودة للأسئلة</Button><Button type="button" className="bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setConfirmSubmit(true)}>تسليم التقويم النهائي</Button></div>
+            <div className="mt-6 flex flex-wrap justify-between gap-3"><Button type="button" variant="outline" className="h-12" onClick={() => setMode("exam")}>العودة للأسئلة</Button><Button type="button" className="h-12 bg-[#087c6b] px-6 text-white hover:bg-[#00655c]" onClick={() => setConfirmSubmit(true)}>تسليم التقويم النهائي</Button></div>
           </section>
         ) : null}
 
-        {confirmSubmit ? <Dialog title="تأكيد التسليم" onClose={() => setConfirmSubmit(false)}><p className="text-sm leading-7 text-[#53625d]">هل تريد تسليم إجاباتك الآن؟ {questions.length - answeredCount > 0 ? `لديك ${questions.length - answeredCount} أسئلة دون إجابة.` : ""}</p><div className="mt-5 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setConfirmSubmit(false)}>مراجعة الإجابات</Button><Button type="button" disabled={isSubmitting} className="bg-[#087c6b] text-white" onClick={() => void submitAnswers()}>{isSubmitting ? "جارٍ التسليم…" : "تأكيد التسليم"}</Button></div>{loadError ? <p role="alert" className="mt-3 text-sm text-[#a42323]">لم يؤكد الخادم التسليم. إجاباتك ما زالت في الصفحة؛ حاول مرة أخرى بعد التحقق من الاتصال.</p> : null}</Dialog> : null}
-        {confirmExit ? <Dialog title="مغادرة التقويم؟" onClose={() => setConfirmExit(false)}><p className="text-sm leading-7 text-[#53625d]">لن يتم حفظ الإجابات على الخادم قبل التسليم. هل تريد المغادرة؟</p><div className="mt-5 flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setConfirmExit(false)}>البقاء</Button><Link href={courseHref} className="inline-flex h-10 items-center rounded-md bg-[#087c6b] px-4 text-sm font-semibold text-white">مغادرة</Link></div></Dialog> : null}
-        {certificateOpen && certificate ? <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCertificateOpen(false); }}><div className="relative mx-auto my-8 w-full max-w-6xl"><button type="button" aria-label="إغلاق الشهادة" onClick={() => setCertificateOpen(false)} className="absolute -top-3 start-0 z-10 flex size-10 items-center justify-center rounded-full bg-white text-[#454545] shadow"><X className="size-5" /></button><CourseCertificateView certificate={certificate} /><div className="mt-4 flex justify-center"><Button type="button" onClick={() => printCourseCertificate(certificate)}>تحميل الشهادة</Button></div></div></div> : null}
+        {confirmSubmit ? <Dialog title="تأكيد التسليم" onClose={() => setConfirmSubmit(false)}><p className="text-sm leading-7 text-[#53625d]">هل تريد تسليم إجاباتك الآن؟ {questions.length - answeredCount > 0 ? `لديك ${questions.length - answeredCount} أسئلة دون إجابة.` : ""}</p><div className="mt-5 flex justify-end gap-2"><Button type="button" variant="outline" className="h-12" onClick={() => setConfirmSubmit(false)}>مراجعة الإجابات</Button><Button type="button" disabled={isSubmitting} className="h-12 gap-2 bg-[#087c6b] px-6 text-white hover:bg-[#00655c]" onClick={() => void submitAnswers()}>{isSubmitting ? <><BookLoader size="xs" tone="inverse" label="جارٍ تسليم التقويم" showLabel={false} /> جارٍ التسليم…</> : "تأكيد التسليم"}</Button></div>{loadError ? <p role="alert" className="mt-3 text-sm text-[#a42323]">لم يؤكد الخادم التسليم. إجاباتك ما زالت في الصفحة؛ حاول مرة أخرى بعد التحقق من الاتصال.</p> : null}</Dialog> : null}
+        {confirmExit ? <Dialog title="مغادرة التقويم؟" onClose={() => setConfirmExit(false)}><p className="text-sm leading-7 text-[#53625d]">لن يتم حفظ الإجابات على الخادم قبل التسليم. هل تريد المغادرة؟</p><div className="mt-5 flex justify-end gap-2"><Button type="button" variant="outline" className="h-12" onClick={() => setConfirmExit(false)}>البقاء</Button><Link href={courseHref} className="inline-flex h-12 items-center rounded-md bg-[#bf1b22] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#a4161c]">مغادرة</Link></div></Dialog> : null}
       </main>
     </div>
   );
@@ -373,9 +379,9 @@ function LockedCard({ title, finalExam, stages, courseHref }: { title: string; f
   return <section className="rounded-2xl border border-[#d8e0dd] bg-white p-6 sm:p-9"><div className="mx-auto max-w-3xl text-center"><span className="mx-auto flex size-16 items-center justify-center rounded-full bg-[#edf1ef] text-[#64716d]"><LockKeyhole className="size-7" /></span><p className="mt-4 text-sm font-semibold text-[#64716d]">التقويم النهائي الشامل</p><h1 className="mt-2 text-2xl font-bold">التقويم النهائي مقفل حالياً</h1><p className="mt-3 text-sm leading-7 text-[#64716d]">{finalExam?.locked_message || `أكمل واعتمد جميع مراحل مساق ${title} لفتح التقويم النهائي.`}</p></div><div className="mt-7 rounded-xl border border-[#d8e0dd] bg-[#f8faf9] p-4 sm:p-5"><h2 className="font-bold">المراحل المتبقية ({remaining.length})</h2>{remaining.length ? <ul className="mt-3 space-y-2">{remaining.map((stage) => <li key={stage.id} className="flex items-center justify-between gap-4 rounded-lg bg-white p-3 text-sm"><span>{stage.title}</span><span className="shrink-0 text-xs text-[#64716d]">{stage.statusLabel} · {stage.progressPercentage}%</span></li>)}</ul> : <p className="mt-3 text-sm text-[#64716d]">الخادم لم يرسل تفاصيل المراحل المطلوبة لفتح التقويم.</p>}</div><Link href={courseHref} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#087c6b] px-5 text-sm font-semibold text-white"><ArrowRight className="size-4" />العودة لخريطة المساق</Link></section>;
 }
 
-function StatusCard({ icon, tone, title, message, score, passing, hasCertificate, onViewCertificate, courseHref }: { icon: React.ReactNode; tone: "pending" | "passed" | "failed"; title: string; message: string; score?: number; passing?: number; hasCertificate?: boolean; onViewCertificate?: () => void; courseHref: string }) {
+function StatusCard({ icon, tone, title, message, score, passing, showCertificateAction, certificateHref, certificateActionLabel, courseHref }: { icon: React.ReactNode; tone: "pending" | "passed" | "failed"; title: string; message: string; score?: number; passing?: number; showCertificateAction?: boolean; certificateHref?: string; certificateActionLabel?: string; courseHref: string }) {
   const colors = tone === "passed" ? "border-[#a9dfc9] bg-[#eff8f3] text-[#07583e]" : tone === "pending" ? "border-[#f1d1a5] bg-[#fff6e8] text-[#774700]" : "border-[#e6c5c1] bg-[#fff4f2] text-[#8f3027]";
-  return <section className="mx-auto w-full max-w-4xl rounded-2xl border border-[#d8e0dd] bg-white p-6 text-center shadow-sm sm:p-10"><span className={`mx-auto flex size-16 items-center justify-center rounded-full ${colors}`}>{icon}</span><span className={`mt-5 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${colors}`}>{tone === "pending" ? "قيد المراجعة" : tone === "passed" ? "تم الاجتياز" : "نتيجة التقويم"}</span><h1 className="mt-4 text-xl font-bold sm:text-2xl">{title}</h1><p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#64716d]">{message}</p>{score != null ? <div className="mx-auto mt-6 grid max-w-lg grid-cols-2 gap-3"><StatCard value={`${score}%`} label="درجتك" />{passing != null ? <StatCard value={`${passing}%`} label="درجة الاجتياز" /> : null}</div> : null}<div className="mt-7 flex flex-wrap justify-center gap-3">{hasCertificate && onViewCertificate ? <Button type="button" className="bg-[#087c6b] text-white" onClick={onViewCertificate}><Award className="me-2 size-4" />عرض الشهادة</Button> : null}<Link href={courseHref} className="inline-flex min-h-11 items-center rounded-lg border border-[#c6d7d1] px-5 text-sm font-semibold text-[#00655c]">العودة للمساق</Link></div></section>;
+  return <section className="mx-auto w-full max-w-4xl rounded-2xl border border-[#d8e0dd] bg-white p-6 text-center shadow-sm sm:p-10"><span className={`mx-auto flex size-16 items-center justify-center rounded-full ${colors}`}>{icon}</span><span className={`mt-5 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${colors}`}>{tone === "pending" ? "قيد المراجعة" : tone === "passed" ? "تم الاجتياز" : "نتيجة التقويم"}</span><h1 className="mt-4 text-xl font-bold sm:text-2xl">{title}</h1><p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#64716d]">{message}</p>{score != null ? <div className="mx-auto mt-6 grid max-w-lg grid-cols-2 gap-3"><StatCard value={`${score}%`} label="درجتك" />{passing != null ? <StatCard value={`${passing}%`} label="درجة الاجتياز" /> : null}</div> : null}<div className="mt-7 flex flex-wrap justify-center gap-3">{showCertificateAction && certificateHref ? <Link href={certificateHref} className="inline-flex min-h-11 items-center rounded-lg bg-[#087c6b] px-5 text-sm font-semibold text-white"><Award className="me-2 size-4" />{certificateActionLabel || "عرض حالة الشهادة"}</Link> : null}<Link href={courseHref} className="inline-flex min-h-11 items-center rounded-lg border border-[#c6d7d1] px-5 text-sm font-semibold text-[#00655c]">العودة للمساق</Link></div></section>;
 }
 
 function Legend({ icon, label }: { icon: React.ReactNode; label: string }) {

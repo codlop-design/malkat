@@ -5,19 +5,29 @@ import {
   Award,
   CheckCircle2,
   Clock,
+  FileBadge2,
+  FileText,
   FileVideo,
-  Loader2,
-  RefreshCw,
+  IdCard,
+  Image as ImageIcon,
+  MapPin,
+  Send,
   UploadCloud,
+  UserPlus,
+  X,
   XCircle,
 } from "lucide-react";
+import BookLoader from "@/src/components/BookLoader";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
   fetchTeacherQualification,
+  resubmitQualificationTextItem,
   reuploadQualificationItem,
+  submitQualificationTextItem,
   uploadQualificationItem,
 } from "@/src/features/teacher/api/qualificationClient";
 import type {
@@ -30,20 +40,156 @@ type TeacherQualificationViewProps = {
   initialData: TeacherQualificationData | null;
 };
 
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
-const ACCEPTED_VIDEO_TYPES =
-  ".mp4,.mov,.avi,.webm,video/mp4,video/quicktime,video/x-msvideo,video/webm";
+type FileTypeKey = "video" | "personal_photo" | "id_document";
+type TextTypeKey = "national_id" | "national_address";
+type RequirementTypeKey = FileTypeKey | TextTypeKey;
 
-const ITEM_TYPE_LABELS: Record<string, string> = {
-  video: "فيديو تأهيلي",
-  image: "صورة",
-  audio: "ملف صوتي",
-  file: "مستند",
-  text: "نص",
-  lesson: "درس",
-  assessment: "تقويم",
-  performance_task: "مهمة أدائية",
+type RequirementSpec = {
+  type: RequirementTypeKey;
+  title: string;
+  description: string;
+  kind: "file" | "text";
+  accept?: string;
+  allowedExtensions?: string[];
+  allowedMimes?: string[];
+  maxBytes?: number;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: RegExp;
+  patternMessage?: string;
+  hint: string;
+  placeholder?: string;
+  digitsOnly?: boolean;
+  icon: typeof FileVideo;
 };
+
+const MAX_100MB = 100 * 1024 * 1024;
+const MAX_10MB = 10 * 1024 * 1024;
+
+const QUALIFICATION_REQUIREMENTS: RequirementSpec[] = [
+  {
+    type: "national_id",
+    title: "رقم الهوية الوطنية",
+    description: "أدخل رقم الهوية الوطنية السعودية (10 أرقام تبدأ بـ 1 أو 2).",
+    kind: "text",
+    digitsOnly: true,
+    minLength: 10,
+    maxLength: 10,
+    pattern: /^[12][0-9]{9}$/,
+    patternMessage:
+      "رقم الهوية الوطنية السعودية يجب أن يتكون من 10 أرقام ويبدأ بـ 1 أو 2",
+    placeholder: "10********",
+    hint: "10 أرقام تبدأ بـ 1 أو 2",
+    icon: IdCard,
+  },
+  {
+    type: "national_address",
+    title: "العنوان الوطني",
+    description: "أدخل العنوان الوطني الكامل الخاص بك.",
+    kind: "text",
+    minLength: 4,
+    maxLength: 500,
+    placeholder: "المدينة، الحي، الشارع، الرمز البريدي",
+    hint: "4 أحرف على الأقل",
+    icon: MapPin,
+  },
+  {
+    type: "personal_photo",
+    title: "الصورة الشخصية",
+    description: "ارفع صورة شخصية واضحة وحديثة.",
+    kind: "file",
+    accept: ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp",
+    allowedExtensions: ["jpg", "jpeg", "png", "webp"],
+    allowedMimes: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: MAX_10MB,
+    hint: "JPG, PNG, WEBP (بحد أقصى 10 ميجابايت)",
+    icon: ImageIcon,
+  },
+  {
+    type: "id_document",
+    title: "صورة الهوية / الإقامة",
+    description: "ارفع صورة أو ملف PDF لوثيقة الهوية الوطنية أو الإقامة.",
+    kind: "file",
+    accept:
+      ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp",
+    allowedExtensions: ["pdf", "jpg", "jpeg", "png", "webp"],
+    allowedMimes: [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ],
+    maxBytes: MAX_10MB,
+    hint: "PDF, JPG, PNG, WEBP (بحد أقصى 10 ميجابايت)",
+    icon: FileBadge2,
+  },
+  {
+    type: "video",
+    title: "فيديو التأهيل التعريفي",
+    description: "ارفع فيديو تعريفي / تدريسي قصير لمراجعته من الإدارة.",
+    kind: "file",
+    accept:
+      ".mp4,.mov,.avi,.webm,video/mp4,video/quicktime,video/x-msvideo,video/webm",
+    allowedExtensions: ["mp4", "mov", "avi", "webm"],
+    allowedMimes: [
+      "video/mp4",
+      "video/quicktime",
+      "video/x-msvideo",
+      "video/webm",
+    ],
+    maxBytes: MAX_100MB,
+    hint: "MP4, MOV, AVI, WEBM (بحد أقصى 100 ميجابايت)",
+    icon: FileVideo,
+  },
+];
+
+function validateFileForSpec(spec: RequirementSpec, file: File): string | null {
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const validExt =
+    !spec.allowedExtensions || spec.allowedExtensions.includes(ext);
+  const validMime =
+    !spec.allowedMimes ||
+    !file.type ||
+    spec.allowedMimes.includes(file.type.toLowerCase());
+
+  if (!validExt || !validMime) {
+    return `صيغة الملف غير مدعومة. الصيغ المسموحة: ${spec.allowedExtensions?.join(", ").toUpperCase() ?? ""}`;
+  }
+
+  if (spec.maxBytes && file.size > spec.maxBytes) {
+    const maxMb = Math.round(spec.maxBytes / (1024 * 1024));
+    return `حجم الملف يجب ألا يتجاوز ${maxMb} ميجابايت`;
+  }
+
+  return null;
+}
+
+function validateTextForSpec(
+  spec: RequirementSpec,
+  value: string,
+): string | null {
+  if (!value) {
+    return `يرجى إدخال ${spec.title}`;
+  }
+
+  if (spec.digitsOnly && !/^[0-9]+$/.test(value)) {
+    return "رقم الهوية الوطنية يجب أن يحتوي على أرقام فقط";
+  }
+
+  if (spec.minLength && value.length < spec.minLength) {
+    return `${spec.title} يجب أن لا يقل عن ${spec.minLength} ${spec.digitsOnly ? "أرقام" : "أحرف"}`;
+  }
+
+  if (spec.maxLength && value.length > spec.maxLength) {
+    return `${spec.title} يجب أن لا يتجاوز ${spec.maxLength} ${spec.digitsOnly ? "رقماً" : "حرفاً"}`;
+  }
+
+  if (spec.pattern && !spec.pattern.test(value)) {
+    return spec.patternMessage ?? `صيغة ${spec.title} غير صحيحة`;
+  }
+
+  return null;
+}
 
 function getStatusBadge(status: string | null) {
   if (status === "accepted" || status === "approved") {
@@ -89,15 +235,72 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function renderItemPreview(item: TeacherQualificationItem) {
+  if (item.value) {
+    return (
+      <div className="mt-3 rounded-xl border border-[#E5EFED] bg-white px-4 py-2.5 text-sm font-bold text-[#171717]">
+        {item.value}
+      </div>
+    );
+  }
+
+  if (!item.file_url) return null;
+
+  if (item.type === "video") {
+    return (
+      <div className="mt-3 overflow-hidden rounded-xl border border-[#E5EFED] bg-black">
+        <video
+          controls
+          preload="metadata"
+          src={item.file_url}
+          className="max-h-72 w-full"
+        />
+      </div>
+    );
+  }
+
+  const isPdf = item.file_url.toLowerCase().includes(".pdf");
+  if (isPdf) {
+    return (
+      <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#E5EFED] bg-white px-4 py-3 text-xs font-semibold text-[#374151]">
+        <FileText className="size-4 text-primary" aria-hidden />
+        <span>تم إرفاق مستند PDF بنجاح</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 overflow-hidden rounded-xl border border-[#E5EFED] bg-white p-2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={item.file_url}
+        alt={item.title ?? "مرفق التأهيل"}
+        className="max-h-64 w-full rounded-lg object-contain"
+      />
+    </div>
+  );
+}
+
 export default function TeacherQualificationView({
   initialData,
 }: TeacherQualificationViewProps) {
   const router = useRouter();
   const [data, setData] = useState<TeacherQualificationData | null>(initialData);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [reuploadingSlug, setReuploadingSlug] = useState<string | null>(null);
-  const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeStepTitle, setActiveStepTitle] = useState<string | null>(null);
+  const [stagedFiles, setStagedFiles] = useState<
+    Partial<Record<FileTypeKey, File>>
+  >({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [textDrafts, setTextDrafts] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    for (const item of initialData?.items ?? []) {
+      if (item.type && item.value) {
+        initial[item.type] = item.value;
+      }
+    }
+    return initial;
+  });
 
   if (!data) {
     return (
@@ -122,78 +325,184 @@ export default function TeacherQualificationView({
   const isAccepted =
     data.status === "accepted" || data.status === "approved";
 
-  async function refreshQualification() {
-    const fresh = await fetchTeacherQualification();
-    if (fresh) {
-      setData(fresh);
+  const itemsByType = new Map<string, TeacherQualificationItem>();
+  for (const item of data.items) {
+    if (item.type) {
+      itemsByType.set(item.type, item);
     }
-    router.refresh();
   }
 
-  function handleSelectUploadFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null;
-    if (!file) {
-      setSelectedFile(null);
+  const submittedCount = QUALIFICATION_REQUIREMENTS.filter((req) =>
+    itemsByType.has(req.type),
+  ).length;
+
+  const hasEditableItems = QUALIFICATION_REQUIREMENTS.some((spec) => {
+    const existing = itemsByType.get(spec.type);
+    return (
+      existing?.status !== "accepted" && existing?.status !== "approved"
+    );
+  });
+
+  const hasPendingChanges = QUALIFICATION_REQUIREMENTS.some((spec) => {
+    const existing = itemsByType.get(spec.type);
+    const itemAccepted =
+      existing?.status === "accepted" || existing?.status === "approved";
+    if (itemAccepted) return false;
+
+    if (spec.kind === "file") {
+      return Boolean(stagedFiles[spec.type as FileTypeKey]);
+    }
+
+    const draft = (textDrafts[spec.type] ?? "").trim();
+    const current = (existing?.value ?? "").trim();
+    return Boolean(draft) && draft !== current;
+  });
+
+  function handleSelectFile(spec: RequirementSpec, file: File | null) {
+    if (!file) return;
+
+    const fileError = validateFileForSpec(spec, file);
+    if (fileError) {
+      setFieldErrors((prev) => ({ ...prev, [spec.type]: fileError }));
+      toast.error(`${spec.title}: ${fileError}`);
       return;
     }
 
-    if (file.size > MAX_VIDEO_BYTES) {
-      toast.error("حجم الفيديو يجب ألا يتجاوز 100 ميجابايت");
-      event.target.value = "";
-      setSelectedFile(null);
-      return;
-    }
-
-    setSelectedFile(file);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next[spec.type];
+      return next;
+    });
+    setStagedFiles((prev) => ({
+      ...prev,
+      [spec.type as FileTypeKey]: file,
+    }));
   }
 
-  async function handleUploadSubmit(event: React.FormEvent) {
+  function clearStagedFile(type: FileTypeKey) {
+    setStagedFiles((prev) => {
+      const next = { ...prev };
+      delete next[type];
+      return next;
+    });
+  }
+
+  async function handleSubmitAll(event: React.FormEvent) {
     event.preventDefault();
-    if (!selectedFile || isUploading) return;
+    if (isSubmitting) return;
 
-    setIsUploading(true);
-    const result = await uploadQualificationItem(selectedFile, "video");
-    setIsUploading(false);
+    const nextErrors: Record<string, string> = {};
+    const queue: Array<{
+      spec: RequirementSpec;
+      existing?: TeacherQualificationItem;
+      file?: File;
+      value?: string;
+    }> = [];
 
-    if (!result.success) {
-      toast.error(result.message);
+    for (const spec of QUALIFICATION_REQUIREMENTS) {
+      const existing = itemsByType.get(spec.type);
+      const itemAccepted =
+        existing?.status === "accepted" || existing?.status === "approved";
+      if (itemAccepted) continue;
+
+      if (spec.kind === "file") {
+        const file = stagedFiles[spec.type as FileTypeKey];
+        if (file) {
+          const err = validateFileForSpec(spec, file);
+          if (err) {
+            nextErrors[spec.type] = err;
+          } else {
+            queue.push({ spec, existing, file });
+          }
+        } else if (!existing || existing.status === "rejected") {
+          nextErrors[spec.type] = `يرجى إرفاق ${spec.title}`;
+        }
+      } else {
+        const value = (textDrafts[spec.type] ?? "").trim();
+        const current = (existing?.value ?? "").trim();
+        const needsInput = !existing || existing.status === "rejected";
+
+        if (needsInput || (value && value !== current)) {
+          const err = validateTextForSpec(spec, value);
+          if (err) {
+            nextErrors[spec.type] = err;
+          } else if (!existing || value !== current) {
+            queue.push({ spec, existing, value });
+          }
+        }
+      }
+    }
+
+    setFieldErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) {
+      toast.error("يرجى استكمال وتصحيح الحقول المحددة أولاً");
       return;
     }
 
-    toast.success(result.message);
-    setSelectedFile(null);
-    if (uploadInputRef.current) {
-      uploadInputRef.current.value = "";
-    }
-    await refreshQualification();
-  }
-
-  async function handleReuploadFile(
-    item: TeacherQualificationItem,
-    file: File | null,
-  ) {
-    if (!file || reuploadingSlug) return;
-
-    if (file.size > MAX_VIDEO_BYTES) {
-      toast.error("حجم الملف يجب ألا يتجاوز 100 ميجابايت");
+    if (queue.length === 0) {
+      toast.error("لا توجد تعديلات جديدة للإرسال");
       return;
     }
 
-    setReuploadingSlug(item.slug);
-    const result = await reuploadQualificationItem(item.slug, file);
-    setReuploadingSlug(null);
+    setIsSubmitting(true);
+    let successCount = 0;
 
-    if (!result.success) {
-      toast.error(result.message);
-      return;
+    for (const task of queue) {
+      setActiveStepTitle(`جاري إرسال ${task.spec.title}...`);
+
+      const result =
+        task.spec.kind === "file" && task.file
+          ? task.existing
+            ? await reuploadQualificationItem(task.existing.slug, task.file)
+            : await uploadQualificationItem(
+                task.file,
+                task.spec.type as FileTypeKey,
+              )
+          : task.existing
+            ? await resubmitQualificationTextItem(
+                task.existing.slug,
+                task.value ?? "",
+              )
+            : await submitQualificationTextItem(
+                task.spec.type as TextTypeKey,
+                task.value ?? "",
+              );
+
+      if (!result.success) {
+        setFieldErrors((prev) => ({
+          ...prev,
+          [task.spec.type]: result.message,
+        }));
+        toast.error(`${task.spec.title}: ${result.message}`);
+        break;
+      }
+
+      successCount += 1;
+      if (task.spec.kind === "file") {
+        clearStagedFile(task.spec.type as FileTypeKey);
+      }
     }
 
-    toast.success(result.message);
-    await refreshQualification();
+    setActiveStepTitle(null);
+    setIsSubmitting(false);
+
+    if (successCount > 0) {
+      toast.success(
+        successCount === queue.length
+          ? "تم إرسال جميع المتطلبات بنجاح"
+          : `تم إرسال ${successCount} من ${queue.length} متطلبات`,
+      );
+      const fresh = await fetchTeacherQualification();
+      if (fresh) {
+        setData(fresh);
+      }
+      router.refresh();
+    }
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <form onSubmit={handleSubmitAll} className="flex flex-col gap-6">
       <div className="rounded-3xl border border-[#E5EFED] bg-white p-6 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -201,224 +510,279 @@ export default function TeacherQualificationView({
               <Award className="size-3.5" aria-hidden />
               <span>مسار تأهيل المعلم</span>
             </span>
-            <h1 className="mt-2 text-2xl font-bold text-[#171717]">
-              متطلبات الاعتماد والتأهيل
-            </h1>
-            <p className="mt-1 text-sm text-[#6B7280]">
-              ارفع متطلبات التأهيل الخاصة بك وتابع حالة مراجعة الإدارة قبل البدء
-              مع طلابك.
-            </p>
+            {!isAccepted ? (
+              <>
+                <h1 className="mt-2 text-2xl font-bold text-[#171717]">
+                  متطلبات الاعتماد والتأهيل ({submittedCount} /{" "}
+                  {QUALIFICATION_REQUIREMENTS.length})
+                </h1>
+                <p className="mt-1 text-sm text-[#6B7280]">
+                  جهّز جميع المتطلبات الخمسة ثم اضغط زر الإرسال بالأسفل لإرسالها
+                  بالتتابع للمراجعة.
+                </p>
+              </>
+            ) : null}
           </div>
         </div>
 
         <div
-          className={cn(
-            "mt-5 rounded-2xl border p-4",
-            overallBadge.wrapper,
-          )}
+          className={cn("mt-5 rounded-2xl border p-4", overallBadge.wrapper)}
         >
-          <div className="flex items-start gap-3">
-            <span
-              className={cn(
-                "flex size-10 shrink-0 items-center justify-center rounded-xl",
-                overallBadge.iconColor,
-              )}
-            >
-              <OverallIcon className="size-5" aria-hidden />
-            </span>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-[#171717]">
-                  حالة التأهيل الحالية:
-                </span>
-                <span
-                  className={cn(
-                    "rounded-full px-3 py-0.5 text-xs font-bold",
-                    overallBadge.pill,
-                  )}
-                >
-                  {data.status_label ?? "قيد الانتظار"}
-                </span>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                  overallBadge.iconColor,
+                )}
+              >
+                <OverallIcon className="size-5" aria-hidden />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-bold text-[#171717]">
+                    حالة التأهيل الحالية:
+                  </span>
+                  <span
+                    className={cn(
+                      "rounded-full px-3 py-0.5 text-xs font-bold",
+                      overallBadge.pill,
+                    )}
+                  >
+                    {data.status_label ?? "قيد الانتظار"}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-[#4B5563]">
+                  {isAccepted
+                    ? "تم اعتماد تأهيلك من الإدارة بنجاح، ويمكنك الآن إضافة الطلاب ومتابعتهم."
+                    : data.status === "rejected"
+                      ? "يرجى مراجعة سبب الرفض في العناصر المرفوضة وتحديثها."
+                      : "ارفع جميع المتطلبات أدناه، ويمكنك تعديل أي عنصر طالما لم يتم اعتماده نهائياً."}
+                </p>
               </div>
-              <p className="mt-1 text-xs text-[#4B5563]">
-                {isAccepted
-                  ? "تم اعتماد تأهيلك من الإدارة بنجاح، ويمكنك الآن إضافة الطلاب ومتابعتهم."
-                  : data.status === "rejected"
-                    ? "يرجى مراجعة سبب الرفض في العناصر بالأسفل وإعادة رفع الملف المطلوب."
-                    : "بعد رفع الفيديو المطلوب ستتم مراجعته من الإدارة لاعتماد حسابك."}
-              </p>
             </div>
+
+            {isAccepted ? (
+              <Link
+                href="/teacher/students"
+                className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-primary/90 sm:self-center"
+              >
+                <UserPlus className="size-4" aria-hidden />
+                <span>إضافة طلاب</span>
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>
 
-      {!isAccepted ? (
-        <form
-          onSubmit={handleUploadSubmit}
-          className="rounded-3xl border border-[#E5EFED] bg-white p-6 shadow-xs"
-        >
-          <h2 className="text-base font-bold text-[#171717]">
-            رفع فيديو التأهيل
-          </h2>
-          <p className="mt-1 text-xs text-[#6B7280]">
-            الصيغ المدعومة: MP4, MOV, AVI, WEBM (بحد أقصى 100 ميجابايت).
-          </p>
+      <div className="flex flex-col gap-4">
+        {QUALIFICATION_REQUIREMENTS.map((spec) => {
+          const Icon = spec.icon;
+          const existing = itemsByType.get(spec.type);
+          const itemAccepted =
+            existing?.status === "accepted" || existing?.status === "approved";
+          const itemRejected = existing?.status === "rejected";
+          const badge = existing ? getStatusBadge(existing.status) : null;
+          const submittedLabel = existing
+            ? formatDate(existing.submitted_at)
+            : null;
+          const stagedFile =
+            spec.kind === "file"
+              ? stagedFiles[spec.type as FileTypeKey]
+              : undefined;
+          const fieldError = fieldErrors[spec.type];
 
-          <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-primary/25 bg-[#F8FCFB] px-4 py-8 text-center transition hover:border-primary/50 hover:bg-[#F1F9F8]">
-            <UploadCloud
-              className="size-10 text-primary"
-              strokeWidth={1.75}
-              aria-hidden
-            />
-            <span className="mt-3 text-sm font-bold text-[#171717]">
-              {selectedFile ? selectedFile.name : "اختر ملف الفيديو من جهازك"}
-            </span>
-            <span className="mt-1 text-xs text-[#6B7280]">
-              {selectedFile
-                ? `الحجم: ${formatFileSize(selectedFile.size)}`
-                : "اضغط هنا لاختيار الفيديو"}
-            </span>
-            <input
-              ref={uploadInputRef}
-              type="file"
-              accept={ACCEPTED_VIDEO_TYPES}
-              onChange={handleSelectUploadFile}
-              disabled={isUploading}
-              className="sr-only"
-            />
-          </label>
-
-          <div className="mt-4 flex justify-end">
-            <button
-              type="submit"
-              disabled={!selectedFile || isUploading}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isUploading ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                  <span>جاري الرفع...</span>
-                </>
-              ) : (
-                <>
-                  <UploadCloud className="size-4" aria-hidden />
-                  <span>رفع للمراجعة</span>
-                </>
+          return (
+            <div
+              key={spec.type}
+              className={cn(
+                "rounded-3xl border bg-white p-5 shadow-xs sm:p-6",
+                fieldError || itemRejected
+                  ? "border-rose-300"
+                  : "border-[#E5EFED]",
               )}
-            </button>
-          </div>
-        </form>
-      ) : null}
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#E8F6F4] text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold text-[#171717]">
+                      {spec.title}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#6B7280]">
+                      {spec.description}
+                    </p>
+                    {submittedLabel ? (
+                      <p className="mt-1 text-[11px] text-[#6B7280]">
+                        آخر تحديث: {submittedLabel}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
 
-      <div className="rounded-3xl border border-[#E5EFED] bg-white p-6 shadow-xs">
-        <h2 className="text-base font-bold text-[#171717]">
-          العناصر المرفوعة ({data.items.length})
-        </h2>
-
-        {data.items.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-[#D5E3E0] bg-[#F9FCFB] p-8 text-center text-sm text-[#6B7280]">
-            لم تقم برفع أي ملفات تأهيل بعد.
-          </div>
-        ) : (
-          <div className="mt-4 flex flex-col gap-4">
-            {data.items.map((item) => {
-              const badge = getStatusBadge(item.status);
-              const submittedLabel = formatDate(item.submitted_at);
-              const isRejected = item.status === "rejected";
-              const isReuploading = reuploadingSlug === item.slug;
-
-              return (
-                <div
-                  key={item.slug}
-                  className="rounded-2xl border border-[#E5EFED] bg-[#FAFDFC] p-4 sm:p-5"
+                <span
+                  className={cn(
+                    "self-start rounded-full px-3 py-1 text-xs font-bold sm:self-center",
+                    badge ? badge.pill : "bg-[#F3F6F5] text-[#6B7280]",
+                  )}
                 >
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F6F4] text-primary">
-                        <FileVideo className="size-5" aria-hidden />
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-[#171717]">
-                          {ITEM_TYPE_LABELS[item.type ?? ""] ??
-                            item.type ??
-                            "ملف تأهيلي"}
-                        </p>
-                        {submittedLabel ? (
-                          <p className="text-xs text-[#6B7280]">
-                            تاريخ الرفع: {submittedLabel}
-                          </p>
+                  {existing ? existing.status_label : "لم يُرسل بعد"}
+                </span>
+              </div>
+
+              {existing ? renderItemPreview(existing) : null}
+
+              {itemRejected ? (
+                <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+                  <p>
+                    <span className="font-bold">سبب الرفض: </span>
+                    <span>
+                      {existing?.rejection_reason ??
+                        "يرجى مراجعة البيانات وإعادة الإرسال."}
+                    </span>
+                  </p>
+                  <p className="mt-1 text-[11px] font-semibold text-rose-700">
+                    عدّل القيمة أو اختر ملفاً جديداً ثم اضغط «حفظ وإرسال المتطلبات»
+                    لإعادة الإرسال.
+                  </p>
+                </div>
+              ) : null}
+
+              {!itemAccepted ? (
+                spec.kind === "text" ? (
+                  <div className="mt-4">
+                    <input
+                      type="text"
+                      dir={spec.digitsOnly ? "ltr" : "rtl"}
+                      inputMode={spec.digitsOnly ? "numeric" : "text"}
+                      maxLength={spec.maxLength}
+                      value={textDrafts[spec.type] ?? ""}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setFieldErrors((prev) => {
+                          if (!prev[spec.type]) return prev;
+                          const next = { ...prev };
+                          delete next[spec.type];
+                          return next;
+                        });
+                        setTextDrafts((prev) => ({
+                          ...prev,
+                          [spec.type]: spec.digitsOnly
+                            ? raw.replace(/[^0-9]/g, "")
+                            : raw,
+                        }));
+                      }}
+                      disabled={isSubmitting}
+                      placeholder={spec.placeholder}
+                      className={cn(
+                        "w-full rounded-2xl border bg-[#FAFDFC] px-4 py-2.5 text-sm text-[#171717] outline-none transition focus:border-primary focus:bg-white",
+                        fieldError ? "border-rose-400" : "border-[#D9E5E3]",
+                      )}
+                    />
+                    {fieldError ? (
+                      <p className="mt-1.5 text-xs font-semibold text-rose-600">
+                        {fieldError}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="mt-4 flex flex-col gap-2">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] text-[#6B7280]">
+                          {spec.hint}
+                        </span>
+                        {stagedFile ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
+                            <span className="max-w-[200px] truncate">
+                              {stagedFile.name}
+                            </span>
+                            <span className="text-[10px] opacity-80">
+                              ({formatFileSize(stagedFile.size)})
+                            </span>
+                            <button
+                              type="button"
+                              disabled={isSubmitting}
+                              onClick={() =>
+                                clearStagedFile(spec.type as FileTypeKey)
+                              }
+                              aria-label="إزالة الملف المختار"
+                              className="hover:text-rose-600"
+                            >
+                              <X className="size-3.5" aria-hidden />
+                            </button>
+                          </span>
                         ) : null}
                       </div>
-                    </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={cn(
-                          "rounded-full px-3 py-1 text-xs font-bold",
-                          badge.pill,
-                        )}
-                      >
-                        {item.status_label}
-                      </span>
-                    </div>
-                  </div>
-
-                  {item.type === "video" && item.file_url ? (
-                    <div className="mt-4 overflow-hidden rounded-xl border border-[#E5EFED] bg-black">
-                      <video
-                        controls
-                        preload="metadata"
-                        src={item.file_url}
-                        className="max-h-72 w-full"
-                      />
-                    </div>
-                  ) : null}
-
-                  {isRejected ? (
-                    <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5">
-                      <p className="text-xs font-bold text-rose-800">
-                        سبب الرفض:
-                      </p>
-                      <p className="mt-1 text-xs text-rose-700">
-                        {item.rejection_reason ??
-                          "يرجى مراجعة المتطلبات وإعادة رفع الملف."}
-                      </p>
-
-                      <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-700">
-                        {isReuploading ? (
-                          <>
-                            <Loader2
-                              className="size-3.5 animate-spin"
-                              aria-hidden
-                            />
-                            <span>جاري إعادة الرفع...</span>
-                          </>
-                        ) : (
-                          <>
-                            <RefreshCw className="size-3.5" aria-hidden />
-                            <span>إعادة رفع الملف</span>
-                          </>
-                        )}
+                      <label className="inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-full border border-primary/30 bg-[#F4FAF9] px-4 py-2 text-xs font-bold text-primary transition hover:bg-primary hover:text-white sm:self-auto">
+                        <UploadCloud className="size-3.5" aria-hidden />
+                        <span>
+                          {stagedFile
+                            ? "تغيير الملف"
+                            : existing
+                              ? "اختيار ملف جديد"
+                              : "اختيار ملف"}
+                        </span>
                         <input
                           type="file"
-                          accept={ACCEPTED_VIDEO_TYPES}
-                          disabled={isReuploading}
+                          accept={spec.accept}
+                          disabled={isSubmitting}
                           onChange={(e) => {
                             const file = e.target.files?.[0] ?? null;
-                            void handleReuploadFile(item, file);
+                            handleSelectFile(spec, file);
                             e.target.value = "";
                           }}
                           className="sr-only"
                         />
                       </label>
                     </div>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        )}
+                    {fieldError ? (
+                      <p className="text-xs font-semibold text-rose-600">
+                        {fieldError}
+                      </p>
+                    ) : null}
+                  </div>
+                )
+              ) : null}
+            </div>
+          );
+        })}
       </div>
-    </div>
+
+      {hasEditableItems ? (
+        <div className="sticky bottom-4 z-10 flex flex-col items-center justify-between gap-3 rounded-3xl border border-primary/20 bg-white/95 p-4 shadow-[0_12px_36px_rgba(0,0,0,0.1)] backdrop-blur-md sm:flex-row">
+          <div className="text-xs font-semibold text-[#4B5563]">
+            {activeStepTitle ? (
+              <span className="font-bold text-primary">{activeStepTitle}</span>
+            ) : hasPendingChanges ? (
+              <span>جاهز للإرسال التتابعي للمتطلبات المحددة.</span>
+            ) : (
+              <span>أدخل البيانات أو اختر الملفات المطلوبة لتفعيل الإرسال.</span>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-55 sm:w-auto"
+          >
+            {isSubmitting ? (
+              <>
+                <BookLoader size="xs" showLabel={false} tone="inverse" label="جارٍ إرسال المتطلبات" />
+                <span>جاري الإرسال...</span>
+              </>
+            ) : (
+              <>
+                <Send className="size-4" aria-hidden />
+                <span>حفظ وإرسال المتطلبات</span>
+              </>
+            )}
+          </button>
+        </div>
+      ) : null}
+    </form>
   );
 }

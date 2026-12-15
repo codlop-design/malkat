@@ -26,6 +26,20 @@ export type CourseStageExam = {
   feedback: string | null;
 };
 
+export type CourseStageContentExam = {
+  id: number;
+  title: string;
+  isLocked: boolean;
+  isPassed: boolean;
+  needsReview: boolean;
+  status: string | null;
+  statusLabel: string | null;
+};
+
+export type CourseStageContentItem =
+  | { kind: "lesson"; lesson: CourseLesson }
+  | { kind: "exam"; exam: CourseStageContentExam };
+
 export type CourseStage = {
   id: number;
   number: number;
@@ -40,6 +54,8 @@ export type CourseStage = {
   completedLessons: number;
   totalLessons: number;
   lessons: CourseLesson[];
+  contentItems: CourseStageContentItem[];
+  contentExams: CourseStageContentExam[];
   exam: CourseStageExam | null;
 };
 
@@ -130,7 +146,11 @@ export type CourseLessonDescription = {
 export type CourseCertificate = {
   courseName: string;
   userName: string;
+  certificateNumber?: string | null;
+  score?: number | null;
+  grade?: string | null;
   issuedAt: string;
+  issuedAtHijri?: string | null;
   logo: string;
 };
 
