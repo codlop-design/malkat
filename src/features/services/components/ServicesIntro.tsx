@@ -48,7 +48,7 @@ export default function ServicesIntro({ section }: ServicesIntroProps) {
             {section.items.map((item) => (
               <li
                 key={`${item.title}-${item.content}`}
-                className="group relative flex min-w-[220px] flex-1 items-center gap-4 overflow-hidden rounded-2xl border border-[#E5ECEA] bg-white px-5 py-4 text-right shadow-[0_6px_22px_rgba(14,63,58,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_14px_34px_rgba(0,128,117,0.12)]"
+                className="group relative flex min-w-[220px] flex-1 flex-col items-center gap-3 overflow-hidden rounded-2xl border border-[#E5ECEA] bg-white px-5 py-6 text-center shadow-[0_6px_22px_rgba(14,63,58,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_14px_34px_rgba(0,128,117,0.12)]"
               >
                 <span
                   aria-hidden
@@ -56,19 +56,19 @@ export default function ServicesIntro({ section }: ServicesIntroProps) {
                 />
 
                 {item.image ? (
-                  <div className="relative z-1 flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#E8F6F4] p-2.5 ring-1 ring-primary/15 transition-transform duration-300 group-hover:scale-105">
+                  <div className="relative z-1 flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#E8F6F4] p-3 ring-1 ring-primary/15 transition-transform duration-300 group-hover:scale-105">
                     <Image
                       src={item.image}
                       alt=""
-                      width={28}
-                      height={28}
-                      className="size-7 object-contain"
+                      width={32}
+                      height={32}
+                      className="size-8 object-contain"
                       unoptimized
                     />
                   </div>
                 ) : null}
 
-                <div className="relative z-1 flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="relative z-1 flex min-w-0 flex-col items-center gap-1">
                   <span className="text-base font-bold text-primary md:text-lg">
                     {item.title}
                   </span>

@@ -12,6 +12,7 @@ import {
 
 import AddToCartButton from "@/src/features/cart/components/AddToCartButton";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getUserRole } from "@/src/features/auth/roles";
 import type { AddToCartPayload } from "@/src/features/cart/types/cart-types";
 import FavouriteButton from "@/src/features/products/components/FavouriteButton";
 import { useFavourites } from "@/src/features/products/context/FavouritesProvider";
@@ -41,8 +42,13 @@ export default function CardMedia({
   cartPayload,
   isBought = false,
 }: CardMediaProps) {
-  const { isAuthenticated, isAuthReady } = useAuth();
+  const { isAuthenticated, isAuthReady, user } = useAuth();
   const { isReady, hasPurchase } = useFavourites();
+  const isTeacherCourse =
+    isAuthReady &&
+    isAuthenticated &&
+    getUserRole(user) === "instructor" &&
+    category === "courses";
   const purchased = useProductIsBought(category, slug, isBought);
   const isDirectJoin = cartPayload?.isFree === true;
   const hasProductIdentity = Boolean(category && slug);
@@ -74,14 +80,14 @@ export default function CardMedia({
           className="absolute top-3 inset-s-3 z-10 size-9"
         />
       ) : null}
-      {cartPayload && isResolvingPurchase && isDirectJoin ? (
+      {!isTeacherCourse && cartPayload && isResolvingPurchase && isDirectJoin ? (
         <AddToCartButton
           payload={cartPayload}
           label={cartLabel}
           className="absolute bottom-3 inset-e-3 z-10 size-10"
           forceLoading
         />
-      ) : cartPayload && isResolvingPurchase ? (
+      ) : !isTeacherCourse && cartPayload && isResolvingPurchase ? (
         <button
           type="button"
           disabled
@@ -91,7 +97,7 @@ export default function CardMedia({
         >
           <CircularLoader size="sm" />
         </button>
-      ) : cartPayload && !purchased ? (
+      ) : !isTeacherCourse && cartPayload && !purchased ? (
         <AddToCartButton
           payload={cartPayload}
           label={cartLabel}

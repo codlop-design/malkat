@@ -110,7 +110,7 @@ export default function SideMenu({
                   />
                 }
                 loginClassName="group flex w-full items-center gap-3 rounded-2xl bg-gradient-to-l from-[#008075] via-[#009688] to-[#006B62] px-4 py-3 text-base font-bold text-white shadow-[0_8px_20px_rgba(0,128,117,0.24)] ring-1 ring-white/20 ring-inset transition-all duration-200 hover:opacity-100 hover:shadow-[0_10px_24px_rgba(0,128,117,0.34)] active:scale-[0.98]"
-                profileClassName="w-full justify-center gap-3 py-1"
+                profileClassName="w-full justify-start gap-3 py-1"
                 nameClassName="inline text-base"
               />
             </motion.div>

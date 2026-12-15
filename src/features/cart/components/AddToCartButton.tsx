@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/src/components/ui/button";
 import CircularLoader from "@/src/components/CircularLoader";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getUserRole } from "@/src/features/auth/roles";
 import { placeFreeOrder } from "@/src/features/cart/api/placeFreeOrderClient";
 import { useCart } from "@/src/features/cart/context/CartProvider";
 import type { AddToCartPayload } from "@/src/features/cart/types/cart-types";
@@ -35,12 +36,21 @@ export default function AddToCartButton({
   forceLoading = false,
 }: AddToCartButtonProps) {
   const router = useRouter();
-  const { isAuthenticated, isAuthReady } = useAuth();
+  const { isAuthenticated, isAuthReady, user } = useAuth();
   const { addItem } = useCart();
   const { setProductBought } = useFavourites();
   const [isPending, setIsPending] = useState(false);
   const isFree = payload.isFree === true;
   const buttonLabel = isFree ? "اشترك" : label;
+
+  if (
+    isAuthReady &&
+    isAuthenticated &&
+    getUserRole(user) === "instructor" &&
+    payload.category === "courses"
+  ) {
+    return null;
+  }
 
   async function handleClick(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
