@@ -21,8 +21,13 @@ const roleItems = {
     { label: "تسليمات الطلاب" },
   ],
   organization: [
-    { label: "معلمو الجهة" },
-    { label: "متابعة الإنجاز" },
+    { label: "لوحة الجهة", href: "/organization/dashboard" },
+    { label: "إدارة المعلمين", href: "/organization/teachers" },
+    { label: "متابعة الطلاب", href: "/organization/students-progress" },
+    { label: "متابعة المعلمين وطلابهم", href: "/organization/teachers-progress" },
+    { label: "التسليمات", href: "/organization/corrections" },
+    { label: "شهادات الطلاب", href: "/organization/certificates" },
+    { label: "متابعة تأهيل المعلمين", href: "/organization/teacher-qualifications" },
   ],
 } satisfies Record<"student" | "instructor" | "organization", AccountMenuItem[]>;
 
