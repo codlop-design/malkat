@@ -1,4 +1,4 @@
-export const PROTECTED_PATHS = ["/profile", "/teacher"] as const;
+export const PROTECTED_PATHS = ["/profile", "/teacher", "/organization"] as const;
 
 export const AUTH_GUEST_PATHS = [
   "/login",

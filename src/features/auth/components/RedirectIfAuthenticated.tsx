@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getRoleHomePath } from "@/src/features/auth/roles";
 
 export default function RedirectIfAuthenticated() {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function RedirectIfAuthenticated() {
 
   useEffect(() => {
     if (user) {
-      router.replace("/profile");
+      router.replace(user.user_type === "organization" ? getRoleHomePath("organization") : "/profile");
       return;
     }
 
@@ -19,7 +20,7 @@ export default function RedirectIfAuthenticated() {
 
     void refreshUser().then((current) => {
       if (!cancelled && current) {
-        router.replace("/profile");
+        router.replace(current.user_type === "organization" ? getRoleHomePath("organization") : "/profile");
       }
     });
 

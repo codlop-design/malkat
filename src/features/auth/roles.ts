@@ -16,5 +16,6 @@ export function getUserRole(user: AuthUser | null): UserRole | null {
 
 export function getRoleHomePath(role: UserRole | null): string {
   if (role === "instructor") return "/teacher";
+  if (role === "organization") return "/organization/dashboard";
   return "/";
 }
