@@ -43,9 +43,47 @@ type QuestionDraft = {
   admin_comment: string;
 };
 
+function VideoSubmissionPlayer({
+  src,
+  className,
+  autoPlay = false,
+}: {
+  src: string;
+  className?: string;
+  autoPlay?: boolean;
+}) {
+  const [unsupportedCodec, setUnsupportedCodec] = useState(false);
+
+  return (
+    <>
+      <video
+        controls
+        autoPlay={autoPlay}
+        playsInline
+        preload="auto"
+        src={src}
+        onLoadedMetadata={(event) => {
+          if (event.currentTarget.videoWidth === 0) {
+            setUnsupportedCodec(true);
+          }
+        }}
+        onError={() => setUnsupportedCodec(true)}
+        className={className}
+      />
+      {unsupportedCodec ? (
+        <div className="border-t border-amber-500/30 bg-amber-950/80 px-3.5 py-2.5 text-xs text-amber-100">
+          تعذر عرض صورة الفيديو لأن ترميزه (مثل HEVC / H.265) غير مدعوم في هذا
+          المتصفح؛ يمكنك فتحه أو تحميله لتشغيله في مشغل الفيديو على جهازك.
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 function renderSubmissionMedia(
   question: TeacherCorrectionQuestion,
   onPreviewImage: (url: string) => void,
+  onPreviewVideo: (url: string) => void,
 ) {
   if (!question.file) return null;
 
@@ -82,13 +120,30 @@ function renderSubmissionMedia(
 
   if (type === "video" || /\.(mp4|mov|avi|webm)(\?|$)/i.test(lowerUrl)) {
     return (
-      <div className="mt-3 overflow-hidden rounded-2xl border border-[#E5EFED] bg-black">
-        <video
-          controls
-          preload="metadata"
+      <div className="mt-3 overflow-hidden rounded-2xl border border-[#E5EFED] bg-[#0B1211]">
+        <VideoSubmissionPlayer
           src={question.file}
-          className="max-h-96 w-full"
+          className="max-h-96 w-full bg-black"
         />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#111918] px-3.5 py-2 text-xs">
+          <button
+            type="button"
+            onClick={() => onPreviewVideo(question.file!)}
+            className="inline-flex items-center gap-1.5 font-bold text-[#7DE2D1] transition hover:text-white"
+          >
+            <Eye className="size-3.5" aria-hidden />
+            <span>عرض في نافذة أكبر</span>
+          </button>
+          <a
+            href={question.file}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-semibold text-white/80 transition hover:text-white"
+          >
+            <span>فتح / تحميل الفيديو</span>
+            <ExternalLink className="size-3.5" aria-hidden />
+          </a>
+        </div>
       </div>
     );
   }
@@ -125,6 +180,7 @@ export default function TeacherCorrectionDetailView({
   const [item, setItem] = useState<TeacherCorrectionItem>(initialItem);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [previewVideoUrl, setPreviewVideoUrl] = useState<string | null>(null);
   const [openQuestions, setOpenQuestions] = useState<Record<number, boolean>>(
     () => {
       const firstId = initialItem.questions?.[0]?.question_id;
@@ -133,13 +189,16 @@ export default function TeacherCorrectionDetailView({
   );
 
   useEffect(() => {
-    if (!previewImageUrl) return;
+    if (!previewImageUrl && !previewVideoUrl) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPreviewImageUrl(null);
+      if (event.key === "Escape") {
+        setPreviewImageUrl(null);
+        setPreviewVideoUrl(null);
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [previewImageUrl]);
+  }, [previewImageUrl, previewVideoUrl]);
 
   const [drafts, setDrafts] = useState<Record<number, QuestionDraft>>(() => {
     const initial: Record<number, QuestionDraft> = {};
@@ -421,7 +480,7 @@ export default function TeacherCorrectionDetailView({
                 </div>
               ) : null}
 
-              {renderSubmissionMedia(question, setPreviewImageUrl)}
+              {renderSubmissionMedia(question, setPreviewImageUrl, setPreviewVideoUrl)}
 
               {question.answers.length > 0 ? (
                 <div className="mt-4 flex flex-col gap-2">
@@ -577,6 +636,34 @@ export default function TeacherCorrectionDetailView({
               src={previewImageUrl}
               alt="معاينة تسليم الطالب"
               className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain"
+            />
+          </div>
+        </div>
+      ) : null}
+      {previewVideoUrl ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="معاينة فيديو تسليم الطالب"
+          onClick={() => setPreviewVideoUrl(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-black p-3 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewVideoUrl(null)}
+              aria-label="إغلاق المعاينة"
+              className="absolute end-5 top-5 z-10 flex size-9 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/35"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+            <VideoSubmissionPlayer
+              src={previewVideoUrl}
+              autoPlay
+              className="max-h-[82vh] w-full rounded-2xl bg-black"
             />
           </div>
         </div>
