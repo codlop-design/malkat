@@ -185,7 +185,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex size-9 items-center justify-center rounded-full bg-[#09a9bd] text-white transition-colors hover:bg-[#078b9b]"
+                    className="flex size-9 items-center justify-center rounded-full bg-white text-primary transition-colors hover:bg-white/90"
                   >
                     {Icon === TikTokIcon || Icon === XIcon ? (
                       <Icon className="size-4.5" />
@@ -203,7 +203,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-6 border-t border-white/40 py-5">
+        <div className="min-[576px]:mt-6 border-t border-white/40 py-5">
           <div className="flex flex-col items-center gap-3 text-center text-xs text-white/90">
             <nav aria-label="روابط قانونية" className="flex flex-wrap items-center justify-center gap-3">
                 {legalLinks.map((link) => (
