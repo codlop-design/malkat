@@ -3,7 +3,11 @@ import Link from "next/link";
 
 import { cn } from "@/src/lib/utils";
 
-export type TeacherCourseActionMode = "qualified" | "unqualified" | null;
+export type TeacherCourseActionMode =
+  | "qualified"
+  | "unqualified"
+  | "organization"
+  | null;
 
 type TeacherCourseActionsProps = {
   mode: Exclude<TeacherCourseActionMode, null>;
@@ -15,6 +19,21 @@ export default function TeacherCourseActions({
   compact = false,
 }: TeacherCourseActionsProps) {
   const heightClass = compact ? "h-11 text-sm" : "h-12 text-sm";
+
+  if (mode === "organization") {
+    return (
+      <Link
+        href="/organization/teachers"
+        className={cn(
+          "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-white shadow-sm transition-colors hover:bg-primary/90",
+          heightClass,
+        )}
+      >
+        <Users className="size-4 shrink-0" aria-hidden />
+        <span>المعلمين</span>
+      </Link>
+    );
+  }
 
   if (mode === "unqualified") {
     return (

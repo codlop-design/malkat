@@ -44,10 +44,11 @@ export default function CardMedia({
 }: CardMediaProps) {
   const { isAuthenticated, isAuthReady, user } = useAuth();
   const { isReady, hasPurchase } = useFavourites();
+  const role = getUserRole(user);
   const isTeacherCourse =
     isAuthReady &&
     isAuthenticated &&
-    getUserRole(user) === "instructor" &&
+    (role === "instructor" || role === "organization") &&
     category === "courses";
   const purchased = useProductIsBought(category, slug, isBought);
   const isDirectJoin = cartPayload?.isFree === true;

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import BookLoader from "@/src/components/BookLoader";
 import ShareButton from "@/src/components/ShareButton";
 import AddToCartButton from "@/src/features/cart/components/AddToCartButton";
 import type { AddToCartPayload } from "@/src/features/cart/types/cart-types";
@@ -26,6 +27,7 @@ type ProductDetailMediaProps = {
   showAddToCart?: boolean;
   continueLearningHref?: string;
   teacherCourseMode?: TeacherCourseActionMode;
+  isResolvingCourseActions?: boolean;
 };
 
 export default function ProductDetailMedia({
@@ -38,6 +40,7 @@ export default function ProductDetailMedia({
   showAddToCart = true,
   continueLearningHref,
   teacherCourseMode = null,
+  isResolvingCourseActions = false,
 }: ProductDetailMediaProps) {
   const shareUrl = productDetailHref(category, slug);
 
@@ -63,7 +66,11 @@ export default function ProductDetailMedia({
           className="size-10 rounded-full bg-white/90 text-[#454545] shadow-sm hover:bg-white"
         />
       </div>
-      {teacherCourseMode ? (
+      {category === "courses" && isResolvingCourseActions ? (
+        <div className="absolute inset-x-4 bottom-4 z-10 flex h-11 items-center justify-center rounded-xl border border-[#E8E8E8] bg-white/95 shadow-sm lg:hidden">
+          <BookLoader size="sm" showLabel={false} label="جارٍ التحقق من الصلاحيات" />
+        </div>
+      ) : teacherCourseMode ? (
         <div className="absolute inset-x-4 bottom-4 z-10 lg:hidden">
           <TeacherCourseActions mode={teacherCourseMode} compact />
         </div>

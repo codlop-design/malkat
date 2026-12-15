@@ -54,8 +54,15 @@ export default function ProductDetailPageContent({
     isAuthReady &&
     isAuthenticated &&
     getUserRole(user) === "instructor";
-  const [teacherCourseMode, setTeacherCourseMode] =
-    useState<TeacherCourseActionMode>(null);
+  const isOrganization =
+    showCourseStages &&
+    isAuthReady &&
+    isAuthenticated &&
+    getUserRole(user) === "organization";
+  const [resolvedTeacherResult, setResolvedTeacherResult] = useState<{
+    slug: string;
+    mode: TeacherCourseActionMode;
+  } | null>(null);
 
   useEffect(() => {
     if (!isTeacher) {
@@ -70,20 +77,28 @@ export default function ProductDetailPageContent({
       )
       .then(({ data: res, status }) => {
         if (cancelled || status >= 400 || !res.success || !res.data) {
+          if (!cancelled) {
+            setResolvedTeacherResult({ slug: data.slug, mode: null });
+          }
           return;
         }
         const ownsCourse = res.data.courses.some((c) => c.slug === data.slug);
         if (!ownsCourse) {
-          setTeacherCourseMode(null);
+          setResolvedTeacherResult({ slug: data.slug, mode: null });
           return;
         }
         const approved =
           res.data.qualification_status === "accepted" ||
           res.data.qualification_status === "approved";
-        setTeacherCourseMode(approved ? "qualified" : "unqualified");
+        setResolvedTeacherResult({
+          slug: data.slug,
+          mode: approved ? "qualified" : "unqualified",
+        });
       })
       .catch(() => {
-        if (!cancelled) setTeacherCourseMode(null);
+        if (!cancelled) {
+          setResolvedTeacherResult({ slug: data.slug, mode: null });
+        }
       });
 
     return () => {
@@ -91,7 +106,15 @@ export default function ProductDetailPageContent({
     };
   }, [isTeacher, data.slug]);
 
-  const resolvedTeacherCourseMode = isTeacher ? teacherCourseMode : null;
+  const isResolvingCourseActions =
+    showCourseStages &&
+    (!isAuthReady ||
+      (isTeacher && resolvedTeacherResult?.slug !== data.slug));
+  const resolvedTeacherCourseMode: TeacherCourseActionMode = isOrganization
+    ? "organization"
+    : isTeacher && resolvedTeacherResult?.slug === data.slug
+      ? resolvedTeacherResult.mode
+      : null;
 
   const isEnrolledStudent =
     showCourseStages &&
@@ -115,6 +138,7 @@ export default function ProductDetailPageContent({
           showAddToCart={showAddToCart}
           continueLearningHref={continueLearningHref}
           teacherCourseMode={resolvedTeacherCourseMode}
+          isResolvingCourseActions={isResolvingCourseActions}
           rating={rating}
           reviewCount={reviewCount}
         />
