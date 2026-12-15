@@ -20,6 +20,7 @@ export default async function TeacherReportsPage() {
     <TeacherReportsView
       initialData={reports}
       availableCourses={dashboard?.courses ?? []}
+      qualificationStatus={dashboard?.qualification_status ?? null}
     />
   );
 }

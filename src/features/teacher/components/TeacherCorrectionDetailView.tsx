@@ -4,14 +4,17 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
+  Eye,
   FileText,
   UserCheck,
+  X,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import BookLoader from "@/src/components/BookLoader";
 
@@ -40,7 +43,10 @@ type QuestionDraft = {
   admin_comment: string;
 };
 
-function renderSubmissionMedia(question: TeacherCorrectionQuestion) {
+function renderSubmissionMedia(
+  question: TeacherCorrectionQuestion,
+  onPreviewImage: (url: string) => void,
+) {
   if (!question.file) return null;
 
   const type = question.type;
@@ -51,13 +57,25 @@ function renderSubmissionMedia(question: TeacherCorrectionQuestion) {
     /\.(png|jpe?g|webp|gif)(\?|$)/i.test(lowerUrl)
   ) {
     return (
-      <div className="mt-3 overflow-hidden rounded-2xl border border-[#E5EFED] bg-white p-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={question.file}
-          alt="تسليم الطالب"
-          className="max-h-96 w-full rounded-xl object-contain"
-        />
+      <div className="mt-3">
+        <button
+          type="button"
+          onClick={() => onPreviewImage(question.file!)}
+          aria-label="عرض صورة تسليم الطالب"
+          className="group relative inline-block overflow-hidden rounded-2xl border border-[#E5EFED] bg-white p-1.5 shadow-xs transition hover:border-primary"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={question.file}
+            alt="تسليم الطالب"
+            className="size-28 rounded-xl object-cover"
+          />
+          <span className="absolute inset-1.5 flex items-center justify-center rounded-xl bg-black/30 text-white transition group-hover:bg-black/45">
+            <span className="flex size-9 items-center justify-center rounded-full bg-black/55 backdrop-blur-xs">
+              <Eye className="size-4" aria-hidden />
+            </span>
+          </span>
+        </button>
       </div>
     );
   }
@@ -106,6 +124,22 @@ export default function TeacherCorrectionDetailView({
   const router = useRouter();
   const [item, setItem] = useState<TeacherCorrectionItem>(initialItem);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [openQuestions, setOpenQuestions] = useState<Record<number, boolean>>(
+    () => {
+      const firstId = initialItem.questions?.[0]?.question_id;
+      return firstId !== undefined ? { [firstId]: true } : {};
+    },
+  );
+
+  useEffect(() => {
+    if (!previewImageUrl) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPreviewImageUrl(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [previewImageUrl]);
 
   const [drafts, setDrafts] = useState<Record<number, QuestionDraft>>(() => {
     const initial: Record<number, QuestionDraft> = {};
@@ -130,6 +164,13 @@ export default function TeacherCorrectionDetailView({
   const reviewedLabel = formatTeacherDateTime(item.reviewed_at);
   const questions = item.questions ?? [];
 
+  function toggleQuestion(questionId: number) {
+    setOpenQuestions((prev) => ({
+      ...prev,
+      [questionId]: !prev[questionId],
+    }));
+  }
+
   function updateDraft(
     questionId: number,
     patch: Partial<QuestionDraft>,
@@ -150,10 +191,11 @@ export default function TeacherCorrectionDetailView({
 
     const payload: TeacherCorrectionSubmitQuestion[] = questions.map((q) => {
       const draft = drafts[q.question_id];
+      const isCorrect = draft ? draft.is_correct : q.is_correct;
       return {
         question_id: q.question_id,
-        is_correct: draft ? draft.is_correct : q.is_correct,
-        admin_comment: draft?.admin_comment.trim() || null,
+        is_correct: isCorrect,
+        admin_comment: isCorrect ? null : draft?.admin_comment.trim() || null,
       };
     });
 
@@ -284,54 +326,78 @@ export default function TeacherCorrectionDetailView({
           };
           const showReviewControls =
             canSubmitReview && question.needs_review;
+          const isOpen = Boolean(openQuestions[question.question_id]);
 
           return (
             <div
               key={question.question_id}
               className="rounded-3xl border border-[#E5EFED] bg-white p-5 shadow-xs sm:p-6"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF4F3] pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-[#E8F6F4] text-xs font-bold text-primary">
+              <button
+                type="button"
+                onClick={() => toggleQuestion(question.question_id)}
+                aria-expanded={isOpen}
+                className="flex w-full flex-wrap items-center justify-between gap-2 text-right"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#E8F6F4] text-xs font-bold text-primary">
                     {index + 1}
                   </span>
-                  <span className="text-xs font-bold text-[#4B5563]">
-                    {question.type_label}
-                  </span>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-xs font-bold text-[#4B5563]">
+                      {question.type_label}
+                    </span>
+                    {!isOpen && question.question_text ? (
+                      <span className="truncate text-xs text-[#6B7280]">
+                        {question.question_text}
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
 
-                {!question.needs_review ? (
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold",
-                      question.is_correct
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-rose-100 text-rose-800",
-                    )}
-                  >
-                    {question.is_correct ? (
-                      <CheckCircle2 className="size-3.5" aria-hidden />
-                    ) : (
-                      <XCircle className="size-3.5" aria-hidden />
-                    )}
-                    <span>
-                      {question.is_correct
-                        ? "إجابة صحيحة / مقبول"
-                        : "إجابة غير صحيحة / يُعاد"}
+                <div className="flex items-center gap-2">
+                  {!question.needs_review ? (
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold",
+                        question.is_correct
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-rose-100 text-rose-800",
+                      )}
+                    >
+                      {question.is_correct ? (
+                        <CheckCircle2 className="size-3.5" aria-hidden />
+                      ) : (
+                        <XCircle className="size-3.5" aria-hidden />
+                      )}
+                      <span>
+                        {question.is_correct
+                          ? "إجابة صحيحة / مقبول"
+                          : "إجابة غير صحيحة / يُعاد"}
+                      </span>
                     </span>
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-800">
-                    يحتاج تصحيح المعلم
-                  </span>
-                )}
-              </div>
+                  ) : (
+                    <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-800">
+                      يحتاج تصحيح المعلم
+                    </span>
+                  )}
+                  <ChevronDown
+                    className={cn(
+                      "size-4 shrink-0 text-[#6B7280] transition-transform",
+                      isOpen && "rotate-180",
+                    )}
+                    aria-hidden
+                  />
+                </div>
+              </button>
 
-              {question.question_text ? (
-                <p className="mt-4 text-sm font-bold text-[#171717]">
-                  {question.question_text}
-                </p>
-              ) : null}
+              {isOpen ? (
+                <div className="mt-3 border-t border-[#EEF4F3] pt-4">
+                  {question.question_text ? (
+                    <p className="text-sm font-bold text-[#171717]">
+                      {question.question_text}
+                    </p>
+                  ) : null}
 
               {question.question_image ? (
                 <div className="mt-3 overflow-hidden rounded-2xl border border-[#E5EFED] bg-[#FAFDFC] p-2">
@@ -355,7 +421,7 @@ export default function TeacherCorrectionDetailView({
                 </div>
               ) : null}
 
-              {renderSubmissionMedia(question)}
+              {renderSubmissionMedia(question, setPreviewImageUrl)}
 
               {question.answers.length > 0 ? (
                 <div className="mt-4 flex flex-col gap-2">
@@ -429,23 +495,25 @@ export default function TeacherCorrectionDetailView({
                     </button>
                   </div>
 
-                  <div className="mt-3">
-                    <label className="mb-1.5 block text-xs font-bold text-[#374151]">
-                      ملاحظة المعلم للطالب (اختياري)
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={draft.admin_comment}
-                      onChange={(e) =>
-                        updateDraft(question.question_id, {
-                          admin_comment: e.target.value,
-                        })
-                      }
-                      disabled={isSubmitting}
-                      placeholder="اكتب ملاحظتك أو توجيهك للطالب هنا..."
-                      className="w-full rounded-2xl border border-[#D9E5E3] bg-[#FAFDFC] px-4 py-2.5 text-sm text-[#171717] outline-none transition focus:border-primary focus:bg-white"
-                    />
-                  </div>
+                  {!draft.is_correct ? (
+                    <div className="mt-3">
+                      <label className="mb-1.5 block text-xs font-bold text-[#374151]">
+                        ملاحظة المعلم للطالب (اختياري)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={draft.admin_comment}
+                        onChange={(e) =>
+                          updateDraft(question.question_id, {
+                            admin_comment: e.target.value,
+                          })
+                        }
+                        disabled={isSubmitting}
+                        placeholder="اكتب ملاحظتك أو توجيهك للطالب هنا..."
+                        className="w-full rounded-2xl border border-[#D9E5E3] bg-[#FAFDFC] px-4 py-2.5 text-sm text-[#171717] outline-none transition focus:border-primary focus:bg-white"
+                      />
+                    </div>
+                  ) : null}
                 </div>
               ) : question.admin_comment ? (
                 <div className="mt-4 rounded-2xl border border-[#E5EFED] bg-[#F7FAF9] p-3.5 text-xs text-[#374151]">
@@ -453,6 +521,8 @@ export default function TeacherCorrectionDetailView({
                     ملاحظة المصحح:{" "}
                   </span>
                   <span>{question.admin_comment}</span>
+                </div>
+              ) : null}
                 </div>
               ) : null}
             </div>
@@ -481,6 +551,36 @@ export default function TeacherCorrectionDetailView({
           </div>
         ) : null}
       </form>
+
+      {previewImageUrl ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="معاينة صورة تسليم الطالب"
+          onClick={() => setPreviewImageUrl(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-3xl bg-white p-3 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewImageUrl(null)}
+              aria-label="إغلاق المعاينة"
+              className="absolute end-5 top-5 z-10 flex size-9 items-center justify-center rounded-full bg-black/65 text-white transition hover:bg-black/85"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={previewImageUrl}
+              alt="معاينة تسليم الطالب"
+              className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain"
+            />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

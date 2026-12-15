@@ -8,6 +8,9 @@ import type { AddToCartPayload } from "@/src/features/cart/types/cart-types";
 import FavouriteButton from "@/src/features/products/components/FavouriteButton";
 import ContinueLearningButton from "@/src/features/products/components/detail/ContinueLearningButton";
 import ProductInterestButton from "@/src/features/products/components/detail/ProductInterestButton";
+import TeacherCourseActions, {
+  type TeacherCourseActionMode,
+} from "@/src/features/products/components/detail/TeacherCourseActions";
 import {
   productDetailHref,
   type CatalogSectionKey,
@@ -22,6 +25,7 @@ type ProductDetailMediaProps = {
   cartPayload: AddToCartPayload;
   showAddToCart?: boolean;
   continueLearningHref?: string;
+  teacherCourseMode?: TeacherCourseActionMode;
 };
 
 export default function ProductDetailMedia({
@@ -33,6 +37,7 @@ export default function ProductDetailMedia({
   cartPayload,
   showAddToCart = true,
   continueLearningHref,
+  teacherCourseMode = null,
 }: ProductDetailMediaProps) {
   const shareUrl = productDetailHref(category, slug);
 
@@ -58,34 +63,40 @@ export default function ProductDetailMedia({
           className="size-10 rounded-full bg-white/90 text-[#454545] shadow-sm hover:bg-white"
         />
       </div>
-      <div
-        className={`absolute inset-x-4 bottom-4 z-10 grid gap-2 lg:hidden ${
-          continueLearningHref || showAddToCart ? "grid-cols-2" : "grid-cols-1"
-        }`}
-      >
-        {continueLearningHref ? (
-          <ContinueLearningButton
-            href={continueLearningHref}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90"
-          />
-        ) : (
-          <ProductInterestButton
-            className="h-11 rounded-xl bg-white/95 px-3 text-sm shadow-sm"
-          />
-        )}
-        {continueLearningHref ? (
-          <ProductInterestButton className="h-11 rounded-xl bg-white/95 px-3 text-sm shadow-sm" />
-        ) : showAddToCart ? (
-          <AddToCartButton
-            payload={cartPayload}
-            label={cartLabel}
-            iconSize={18}
-            variant="button"
-            reloadPageOnSuccess
-            className="h-11 rounded-xl px-3 text-sm shadow-sm"
-          />
-        ) : null}
-      </div>
+      {teacherCourseMode ? (
+        <div className="absolute inset-x-4 bottom-4 z-10 lg:hidden">
+          <TeacherCourseActions mode={teacherCourseMode} compact />
+        </div>
+      ) : (
+        <div
+          className={`absolute inset-x-4 bottom-4 z-10 grid gap-2 lg:hidden ${
+            continueLearningHref || showAddToCart ? "grid-cols-2" : "grid-cols-1"
+          }`}
+        >
+          {continueLearningHref ? (
+            <ContinueLearningButton
+              href={continueLearningHref}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90"
+            />
+          ) : (
+            <ProductInterestButton
+              className="h-11 rounded-xl bg-white/95 px-3 text-sm shadow-sm"
+            />
+          )}
+          {continueLearningHref ? (
+            <ProductInterestButton className="h-11 rounded-xl bg-white/95 px-3 text-sm shadow-sm" />
+          ) : showAddToCart ? (
+            <AddToCartButton
+              payload={cartPayload}
+              label={cartLabel}
+              iconSize={18}
+              variant="button"
+              reloadPageOnSuccess
+              className="h-11 rounded-xl px-3 text-sm shadow-sm"
+            />
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }
