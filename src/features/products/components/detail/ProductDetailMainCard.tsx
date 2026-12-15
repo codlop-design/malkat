@@ -4,6 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/src/components/ui/accordion";
+import BookLoader from "@/src/components/BookLoader";
 import AddToCartButton from "@/src/features/cart/components/AddToCartButton";
 import type { AddToCartPayload } from "@/src/features/cart/types/cart-types";
 import ProductCategoryInfo from "@/src/features/products/components/detail/ProductCategoryInfo";
@@ -24,6 +25,7 @@ type ProductDetailMainCardProps = {
   showAddToCart: boolean;
   continueLearningHref?: string;
   teacherCourseMode?: TeacherCourseActionMode;
+  isResolvingCourseActions?: boolean;
   rating: number;
   reviewCount: number;
 };
@@ -35,6 +37,7 @@ export default function ProductDetailMainCard({
   showAddToCart,
   continueLearningHref,
   teacherCourseMode = null,
+  isResolvingCourseActions = false,
   rating,
   reviewCount,
 }: ProductDetailMainCardProps) {
@@ -56,6 +59,7 @@ export default function ProductDetailMainCard({
               showAddToCart={showAddToCart}
               continueLearningHref={continueLearningHref}
               teacherCourseMode={teacherCourseMode}
+              isResolvingCourseActions={isResolvingCourseActions}
             />
           </div>
         ) : null}
@@ -114,6 +118,7 @@ export default function ProductDetailMainCard({
               showAddToCart={showAddToCart}
               continueLearningHref={continueLearningHref}
               teacherCourseMode={teacherCourseMode}
+              isResolvingCourseActions={isResolvingCourseActions}
             />
             {category === "courses" && detail.courseFeatures ? (
               <ul className="mt-6 flex flex-col gap-3">
@@ -129,7 +134,11 @@ export default function ProductDetailMainCard({
               </ul>
             ) : null}
             {category === "courses" ? (
-              teacherCourseMode ? (
+              isResolvingCourseActions ? (
+                <div className="mt-6 hidden h-12 items-center justify-center rounded-xl border border-[#E8E8E8] bg-[#F7FAF9] lg:flex">
+                  <BookLoader size="sm" showLabel={false} label="جارٍ التحقق من الصلاحيات" />
+                </div>
+              ) : teacherCourseMode ? (
                 <div className="mt-6 hidden lg:block">
                   <TeacherCourseActions mode={teacherCourseMode} />
                 </div>

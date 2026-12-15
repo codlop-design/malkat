@@ -43,10 +43,11 @@ export default function AddToCartButton({
   const isFree = payload.isFree === true;
   const buttonLabel = isFree ? "اشترك" : label;
 
+  const role = getUserRole(user);
   if (
     isAuthReady &&
     isAuthenticated &&
-    getUserRole(user) === "instructor" &&
+    (role === "instructor" || role === "organization") &&
     payload.category === "courses"
   ) {
     return null;

@@ -39,7 +39,12 @@ export default function FavouriteButton({
   );
   const [isPending, setIsPending] = useState(false);
 
-  if (isAuthReady && isAuthenticated && getUserRole(user) === "instructor") {
+  const role = getUserRole(user);
+  if (
+    isAuthReady &&
+    isAuthenticated &&
+    (role === "instructor" || role === "organization")
+  ) {
     return null;
   }
 
