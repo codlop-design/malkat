@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   Award,
-  BookOpen,
   Check,
   ChevronLeft,
   CirclePlay,
@@ -31,23 +30,19 @@ export default function StudentCourseLearningPage({
   stages,
 }: StudentCourseLearningData) {
   const progress = safeProgress(course.progress_percentage);
-  const lastStage = stages.at(-1);
-  const finalEvaluationPassed = lastStage?.exam?.isPassed === true;
-  const finalEvaluationLocked = !lastStage?.exam || lastStage.exam.isLocked;
-  const coursePageHref = `/student/courses/${encodeURIComponent(course.slug)}`;
-  const finalEvaluationHref = lastStage?.exam
-    ? `/products/courses/${encodeURIComponent(course.slug)}/assessments/${lastStage.id}?${new URLSearchParams({
-        returnTo: coursePageHref,
-        ...(lastStage.exam.isPassed ? { review: "1" } : {}),
-      }).toString()}`
+  const finalExam = course.final_exam;
+  const finalEvaluationPassed = finalExam?.is_passed === true;
+  const finalEvaluationLocked = !finalExam || finalExam.is_locked;
+  const finalEvaluationHref = finalExam?.has_quiz
+    ? `/student/courses/${encodeURIComponent(course.slug)}/final-assessment`
     : null;
 
   return (
     <div className="min-h-screen bg-[#fafafa] pb-12 pt-5 sm:pt-7" dir="rtl">
-      <div className="container mx-auto max-w-[1320px] px-4 sm:px-7 xl:px-10">
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-7 xl:px-0">
         <nav
           aria-label="مسار التنقل"
-          className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#69726f] sm:text-sm"
+          className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#69726f] sm:text-sm"
         >
           <Link href="/" className="transition-colors hover:text-[#00655c]">
             الرئيسية
@@ -72,8 +67,8 @@ export default function StudentCourseLearningPage({
           </div>
         ) : null}
 
-        <section className="grid gap-5 rounded-2xl border border-[#d8e0dd] bg-white p-4 shadow-[0_2px_12px_rgba(24,53,47,0.04)] sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center lg:gap-7 lg:p-7">
-          <div className="order-2 min-w-0 lg:order-1">
+        <section className="grid gap-5 lg:grid-cols-[337px_minmax(0,1fr)] lg:items-center lg:gap-[17px]">
+          <div className="order-2 min-w-0">
             <div className="mb-3 flex flex-wrap gap-2">
               {course.age_group ? (
                 <span className="rounded-full bg-[#fff0c7] px-3 py-1 text-[11px] font-medium text-[#7b5b0b]">
@@ -84,16 +79,16 @@ export default function StudentCourseLearningPage({
                 {course.total_stages} مراحل تعليمية
               </span>
             </div>
-            <h1 className="text-xl font-bold leading-relaxed text-[#181d1c] sm:text-2xl lg:text-[28px]">
+            <h1 className="text-xl font-bold leading-relaxed text-[#181d1c] sm:text-2xl lg:text-[32px]">
               {course.title}
             </h1>
             {course.overview ? (
-              <p className="mt-2 max-w-4xl text-xs leading-6 text-[#64716d] sm:text-sm sm:leading-7">
+              <p className="mt-2 max-w-4xl text-sm leading-7 text-[#64716d]">
                 {course.overview}
               </p>
             ) : null}
 
-            <div className="mt-5 rounded-xl border border-[#d9e2df] bg-[#f6f9f7] px-3 py-3 sm:px-4">
+            <div className="mt-5 rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] p-4">
               <div className="mb-2 flex items-center justify-between gap-3 text-xs sm:text-sm">
                 <span className="font-medium text-[#34413e]">تقدمك في المساق</span>
                 <span className="shrink-0 font-semibold text-[#00655c]" dir="rtl">
@@ -105,7 +100,7 @@ export default function StudentCourseLearningPage({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress}
-                className="h-2 overflow-hidden rounded-full bg-[#e3ebe7]"
+                className="h-3 overflow-hidden rounded-full bg-[#dfe3e1]"
                 role="progressbar"
               >
                 <span
@@ -121,7 +116,7 @@ export default function StudentCourseLearningPage({
             </div>
           </div>
 
-          <div className="order-1 h-48 overflow-hidden rounded-xl bg-[#edf5f2] sm:h-56 lg:order-2 lg:h-[230px]">
+          <div className="order-1 h-[210px] overflow-hidden rounded-xl bg-[#edf5f2] sm:h-[230px] lg:h-[248px]">
             {course.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -129,11 +124,7 @@ export default function StudentCourseLearningPage({
                 alt={course.title}
                 className="size-full object-cover"
               />
-            ) : (
-              <div className="flex size-full items-center justify-center text-[#00655c]/55">
-                <BookOpen aria-hidden="true" className="size-16" strokeWidth={1.2} />
-              </div>
-            )}
+            ) : null}
           </div>
         </section>
 
@@ -142,7 +133,7 @@ export default function StudentCourseLearningPage({
             <div>
               <h2
                 id="course-stages-title"
-                className="text-lg font-bold text-[#181d1c] sm:text-xl"
+                className="text-lg font-bold text-[#181d1c] sm:text-2xl"
               >
                 خريطة مراحل المساق
               </h2>
@@ -156,7 +147,7 @@ export default function StudentCourseLearningPage({
           </div>
 
           {stages.length ? (
-            <div className="relative flex flex-col gap-3">
+            <div className="relative flex flex-col gap-6">
               <div
                 aria-hidden="true"
                 className="absolute bottom-5 right-[15px] top-5 w-px bg-[#cbd8d3] sm:right-[17px]"
@@ -192,34 +183,38 @@ export default function StudentCourseLearningPage({
                   <span className="rounded-full bg-white px-2 py-0.5 text-[10px] text-[#64716d]">
                     {finalEvaluationPassed
                       ? "مكتمل"
-                      : finalEvaluationLocked
+                      : !finalExam
+                        ? "غير متاح"
+                        : finalEvaluationLocked
                         ? "مغلق"
-                        : lastStage?.exam?.statusLabel || "متاح"}
+                      : finalExam?.status_label || "متاح"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-5 text-[#69726f]">
                   {finalEvaluationPassed
                     ? "اجتزت التقييم النهائي بنجاح."
-                    : finalEvaluationLocked
+                    : !finalExam
+                      ? "لم يرسل الخادم تقويمًا نهائيًا لهذا المساق حتى الآن."
+                      : finalEvaluationLocked
                       ? "يُفتح التقييم بعد إتمام جميع مراحل المساق."
-                      : lastStage?.exam?.needsReview
+                      : finalExam?.needs_review
                         ? "تم إرسال إجابتك وبانتظار التصحيح."
-                      : lastStage?.exam?.title || "أكمل التقييم النهائي للمساق."}
+                      : finalExam?.title || "أكمل التقييم النهائي للمساق."}
                 </p>
               </div>
             </div>
-            {finalEvaluationHref && !finalEvaluationLocked && !finalEvaluationPassed ? (
+            {finalEvaluationHref && (!finalEvaluationLocked || finalExam?.needs_review || finalEvaluationPassed) ? (
               <Link
                 href={finalEvaluationHref}
                 className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#087c6b] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#00655c] sm:self-auto"
               >
                 <ClipboardCheck aria-hidden="true" className="size-3.5" />
-                {lastStage?.exam?.needsReview ? "عرض تفاصيل التقييم" : "ابدأ التقييم"}
+                {finalExam?.needs_review ? "عرض حالة المراجعة" : finalEvaluationPassed ? "عرض النتيجة" : "ابدأ التقييم"}
               </Link>
             ) : (
               <span className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-[#d2dfda] bg-white/70 px-3 text-xs font-medium text-[#69726f] sm:self-auto">
                 <LockKeyhole aria-hidden="true" className="size-3.5" />
-                {finalEvaluationPassed ? "تم اجتيازه" : "مغلق حتى إتمام المراحل"}
+                {finalEvaluationPassed ? "تم اجتيازه" : !finalExam ? "غير متاح حاليًا" : finalExam?.needs_review ? "قيد المراجعة" : "مغلق حتى إتمام المراحل"}
               </span>
             )}
           </div>
@@ -250,7 +245,7 @@ function CourseStageCard({
           : "كمل المرحلة";
 
   return (
-    <article className="relative flex items-start gap-3 sm:gap-4">
+      <article className="relative flex items-start gap-4 sm:gap-6">
       <span
         aria-hidden="true"
         className={`relative z-[1] mt-3 flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-[#fafafa] sm:size-9 ${
@@ -281,7 +276,7 @@ function CourseStageCard({
             : "border-[#d8e0dd]"
         }`}
       >
-        <div className="flex w-full flex-col gap-3 p-3 text-right sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-5 sm:py-4">
+        <div className="flex w-full flex-col gap-3 p-4 text-right sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6">
           <span className="min-w-0 flex-1">
             <span className="mb-1.5 flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-medium text-[#69726f]">
@@ -303,7 +298,7 @@ function CourseStageCard({
               {stage.totalItems > 0 ? ` · ${stage.completedItems} من ${stage.totalItems} تقييمات مجتازة` : ""}
               {stage.exam ? ` · ${stage.exam.title}` : ""}
             </span>
-            {!locked ? (
+            {stage.isActive ? (
               <span className="mt-2 flex items-center gap-2">
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e6eeea]">
                   <span

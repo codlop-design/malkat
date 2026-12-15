@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
-  Loader2,
   UserCheck,
   XCircle,
 } from "lucide-react";
@@ -14,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import BookLoader from "@/src/components/BookLoader";
 
 import { submitTeacherCorrection } from "@/src/features/teacher/api/correctionsClient";
 import {
@@ -468,7 +468,7 @@ export default function TeacherCorrectionDetailView({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  <BookLoader size="xs" showLabel={false} tone="inverse" label="جارٍ اعتماد التصحيح" />
                   <span>جاري اعتماد التصحيح...</span>
                 </>
               ) : (

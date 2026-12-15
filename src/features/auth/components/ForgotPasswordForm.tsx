@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { InputField } from "@/src/components/InputField";
+import BookLoader from "@/src/components/BookLoader";
 import PhoneInput from "@/src/components/PhoneInput";
 import { SubmitButton } from "@/src/components/SubmitButton";
 import {
@@ -428,7 +429,7 @@ function VerifyStep({
         className="text-sm text-primary hover:underline disabled:cursor-not-allowed disabled:text-[#9CA3AF] disabled:no-underline"
       >
         {isResending
-          ? "جاري الإرسال..."
+          ? <span className="inline-flex items-center gap-2"><BookLoader size="xs" label="جارٍ إرسال الرمز" showLabel={false} /> جاري الإرسال...</span>
           : resendCooldown > 0
             ? `إعادة الإرسال خلال ${resendCooldown} ث`
             : "إعادة إرسال الرمز"}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type MouseEvent } from "react";
 import { toast } from "sonner";
 
+import CircularLoader from "@/src/components/CircularLoader";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { toggleFavourite } from "@/src/features/products/api/addToFavouritesClient";
 import { useFavourites } from "@/src/features/products/context/FavouritesProvider";
@@ -88,10 +89,14 @@ export default function FavouriteButton({
       aria-pressed={isFavourite}
       aria-busy={isLoadingFavourites}
     >
-      <Heart
-        className={cn("size-5", isFavourite && "fill-primary text-primary")}
-        strokeWidth={1.5}
-      />
+      {isPending || (isAuthenticated && isLoadingFavourites) ? (
+        <CircularLoader size="sm" />
+      ) : (
+        <Heart
+          className={cn("size-5", isFavourite && "fill-primary text-primary")}
+          strokeWidth={1.5}
+        />
+      )}
     </button>
   );
 }

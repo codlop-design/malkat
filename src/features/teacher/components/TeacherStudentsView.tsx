@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Edit3,
   Eye,
-  Loader2,
   Power,
   Search,
   UserPlus,
@@ -17,6 +16,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import BookLoader from "@/src/components/BookLoader";
 
 import {
   fetchTeacherStudents,
@@ -257,8 +257,8 @@ export default function TeacherStudentsView({
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-12 text-primary">
-            <Loader2 className="size-7 animate-spin" aria-hidden />
+          <div className="flex items-center justify-center py-12">
+            <BookLoader label="جارٍ تحميل الطلاب" />
           </div>
         ) : data.items.length === 0 ? (
           <div className="p-10 text-center text-sm text-[#6B7280]">
@@ -371,10 +371,7 @@ export default function TeacherStudentsView({
                               )}
                             >
                               {isToggling ? (
-                                <Loader2
-                                  className="size-3.5 animate-spin"
-                                  aria-hidden
-                                />
+                                <BookLoader size="xs" showLabel={false} label="جارٍ تحديث الحالة" />
                               ) : null}
                               <span>
                                 {student.is_active ? "إيقاف" : "تفعيل"}
@@ -461,10 +458,7 @@ export default function TeacherStudentsView({
                         )}
                       >
                         {isToggling ? (
-                          <Loader2
-                            className="size-3.5 animate-spin"
-                            aria-hidden
-                          />
+                          <BookLoader size="xs" showLabel={false} label="جارٍ تحديث الحالة" />
                         ) : (
                           <Power className="size-3.5" aria-hidden />
                         )}

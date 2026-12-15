@@ -7,12 +7,13 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
-import { ArrowLeft, ChevronsLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, ChevronsLeft } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { InputField } from "@/src/components/InputField";
+import BookLoader from "@/src/components/BookLoader";
 import PhoneInput from "@/src/components/PhoneInput";
 import { SelectField } from "@/src/components/SelectField";
 import { SubmitButton } from "@/src/components/SubmitButton";
@@ -362,7 +363,7 @@ export default function ContactForm({
             </span>
             <span className="relative z-10 flex size-8 items-center justify-center rounded-full bg-white/20">
               {isSubmitting ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden />
+                <BookLoader size="xs" tone="inverse" label="جارٍ الإرسال" showLabel={false} />
               ) : (
                 <ChevronsLeft
                   className="size-4 transition-transform duration-200 group-hover:-translate-x-1"

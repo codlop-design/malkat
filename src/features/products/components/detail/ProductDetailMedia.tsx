@@ -6,6 +6,7 @@ import ShareButton from "@/src/components/ShareButton";
 import AddToCartButton from "@/src/features/cart/components/AddToCartButton";
 import type { AddToCartPayload } from "@/src/features/cart/types/cart-types";
 import FavouriteButton from "@/src/features/products/components/FavouriteButton";
+import ContinueLearningButton from "@/src/features/products/components/detail/ContinueLearningButton";
 import ProductInterestButton from "@/src/features/products/components/detail/ProductInterestButton";
 import {
   productDetailHref,
@@ -20,6 +21,7 @@ type ProductDetailMediaProps = {
   slug: string;
   cartPayload: AddToCartPayload;
   showAddToCart?: boolean;
+  continueLearningHref?: string;
 };
 
 export default function ProductDetailMedia({
@@ -30,6 +32,7 @@ export default function ProductDetailMedia({
   slug,
   cartPayload,
   showAddToCart = true,
+  continueLearningHref,
 }: ProductDetailMediaProps) {
   const shareUrl = productDetailHref(category, slug);
 
@@ -57,14 +60,22 @@ export default function ProductDetailMedia({
       </div>
       <div
         className={`absolute inset-x-4 bottom-4 z-10 grid gap-2 lg:hidden ${
-          showAddToCart ? "grid-cols-2" : "grid-cols-1"
+          continueLearningHref || showAddToCart ? "grid-cols-2" : "grid-cols-1"
         }`}
       >
-        <ProductInterestButton
-          label="تسجيل اهتمام"
-          className="h-11 rounded-xl bg-white/95 px-3 text-sm shadow-sm"
-        />
-        {showAddToCart ? (
+        {continueLearningHref ? (
+          <ContinueLearningButton
+            href={continueLearningHref}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90"
+          />
+        ) : (
+          <ProductInterestButton
+            className="h-11 rounded-xl bg-white/95 px-3 text-sm shadow-sm"
+          />
+        )}
+        {continueLearningHref ? (
+          <ProductInterestButton className="h-11 rounded-xl bg-white/95 px-3 text-sm shadow-sm" />
+        ) : showAddToCart ? (
           <AddToCartButton
             payload={cartPayload}
             label={cartLabel}

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import BookLoader from "@/src/components/BookLoader";
+import LoadingDots from "@/src/components/LoadingDots";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -9,6 +11,7 @@ import {
   ClipboardCheck,
   FileText,
   Headphones,
+  Hourglass,
   LockKeyhole,
   Play,
 } from "lucide-react";
@@ -52,13 +55,28 @@ function LessonTypeIcon({ type }: { type: string }) {
   return <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.7} />;
 }
 
+function examQuestionTypeLabel(type: string) {
+  switch (type) {
+    case "choice": return "اختيار من متعدد";
+    case "essay": return "سؤال مقالي";
+    case "image": return "صورة";
+    case "audio": return "صوت";
+    case "video": return "فيديو";
+    case "file": return "ملف";
+    default: return type;
+  }
+}
+
 export default function StudentCourseStagePage({
   course,
   stages,
   stageId,
 }: Props) {
   const [activeSection, setActiveSection] = useState<"content" | "tasks" | "assessments">("content");
-  const [stageQuiz, setStageQuiz] = useState<import("@/src/features/products/data/courseStages").CourseQuizLoadResult | null>(null);
+  const [stageQuizState, setStageQuizState] = useState<{
+    stageId: number;
+    result: import("@/src/features/products/data/courseStages").CourseQuizLoadResult | null;
+  } | null>(null);
   const stage = stages.find((item) => item.id === stageId)!;
   const completedLessons = Math.min(stage.completedLessons, stage.totalLessons);
   const progressTotal = stage.totalItems || stage.totalLessons;
@@ -68,31 +86,46 @@ export default function StudentCourseStagePage({
   const progress = progressTotal
     ? clampPercent((progressCompleted / progressTotal) * 100)
     : clampPercent(stage.progressPercentage);
-  const lessonQuizzes = stage.lessons.filter((lesson) => lesson.hasQuiz);
-  const passedLessonQuizzes = lessonQuizzes.filter((lesson) => lesson.isPassed).length;
   const courseHref = `/student/courses/${encodeURIComponent(course.slug)}`;
   const stageHref = `/student/courses/${encodeURIComponent(course.slug)}/stages/${stage.id}`;
   const lessonQuizReturn = `${stageHref}#lesson-quizzes`;
 
   useEffect(() => {
-    if (window.location.hash === "#lesson-quizzes") setActiveSection("content");
-    if (window.location.hash === "#stage-assessment") setActiveSection("assessments");
+    const frame = window.requestAnimationFrame(() => {
+      if (window.location.hash === "#lesson-quizzes") setActiveSection("content");
+      if (window.location.hash === "#stage-assessment") setActiveSection("assessments");
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
     if (!stage.exam) return;
+
     let cancelled = false;
-    void getCourseQuizClient(course.slug, stage.id, "content").then((result) => {
-      if (!cancelled) setStageQuiz(result);
+    void getCourseQuizClient(course.slug, stage.id, "stageExam").then((result) => {
+      if (!cancelled) setStageQuizState({ stageId: stage.id, result });
     });
     return () => { cancelled = true; };
   }, [course.slug, stage.exam, stage.id]);
 
+  const stageQuiz = stageQuizState?.stageId === stage.id ? stageQuizState.result : null;
+  const isStageQuizLoading = Boolean(stage.exam) && stageQuizState?.stageId !== stage.id;
   const stageQuestions = stageQuiz?.mode === "active"
     ? stageQuiz.quiz.questions
     : stageQuiz?.mode === "review" ? stageQuiz.review.questions : [];
   const performanceTasks = stageQuestions.filter((question) => question.category === "performance_task");
   const stageAssessments = stageQuestions.filter((question) => question.category === "assessment");
+  const stageExamPending = stage.exam?.status
+    ? stage.exam.status === "pending"
+    : stage.exam?.needsReview === true;
+  const stageExamRejected = stage.exam?.status === "rejected";
+  const stageExamPassed = Boolean(stage.exam?.isPassed || stage.exam?.status === "accepted");
+  const stageExamStatus = stageExamPending
+    ? "قيد المراجعة"
+    : stageExamRejected
+      ? "مطلوب تعديل"
+      : null;
 
   return (
     <div className="min-h-screen bg-[#fafafa] pb-12 pt-5 sm:pt-7" dir="rtl">
@@ -171,15 +204,15 @@ export default function StudentCourseStagePage({
               <StageSectionLink
                 onClick={() => setActiveSection("tasks")}
                 icon="quiz"
-                title={`2. المهام الأدائية (${performanceTasks.length})`}
-                value={`${performanceTasks.length ? (stage.exam?.isPassed ? performanceTasks.length : 0) : 0}/${performanceTasks.length}`}
+                title={`2. المهام الأدائية${isStageQuizLoading ? "" : ` (${performanceTasks.length ? 1 : 0})`}`}
+                value={isStageQuizLoading ? <LoadingDots label="جارٍ تحميل عدد المهام الأدائية" /> : stageExamStatus ?? `${performanceTasks.length && stageExamPassed ? 1 : 0}/${performanceTasks.length ? 1 : 0}`}
                 active={activeSection === "tasks"}
               />
               <StageSectionLink
                 onClick={() => setActiveSection("assessments")}
                 icon="assessment"
-                title={`3. التقويمات (${stageAssessments.length})`}
-                value={`${stage.exam?.isPassed ? stageAssessments.length : 0}/${stageAssessments.length}`}
+                title={`3. التقويمات${isStageQuizLoading ? "" : ` (${stageAssessments.length ? 1 : 0})`}`}
+                value={isStageQuizLoading ? <LoadingDots label="جارٍ تحميل عدد التقويمات" /> : stageExamStatus ?? `${stageAssessments.length && stageExamPassed ? 1 : 0}/${stageAssessments.length ? 1 : 0}`}
                 active={activeSection === "assessments"}
               />
             </nav>
@@ -189,20 +222,28 @@ export default function StudentCourseStagePage({
             {activeSection === "content" ? (
               <section id="lesson-list" aria-labelledby="lesson-list-title" className="scroll-mt-24">
                 <h2 id="lesson-list-title" className="sr-only">محتوى المرحلة</h2>
-              {stage.lessons.length ? (
+              {stage.contentItems.length ? (
                 <ul className="flex flex-col gap-4">
-                  {stage.lessons.map((lesson) => (
+                  {stage.contentItems.map((item) => item.kind === "lesson" ? (
                     <LessonCard
-                      key={lesson.id}
+                      key={`lesson-${item.lesson.id}`}
                       courseSlug={course.slug}
                       courseTitle={course.title}
                       stage={stage}
-                      lesson={lesson}
-                      quizHref={`${courseLessonPerformanceTaskHref(course.slug, lesson.id)}?${new URLSearchParams({
+                      lesson={item.lesson}
+                      quizHref={`${courseLessonPerformanceTaskHref(course.slug, item.lesson.id)}?${new URLSearchParams({
                         stage: stage.title,
                         returnTo: lessonQuizReturn,
-                        ...(lesson.isPassed ? { review: "1" } : {}),
+                        ...(item.lesson.isPassed ? { review: "1" } : {}),
                       }).toString()}`}
+                    />
+                  ) : (
+                    <StandaloneStageQuizCard
+                      key={`exam-${item.exam.id}`}
+                      courseSlug={course.slug}
+                      stage={stage}
+                      exam={item.exam}
+                      returnTo={stageHref}
                     />
                   ))}
                 </ul>
@@ -223,38 +264,31 @@ export default function StudentCourseStagePage({
                 المهام الأدائية
               </h2>
               {performanceTasks.length ? (
-                <ul className={`grid grid-cols-1 gap-4 ${performanceTasks.length > 1 ? "xl:grid-cols-2" : ""}`}>
-                  {performanceTasks.map((question) => (
-                    <li
-                      key={question.id}
-                      className="flex min-h-[120px] flex-col justify-between gap-3 rounded-xl border border-[#cbd8d4] bg-white p-4 sm:flex-row sm:items-center sm:px-4"
+                <div className="flex min-h-[120px] flex-col justify-between gap-4 rounded-xl border border-[#cbd8d4] bg-white p-4 sm:flex-row sm:items-center sm:px-5">
+                  <span className="flex min-w-0 items-start gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#fff0c7] text-[#9a6a00]">
+                      {stageExamPassed ? <Check aria-hidden="true" className="size-4" /> : stageExamPending ? <Hourglass aria-hidden="true" className="size-4" /> : <ClipboardCheck aria-hidden="true" className="size-4" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs text-[#69726f]">مهمة أدائية · {performanceTasks.length} متطلبات</span>
+                      <span className="mt-1 block break-words text-sm font-semibold text-[#202724]">أنواع الإجابة: {Array.from(new Set(performanceTasks.map((question) => examQuestionTypeLabel(question.type)))).join("، ")}</span>
+                    </span>
+                  </span>
+                  {stage.exam?.isLocked ? (
+                    <LockedAction />
+                  ) : (
+                    <Link
+                      href={`/products/courses/${encodeURIComponent(course.slug)}/performance-tasks/${stage.id}?${new URLSearchParams({ stage: stage.title, returnTo: stageHref, ...(stageExamPassed ? { review: "1" } : {}) }).toString()}`}
+                      className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-[#bdcfca] px-3 text-[11px] font-semibold text-[#00655c] hover:bg-[#eff6f3] sm:self-auto"
                     >
-                      <span className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#fff0c7] text-[#9a6a00]">
-                          {stage.exam?.isPassed ? <Check aria-hidden="true" className="size-4" /> : <ClipboardCheck aria-hidden="true" className="size-4" />}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-xs text-[#69726f]">مهمة أدائية · {question.typeLabel}</span>
-                          <span className="mt-0.5 block break-words text-sm font-semibold text-[#202724]">{question.text}</span>
-                        </span>
-                      </span>
-                      {stage.exam?.isLocked ? (
-                        <LockedAction />
-                      ) : (
-                        <Link
-                          href={`/products/courses/${encodeURIComponent(course.slug)}/assessments/${stage.id}?${new URLSearchParams({ returnTo: stageHref, ...(stage.exam?.isPassed ? { review: "1" } : {}) }).toString()}`}
-                          className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 self-start rounded-md border border-[#bdcfca] px-3 text-[11px] font-semibold text-[#00655c] hover:bg-[#eff6f3] sm:self-auto"
-                        >
-                          <ClipboardCheck aria-hidden="true" className="size-3.5" />
-                          {stage.exam?.isPassed ? "مراجعة المهمة" : "ابدأ المهمة"}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                      <ClipboardCheck aria-hidden="true" className="size-3.5" />
+                      {stageExamPassed ? "مراجعة المهمة" : stageExamPending ? "قيد المراجعة" : stageExamRejected ? "تعديل المهمة" : "ابدأ المهمة"}
+                    </Link>
+                  )}
+                </div>
               ) : (
                   <p className="rounded-xl border border-[#cbd8d4] bg-white p-4 text-xs text-[#69726f]">
-                  {stage.exam && !stageQuiz ? "جاري تحميل مهام المرحلة..." : "لا توجد مهام أدائية منشورة في هذه المرحلة."}
+                  {isStageQuizLoading ? <BookLoader size="sm" label="جارٍ تحميل مهام المرحلة" /> : "لا توجد مهام أدائية منشورة في هذه المرحلة."}
                 </p>
               )}
             </section> : null}
@@ -268,17 +302,14 @@ export default function StudentCourseStagePage({
                 تقويمات المرحلة
               </h2>
               {stageAssessments.length ? (
-                <div className="flex min-h-[120px] flex-col gap-3 rounded-xl border border-[#cbd8d4] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex min-h-[120px] flex-col justify-between gap-4 rounded-xl border border-[#cbd8d4] bg-white p-4 sm:flex-row sm:items-center sm:px-5">
                   <span className="flex min-w-0 items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e6f4f0] text-[#00655c]">
-                      {stage.exam?.isPassed ? <Check aria-hidden="true" className="size-4" /> : <ClipboardCheck aria-hidden="true" className="size-4" />}
+                      {stageExamPassed ? <Check aria-hidden="true" className="size-4" /> : stageExamPending ? <Hourglass aria-hidden="true" className="size-4" /> : <ClipboardCheck aria-hidden="true" className="size-4" />}
                     </span>
-                    <span className="min-w-0">
-                      <span className="block text-xs text-[#69726f]">تقويم المرحلة</span>
-                      <span className="mt-0.5 block break-words text-sm font-semibold text-[#202724]">{stageAssessments.map((question) => question.text).join("، ")}</span>
-                      {stage.exam?.needsReview && stage.exam?.feedback ? (
-                        <span className="mt-1 block text-xs leading-5 text-[#69726f]">{stage.exam?.feedback}</span>
-                      ) : null}
+                    <span className="min-w-0 text-right">
+                      <span className="block text-xs text-[#69726f]">تقويم المرحلة · {stageAssessments.length} أسئلة</span>
+                      <span className="mt-1 block text-sm font-semibold leading-6 text-[#202724]">الأنواع: {Array.from(new Set(stageAssessments.map((question) => examQuestionTypeLabel(question.type)))).join("، ")}</span>
                     </span>
                   </span>
                   {stage.exam?.isLocked ? (
@@ -286,19 +317,20 @@ export default function StudentCourseStagePage({
                   ) : (
                     <Link
                       href={`/products/courses/${encodeURIComponent(course.slug)}/assessments/${stage.id}?${new URLSearchParams({
+                        stage: stage.title,
                         returnTo: stageHref,
-                        ...(stage.exam?.isPassed ? { review: "1" } : {}),
+                        ...(stageExamPassed ? { review: "1" } : {}),
                       }).toString()}`}
-                      className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 self-start rounded-md bg-[#00655c] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#00554e] sm:self-auto"
+                      className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#00655c] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#00554e]"
                     >
                       <ClipboardCheck aria-hidden="true" className="size-3.5" />
-                      {stage.exam?.isPassed ? "مراجعة التقييم" : stage.exam?.needsReview ? "تفاصيل التقييم" : "ابدأ التقييم"}
+                      {stageExamPassed ? "مراجعة التقييم" : stageExamPending ? "قيد المراجعة" : stageExamRejected ? "إعادة التقييم" : "ابدأ التقييم"}
                     </Link>
                   )}
                 </div>
               ) : (
                 <p className="rounded-xl border border-[#cbd8d4] bg-white p-4 text-xs text-[#69726f]">
-                  لا توجد تقويمات منشورة لهذه المرحلة.
+                  {isStageQuizLoading ? <BookLoader size="sm" label="جارٍ تحميل تقويمات المرحلة" /> : "لا توجد تقويمات منشورة لهذه المرحلة."}
                 </p>
               )}
             </section> : null}
@@ -319,7 +351,7 @@ function StageSectionLink({
   onClick: () => void;
   icon: "content" | "quiz" | "assessment";
   title: string;
-  value: string;
+  value: React.ReactNode;
   active?: boolean;
 }) {
   const Icon = icon === "content" ? BookOpen : icon === "quiz" ? FileText : ClipboardCheck;
@@ -399,6 +431,51 @@ function LessonCard({
       </div>
 
       <span className="sr-only">المساق: {courseTitle}</span>
+    </li>
+  );
+}
+
+function StandaloneStageQuizCard({
+  courseSlug,
+  stage,
+  exam,
+  returnTo,
+}: {
+  courseSlug: string;
+  stage: CourseStage;
+  exam: CourseStage["contentExams"][number];
+  returnTo: string;
+}) {
+  const statusLabel = exam.statusLabel ?? (exam.needsReview ? "قيد المراجعة" : exam.isPassed ? "مكتمل" : exam.isLocked ? "مقفل" : "غير مكتمل");
+  const href = `/products/courses/${encodeURIComponent(courseSlug)}/assessments/${stage.id}?${new URLSearchParams({
+    kind: "content",
+    quizId: String(exam.id),
+    stage: stage.title,
+    returnTo,
+    ...(exam.isPassed ? { review: "1" } : {}),
+  }).toString()}`;
+
+  return (
+    <li className="flex flex-col gap-3 rounded-xl border border-[#cbd8d4] bg-white p-3 sm:min-h-[120px] sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-4">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#e6f4f0] text-[#00655c]">
+        {exam.isPassed ? <Check aria-hidden="true" className="size-[18px]" /> : <ClipboardCheck aria-hidden="true" className="size-[18px]" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="mb-1 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-medium text-[#62716c]">اختبار مستقل</span>
+          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${exam.isPassed ? "bg-[#d6f4e7] text-[#087c55]" : "bg-[#edf2ef] text-[#66716d]"}`}>
+            {statusLabel}
+          </span>
+        </div>
+        <h3 className="break-words text-sm font-semibold leading-6 text-[#202724]">{exam.title}</h3>
+        <p className="mt-0.5 text-[11px] leading-5 text-[#69726f]">اختبار منشور ضمن محتوى المرحلة دون درس مرتبط به.</p>
+      </div>
+      {exam.isLocked ? <LockedAction /> : (
+        <Link href={href} className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#087c6b] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#00655c]">
+          <ClipboardCheck aria-hidden="true" className="size-3.5" />
+          {exam.isPassed ? "مراجعة الاختبار" : exam.needsReview ? "قيد المراجعة" : "ابدأ الاختبار"}
+        </Link>
+      )}
     </li>
   );
 }

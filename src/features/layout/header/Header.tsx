@@ -18,6 +18,7 @@ import HeaderAuthControl from "@/src/features/auth/components/HeaderAuthControl"
 import SideCart from "../../cart/components/SideCart";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import AccountActions from "./AccountActions";
+import { getUserRole } from "@/src/features/auth/roles";
 
 type HeaderProps = {
   authUser: AuthUser | null;
@@ -133,8 +134,10 @@ export default function Header({ authUser }: HeaderProps) {
             </div>
 
             <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-              {signedIn ? <AccountActions /> : <SideCart />}
-              {!signedIn && (
+              {isAuthReady && (!user || getUserRole(user) === "student") ? (
+                <SideCart />
+              ) : null}
+              {signedIn ? <AccountActions /> : (
               <HeaderAuthControl
                 serverUser={authUser}
                 showName={false}

@@ -10,7 +10,6 @@ import {
   FileVideo,
   IdCard,
   Image as ImageIcon,
-  Loader2,
   MapPin,
   Send,
   UploadCloud,
@@ -18,6 +17,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import BookLoader from "@/src/components/BookLoader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -771,7 +771,7 @@ export default function TeacherQualificationView({
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="size-4 animate-spin" aria-hidden />
+                <BookLoader size="xs" showLabel={false} tone="inverse" label="جارٍ إرسال المتطلبات" />
                 <span>جاري الإرسال...</span>
               </>
             ) : (
