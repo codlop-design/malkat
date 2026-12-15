@@ -13,6 +13,10 @@ export const partnershipSchema = z
     confirmEmail: z.string().trim().min(1, "تأكيد البريد الإلكتروني مطلوب"),
     entityType: z.string().trim().min(1, "يرجى اختيار نوع الجهة"),
     partnershipType: z.string().trim().min(1, "يرجى اختيار نوع الشراكة"),
+    region: z.string().trim().min(1, "يرجى إدخال المنطقة").max(255, "المنطقة يجب ألا تتجاوز 255 حرفًا"),
+    courseSlug: z.string().min(1, "يرجى اختيار برنامج"),
+    teachersCount: z.coerce.number().int("أدخل عددًا صحيحًا").min(1, "العدد يجب أن يكون 1 على الأقل").max(10000, "الحد الأقصى 10000"),
+    studentsCount: z.coerce.number().int("أدخل عددًا صحيحًا").min(1, "العدد يجب أن يكون 1 على الأقل").max(10000, "الحد الأقصى 10000"),
     aboutEntity: z
       .string()
       .trim()

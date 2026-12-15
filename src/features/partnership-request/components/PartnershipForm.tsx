@@ -21,6 +21,7 @@ import {
 type PartnershipFormProps = {
   organizationTypes: LookupOption[];
   partnershipTypes: LookupOption[];
+  courses: LookupOption[];
 };
 
 const textareaClassName =
@@ -35,6 +36,10 @@ const defaultValues: PartnershipFormValues = {
   confirmEmail: "",
   entityType: "",
   partnershipType: "",
+  region: "",
+  courseSlug: "",
+  teachersCount: 0,
+  studentsCount: 0,
   aboutEntity: "",
   partnershipDetails: "",
 };
@@ -42,9 +47,13 @@ const defaultValues: PartnershipFormValues = {
 export default function PartnershipForm({
   organizationTypes,
   partnershipTypes,
+  courses,
 }: PartnershipFormProps) {
   const organizationTypeOptions = mapLookupOptions(organizationTypes);
   const partnershipTypeOptions = mapLookupOptions(partnershipTypes);
+  const courseOptions = courses.flatMap((course) =>
+    course.slug ? [{ value: course.slug, label: course.title }] : [],
+  );
   const {
     register,
     control,
@@ -55,7 +64,6 @@ export default function PartnershipForm({
     resolver: zodResolver(partnershipSchema),
     defaultValues,
   });
-
   async function onSubmit(values: PartnershipFormValues) {
     const result = await submitFormWithNetworkCheck(() =>
       submitPartnershipRequestAction(values),
@@ -164,7 +172,50 @@ export default function PartnershipForm({
               />
             )}
           />
+          <InputField
+            label="المنطقة *"
+            placeholder="أدخل المنطقة"
+            error={errors.region?.message}
+            disabled={isSubmitting}
+            {...register("region")}
+          />
+          <InputField
+            label="عدد المعلمين *"
+            type="number"
+            min={1}
+            max={10000}
+            error={errors.teachersCount?.message}
+            disabled={isSubmitting}
+            {...register("teachersCount")}
+          />
+          <InputField
+            label="عدد الطلاب *"
+            type="number"
+            min={1}
+            max={10000}
+            error={errors.studentsCount?.message}
+            disabled={isSubmitting}
+            {...register("studentsCount")}
+          />
         </div>
+
+        <Controller
+          name="courseSlug"
+          control={control}
+          render={({ field }) => (
+            <SelectField
+              label="البرامج المطلوبة *"
+              placeholder={
+                courseOptions.length ? "اختر البرنامج" : "لا توجد برامج متاحة"
+              }
+              options={courseOptions}
+              value={field.value}
+              onValueChange={field.onChange}
+              error={errors.courseSlug?.message}
+              disabled={isSubmitting || !courseOptions.length}
+            />
+          )}
+        />
 
         <div>
           <label

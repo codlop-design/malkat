@@ -38,6 +38,10 @@ export async function submitPartnershipRequestAction(
   formData.append("email", data.email);
   formData.append("organization_type_id", data.entityType);
   formData.append("parternes_type_id", data.partnershipType);
+  formData.append("region", data.region);
+  formData.append("course_slugs[0]", data.courseSlug);
+  formData.append("teachers_count", String(data.teachersCount));
+  formData.append("students_count", String(data.studentsCount));
   formData.append("organization_about", data.aboutEntity);
   formData.append("partnership_details", data.partnershipDetails);
 

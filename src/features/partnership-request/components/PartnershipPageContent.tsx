@@ -13,12 +13,14 @@ type PartnershipPageContentProps = {
   content: PartnershipPageData;
   organizationTypes: LookupOption[];
   partnershipTypes: LookupOption[];
+  courses: LookupOption[];
 };
 
 export default function PartnershipPageContent({
   content,
   organizationTypes,
   partnershipTypes,
+  courses,
 }: PartnershipPageContentProps) {
   return (
     <>
@@ -35,6 +37,7 @@ export default function PartnershipPageContent({
           <PartnershipForm
             organizationTypes={organizationTypes}
             partnershipTypes={partnershipTypes}
+            courses={courses}
           />
         </motion.div>
       </section>

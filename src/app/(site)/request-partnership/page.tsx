@@ -4,6 +4,7 @@ import { PartnershipPageContent } from "@/src/features/partnership-request";
 import type { PartnershipPageData } from "@/src/features/partnership-request/types";
 import { getOrganizationTypes } from "@/src/features/register-interest/api/getOrganizationTypes";
 import { getPartnershipTypes } from "@/src/features/register-interest/api/getPartnershipTypes";
+import { getInterestCourses } from "@/src/features/register-interest/api/getInterestCourses";
 
 const EMPTY_PAGE_CONTENT: PartnershipPageData = {
   start: {
@@ -19,10 +20,11 @@ const EMPTY_PAGE_CONTENT: PartnershipPageData = {
 };
 
 export default async function RequestPartnershipPage() {
-  const [pageContent, organizationTypes, partnershipTypes] = await Promise.all([
+  const [pageContent, organizationTypes, partnershipTypes, courses] = await Promise.all([
     getPartnershipPageContent(),
     getOrganizationTypes(),
     getPartnershipTypes(),
+    getInterestCourses(),
   ]);
 
   return (
@@ -39,6 +41,7 @@ export default async function RequestPartnershipPage() {
         content={pageContent ?? EMPTY_PAGE_CONTENT}
         organizationTypes={organizationTypes}
         partnershipTypes={partnershipTypes}
+        courses={courses}
       />
     </>
   );
