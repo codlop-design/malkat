@@ -7,12 +7,12 @@ import {
   ChevronRight,
   ClipboardCheck,
   Eye,
-  Loader2,
   Search,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import BookLoader from "@/src/components/BookLoader";
 
 import { fetchTeacherCorrections } from "@/src/features/teacher/api/correctionsClient";
 import {
@@ -193,8 +193,8 @@ export default function TeacherCorrectionsView({
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-12 text-primary">
-            <Loader2 className="size-7 animate-spin" aria-hidden />
+          <div className="flex items-center justify-center py-12">
+            <BookLoader label="جارٍ تحميل التسليمات" />
           </div>
         ) : data.items.length === 0 ? (
           <div className="p-10 text-center text-sm text-[#6B7280]">

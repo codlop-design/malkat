@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import BookLoader from "@/src/components/BookLoader";
 import {
   forwardRef,
   useImperativeHandle,
@@ -132,13 +133,8 @@ const FavouritesTab = forwardRef<FavouritesTabHandle, FavouritesTabProps>(
       </div>
 
       {isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-[280px] animate-pulse rounded-2xl bg-[#F3F4F6]"
-            />
-          ))}
+        <div className="flex min-h-[300px] items-center justify-center">
+          <BookLoader label="جارٍ تحميل المفضلة" />
         </div>
       ) : items.length === 0 ? (
         <p className="py-10 text-center text-sm text-[#717171]">

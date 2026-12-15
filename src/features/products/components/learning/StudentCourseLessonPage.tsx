@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Check,
   CheckCircle2,
   Circle,
   FileText,
@@ -22,6 +21,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import BookLoader from "@/src/components/BookLoader";
 
 import { completeStudentCourseLessonClient } from "@/src/features/products/api/completeStudentCourseLessonClient";
 import { getCourseLessonDescriptionClient } from "@/src/features/products/api/getCourseLessonDescriptionClient";
@@ -273,7 +273,7 @@ function CompletionButton({
       className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#087c5b] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#006b50] disabled:cursor-default disabled:opacity-90"
     >
       {isCompleting ? (
-        <span className="size-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+        <BookLoader size="xs" tone="inverse" showLabel={false} label="جارٍ حفظ تقدم الدرس" />
       ) : (
         <CheckCircle2 aria-hidden="true" className="size-3.5" />
       )}
@@ -552,10 +552,8 @@ function TextLessonCard({
         <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} />
       </div>
       {isLoading ? (
-        <div className="space-y-3 py-3" aria-label="جاري تحميل النص">
-          <span className="block h-3 w-4/5 animate-pulse rounded bg-[#edf2ef]" />
-          <span className="block h-3 w-full animate-pulse rounded bg-[#edf2ef]" />
-          <span className="block h-3 w-2/3 animate-pulse rounded bg-[#edf2ef]" />
+        <div className="flex min-h-40 items-center justify-center py-3">
+          <BookLoader label="جارٍ تحميل نص الدرس" />
         </div>
       ) : description ? (
         <CourseLessonTextContent title={lesson.title} subtitle={lesson.subtitle} content={description} className="mt-0 border-0 p-0" />

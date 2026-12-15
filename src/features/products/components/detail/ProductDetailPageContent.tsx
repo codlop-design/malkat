@@ -2,6 +2,8 @@
 
 import { Suspense } from "react";
 
+import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getUserRole } from "@/src/features/auth/roles";
 import CourseStagesSection from "@/src/features/products/components/detail/CourseStagesSection";
 import ProductDetailExtendedSections from "@/src/features/products/components/detail/ProductDetailExtendedSections";
 import ProductDetailMainCard from "@/src/features/products/components/detail/ProductDetailMainCard";
@@ -27,6 +29,7 @@ export default function ProductDetailPageContent({
   courseStages = null,
 }: ProductDetailPageContentProps) {
   const { category, data } = product;
+  const { isAuthenticated, isAuthReady, user } = useAuth();
   const {
     liveDetail,
     setLiveDetail,
@@ -42,6 +45,15 @@ export default function ProductDetailPageContent({
     liveDetail.curriculum?.some((section) => (section.lessons?.length ?? 0) > 0) ??
     false;
   const showCourseStages = category === "courses";
+  const isEnrolledStudent =
+    showCourseStages &&
+    isAuthReady &&
+    isAuthenticated &&
+    getUserRole(user) === "student" &&
+    liveDetail.isBought === true;
+  const continueLearningHref = isEnrolledStudent
+    ? `/student/courses/${encodeURIComponent(data.slug)}`
+    : undefined;
   const hideCurriculum =
     hasLoadedCourseStagesWithLessons || hasFallbackCourseStages;
 
@@ -53,6 +65,7 @@ export default function ProductDetailPageContent({
           detail={liveDetail}
           cartPayload={cartPayload}
           showAddToCart={showAddToCart}
+          continueLearningHref={continueLearningHref}
           rating={rating}
           reviewCount={reviewCount}
         />
@@ -62,7 +75,7 @@ export default function ProductDetailPageContent({
           hideCurriculum={hideCurriculum}
         />
 
-        {showCourseStages ? (
+        {showCourseStages && !isEnrolledStudent ? (
           <Suspense fallback={null}>
             <CourseStagesSection
               slug={data.slug}

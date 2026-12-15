@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { FileText, Image as ImageIcon, Mic, Video } from "lucide-react";
-import { useState } from "react";
+import { FileText, Image as ImageIcon, Mic, Pause, Play, RotateCcw, Square, Video } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/src/components/ui/button";
+import CircularLoader from "@/src/components/CircularLoader";
 import type {
   CourseQuizAttempt,
   CourseQuizQuestion,
@@ -37,6 +38,173 @@ function submissionTypeName(type: CourseQuizQuestion["type"]): string {
 function SubmissionIcon({ type }: { type: CourseQuizQuestion["type"] }) {
   const Icon = type === "image" ? ImageIcon : type === "audio" ? Mic : type === "video" ? Video : FileText;
   return <Icon aria-hidden="true" className="size-4" />;
+}
+
+export function AudioRecorder({
+  questionId,
+  file,
+  maxKilobytes,
+  externalError,
+  onFileChange,
+}: {
+  questionId: number;
+  file: File | undefined;
+  maxKilobytes: number;
+  externalError?: string | null;
+  onFileChange: (file: File | null) => void;
+}) {
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playbackUrlRef = useRef<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (playbackUrlRef.current) URL.revokeObjectURL(playbackUrlRef.current);
+      playbackUrlRef.current = null;
+    };
+  }, [file]);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
+
+  function stopStream() {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+  }
+
+  async function startRecording() {
+    setError(null);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("تسجيل الصوت غير مدعوم في هذا المتصفح. جرّبي استخدام Chrome أو Edge.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const supportedMimeType = [
+        "audio/webm;codecs=opus",
+        "audio/ogg;codecs=opus",
+        "audio/mp4",
+      ].find((mimeType) => MediaRecorder.isTypeSupported(mimeType));
+      const recorder = new MediaRecorder(stream, supportedMimeType ? { mimeType: supportedMimeType } : undefined);
+
+      chunksRef.current = [];
+      recorderRef.current = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const mimeType = recorder.mimeType || chunksRef.current[0]?.type || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type: mimeType });
+        if (blob.size > 0) {
+          if (blob.size > maxKilobytes * 1024) {
+            setError(`حجم التسجيل تجاوز الحد الأقصى (${Math.ceil(maxKilobytes / 1024)} ميجابايت). أعيدي التسجيل لمدة أقصر.`);
+          } else {
+            const extension = mimeType.includes("ogg") ? "ogg" : mimeType.includes("mp4") ? "m4a" : "webm";
+            onFileChange(new File([blob], `audio-answer-${questionId}.${extension}`, { type: mimeType }));
+          }
+        } else {
+          setError("لم يتم التقاط صوت. تأكدي من تشغيل الميكروفون ثم أعيدي التسجيل.");
+        }
+        setIsRecording(false);
+        stopStream();
+      };
+
+      setElapsedSeconds(0);
+      setIsRecording(true);
+      recorder.start();
+      timerRef.current = setInterval(() => setElapsedSeconds((seconds) => seconds + 1), 1000);
+    } catch {
+      stopStream();
+      setError("لم نتمكن من استخدام الميكروفون. اسمحي للموقع بالوصول إليه ثم أعيدي المحاولة.");
+    }
+  }
+
+  function clearRecording() {
+    audioRef.current?.pause();
+    if (playbackUrlRef.current) URL.revokeObjectURL(playbackUrlRef.current);
+    playbackUrlRef.current = null;
+    if (audioRef.current) audioRef.current.removeAttribute("src");
+    setIsPlaying(false);
+    setElapsedSeconds(0);
+    setError(null);
+    onFileChange(null);
+  }
+
+  async function togglePlayback() {
+    if (!audioRef.current || !file) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+      return;
+    }
+    try {
+      if (!playbackUrlRef.current) {
+        playbackUrlRef.current = URL.createObjectURL(file);
+        audioRef.current.src = playbackUrlRef.current;
+      }
+      await audioRef.current.play();
+      setIsPlaying(true);
+    } catch {
+      setError("تعذر تشغيل التسجيل. أعيدي التسجيل وحاولي مرة أخرى.");
+    }
+  }
+
+  const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+  const seconds = String(elapsedSeconds % 60).padStart(2, "0");
+
+  return (
+    <div className="rounded-xl border border-[#d4e0dc] bg-[#eff5f2] px-4 py-4 text-center sm:px-6" dir="rtl">
+      <p className="text-sm font-bold text-[#181d1c]">
+        {isRecording ? "جاري تسجيل إجابتك الصوتية" : file ? "تم تسجيل إجابتك الصوتية" : "سجل إجابتك الصوتية"}
+      </p>
+      <p className="mt-2 text-xl font-bold tabular-nums text-[#00655c]">{minutes}:{seconds}</p>
+      <div className="my-3 flex h-8 items-center justify-center gap-1" aria-hidden="true">
+        {[12, 21, 16, 28, 19, 30, 15, 24, 13, 20, 11].map((height, index) => (
+          <span key={index} className={`block w-1 rounded-full bg-[#008075] ${isRecording ? "audio-wave-bar" : ""}`} style={{ height: `${height}px`, animationDelay: `${index * 70}ms` }} />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {isRecording ? (
+          <Button type="button" className="h-9 gap-2 rounded-full bg-[#bf1b22] px-5 text-white hover:bg-[#a4161c]" onClick={() => recorderRef.current?.stop()}>
+            <Square aria-hidden="true" className="size-3.5 fill-current" /> إيقاف التسجيل
+          </Button>
+        ) : file ? (
+          <>
+            <Button type="button" className="h-9 gap-1.5 rounded-full px-4" onClick={() => void togglePlayback()}>
+              {isPlaying ? <Pause aria-hidden="true" className="size-3.5" /> : <Play aria-hidden="true" className="size-3.5" />}
+              {isPlaying ? "إيقاف الاستماع" : "استمع للإجابة"}
+            </Button>
+            <Button type="button" className="h-9 gap-1.5 rounded-full bg-[#bf1b22] px-5 text-white hover:bg-[#a4161c]" onClick={() => { clearRecording(); void startRecording(); }}>
+              <RotateCcw aria-hidden="true" className="size-3.5" /> إعادة التسجيل
+            </Button>
+          </>
+        ) : (
+          <Button type="button" className="h-9 gap-2 rounded-full bg-[#bf1b22] px-5 text-white hover:bg-[#a4161c]" onClick={() => void startRecording()}>
+            <Mic aria-hidden="true" className="size-4" /> بدء التسجيل
+          </Button>
+        )}
+      </div>
+      <audio ref={audioRef} onEnded={() => setIsPlaying(false)} onPause={() => setIsPlaying(false)} className="sr-only" />
+      {file ? <p className="mt-2 text-xs font-medium text-[#53625d]">التسجيل جاهز للإرسال</p> : null}
+      {error || externalError ? <p role="alert" className="mt-3 text-xs font-medium text-[#a42323]">{error || externalError}</p> : null}
+    </div>
+  );
 }
 
 function attemptPresentation(attempt: CourseQuizAttempt | null) {
@@ -187,6 +355,20 @@ export default function CoursePerformanceTaskView({
                   <label htmlFor={`performance-upload-${question.id}`} className="block text-sm font-semibold text-[#181d1c]">
                     {`إرفاق ${submissionTypeName(question.type)}`}{questions.length > 1 ? ` · ${index + 1}` : ""}
                   </label>
+                  {question.type === "audio" ? (
+                    <div className="mt-3">
+                      <AudioRecorder
+                        questionId={question.id}
+                        file={selectedFile}
+                        maxKilobytes={question.upload?.maxKilobytes ?? 20480}
+                        onFileChange={(file) => {
+                          setUploadErrors((current) => ({ ...current, [question.id]: "" }));
+                          onFileChange(question.id, file);
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <>
                   <div className="mt-3 flex flex-col gap-3 rounded-xl border border-[#bdc9c6] bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
                     <label htmlFor={`performance-upload-${question.id}`} className="cursor-pointer text-sm font-semibold text-primary">
                       {selectedFile ? "تغيير الملف" : `اختيار ${submissionTypeName(question.type)}`}
@@ -217,6 +399,8 @@ export default function CoursePerformanceTaskView({
                     </Button>
                   </div>
                   {question.upload?.mimes.length ? <p className="mt-2 text-xs text-[#69726f]">الأنواع المسموحة: {question.upload.mimes.join("، ")} · الحد الأقصى {Math.ceil(maxKilobytes / 1024)} ميجابايت</p> : null}
+                    </>
+                  )}
                   {uploadErrors[question.id] ? <p role="alert" className="mt-2 text-xs text-[#b42318]">{uploadErrors[question.id]}</p> : null}
                 </div>
               );
@@ -226,7 +410,7 @@ export default function CoursePerformanceTaskView({
           {submitError ? <p role="alert" className="mt-4 rounded-lg bg-[#fff0ee] p-3 text-sm text-[#8f2424]">{submitError}</p> : null}
           <div className="mt-5 flex justify-start border-t border-[#e5ece9] pt-4">
             <Button type="button" className="h-12 min-w-52 px-7" disabled={!canSubmit || isSubmitting} onClick={onSubmit}>
-              {isSubmitting ? "جاري الإرسال..." : attempt?.status === "rejected" ? "تعديل وإعادة التسليم" : "إرسال المهمة"}
+              {isSubmitting ? <><CircularLoader size="sm" className="text-white" label="جارٍ إرسال المهمة" /> جاري الإرسال...</> : attempt?.status === "rejected" ? "تعديل وإعادة التسليم" : "إرسال المهمة"}
             </Button>
           </div>
         </section>

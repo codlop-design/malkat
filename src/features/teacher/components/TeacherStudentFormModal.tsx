@@ -1,8 +1,9 @@
 "use client";
 
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import BookLoader from "@/src/components/BookLoader";
 
 import {
   createTeacherStudent,
@@ -260,7 +261,7 @@ function TeacherStudentFormModalContent({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                  <BookLoader size="xs" showLabel={false} label="جارٍ حفظ بيانات الطالب" />
                   <span>جاري الحفظ...</span>
                 </>
               ) : (

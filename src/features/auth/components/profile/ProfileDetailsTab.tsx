@@ -7,22 +7,27 @@ import { toast } from "sonner";
 
 import { InputField } from "@/src/components/InputField";
 import PhoneInput from "@/src/components/PhoneInput";
+import BookLoader from "@/src/components/BookLoader";
+import { Button } from "@/src/components/ui/button";
 import type { AuthUser } from "@/src/features/auth/types";
-import { SubmitButton } from "@/src/components/SubmitButton";
 import { updateProfile } from "@/src/features/auth/api/updateProfileClient";
 import {
   createUpdateProfileSchema,
   type UpdateProfileFormValues,
 } from "@/src/features/auth/schemas/updateProfileSchema";
 
+const profileActionButtonClass = "h-12 min-w-0 flex-1 rounded-xl bg-[#00655c] px-3 text-sm font-medium text-white shadow-[0px_2px_4px_0px_#006C3540] hover:bg-[#00655c] disabled:opacity-70 sm:flex-none sm:w-[211px]";
+
 type ProfileDetailsTabProps = {
   user: AuthUser;
   onUserUpdated?: (user: AuthUser) => void;
+  onRequestPasswordChange?: () => void;
 };
 
 export default function ProfileDetailsTab({
   user,
   onUserUpdated,
+  onRequestPasswordChange,
 }: ProfileDetailsTabProps) {
   const isSocialLogin = user.has_password === false;
   const profileSchema = createUpdateProfileSchema(!isSocialLogin);
@@ -115,9 +120,19 @@ export default function ProfileDetailsTab({
           {...register("email")}
         />
 
-        <SubmitButton loading={isSubmitting} disabled={!isDirty} className="h-12 w-full rounded-xl bg-[#00655c] sm:w-[211px]">
-          حفظ البيانات
-        </SubmitButton>
+        <div className="flex flex-row items-center gap-3">
+          <Button type="submit" disabled={!isDirty || isSubmitting} className={profileActionButtonClass}>
+            {isSubmitting ? <BookLoader size="xs" tone="inverse" label="جارٍ الحفظ" showLabel={false} /> : null}
+            حفظ البيانات
+          </Button>
+          {onRequestPasswordChange ? <Button
+            type="button"
+            onClick={onRequestPasswordChange}
+            className={profileActionButtonClass}
+          >
+            تغيير كلمة المرور
+          </Button> : null}
+        </div>
       </form>
     </>
   );

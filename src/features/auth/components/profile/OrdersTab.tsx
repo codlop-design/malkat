@@ -10,6 +10,7 @@ import {
   useTransition,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import BookLoader from "@/src/components/BookLoader";
 
 import {
   getOrders,
@@ -291,13 +292,8 @@ const OrdersTab = forwardRef<OrdersTabHandle>(function OrdersTab(_, ref) {
       </div>
 
       {isPending ? (
-        <div className="space-y-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-[58px] animate-pulse rounded-xl bg-[#F3F4F6]"
-            />
-          ))}
+        <div className="flex min-h-[300px] items-center justify-center">
+          <BookLoader label="جارٍ تحميل الطلبات" />
         </div>
       ) : items.length === 0 ? (
         <p className="py-10 text-center text-sm text-[#717171]">
