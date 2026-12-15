@@ -336,6 +336,14 @@ export default function TeacherQualificationView({
     itemsByType.has(req.type),
   ).length;
 
+  const overallStatusLabel = isAccepted
+    ? (data.status_label ?? "معتمد")
+    : data.status === "rejected"
+      ? (data.status_label ?? "مرفوض")
+      : submittedCount === 0
+        ? "لم يرسل بعد"
+        : "قيد المراجعة";
+
   const hasEditableItems = QUALIFICATION_REQUIREMENTS.some((spec) => {
     const existing = itemsByType.get(spec.type);
     return (
@@ -546,10 +554,14 @@ export default function TeacherQualificationView({
                   <span
                     className={cn(
                       "rounded-full px-3 py-0.5 text-xs font-bold",
-                      overallBadge.pill,
+                      submittedCount === 0 &&
+                        !isAccepted &&
+                        data.status !== "rejected"
+                        ? "bg-[#F3F6F5] text-[#6B7280]"
+                        : overallBadge.pill,
                     )}
                   >
-                    {data.status_label ?? "قيد الانتظار"}
+                    {overallStatusLabel}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[#4B5563]">

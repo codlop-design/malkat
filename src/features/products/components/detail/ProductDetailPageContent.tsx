@@ -1,9 +1,13 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 
+import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import { getUserRole } from "@/src/features/auth/roles";
+import type { TeacherCourseActionMode } from "@/src/features/products/components/detail/TeacherCourseActions";
+import type { TeacherDashboardSummary } from "@/src/features/teacher/types";
+import { apiClient } from "@/src/lib/apiClient";
 import CourseStagesSection from "@/src/features/products/components/detail/CourseStagesSection";
 import ProductDetailExtendedSections from "@/src/features/products/components/detail/ProductDetailExtendedSections";
 import ProductDetailMainCard from "@/src/features/products/components/detail/ProductDetailMainCard";
@@ -45,6 +49,50 @@ export default function ProductDetailPageContent({
     liveDetail.curriculum?.some((section) => (section.lessons?.length ?? 0) > 0) ??
     false;
   const showCourseStages = category === "courses";
+  const isTeacher =
+    showCourseStages &&
+    isAuthReady &&
+    isAuthenticated &&
+    getUserRole(user) === "instructor";
+  const [teacherCourseMode, setTeacherCourseMode] =
+    useState<TeacherCourseActionMode>(null);
+
+  useEffect(() => {
+    if (!isTeacher) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void apiClient
+      .get<{ success?: boolean; data?: TeacherDashboardSummary }>(
+        TEACHER_API_ENDPOINTS.dashboard,
+      )
+      .then(({ data: res, status }) => {
+        if (cancelled || status >= 400 || !res.success || !res.data) {
+          return;
+        }
+        const ownsCourse = res.data.courses.some((c) => c.slug === data.slug);
+        if (!ownsCourse) {
+          setTeacherCourseMode(null);
+          return;
+        }
+        const approved =
+          res.data.qualification_status === "accepted" ||
+          res.data.qualification_status === "approved";
+        setTeacherCourseMode(approved ? "qualified" : "unqualified");
+      })
+      .catch(() => {
+        if (!cancelled) setTeacherCourseMode(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isTeacher, data.slug]);
+
+  const resolvedTeacherCourseMode = isTeacher ? teacherCourseMode : null;
+
   const isEnrolledStudent =
     showCourseStages &&
     isAuthReady &&
@@ -66,6 +114,7 @@ export default function ProductDetailPageContent({
           cartPayload={cartPayload}
           showAddToCart={showAddToCart}
           continueLearningHref={continueLearningHref}
+          teacherCourseMode={resolvedTeacherCourseMode}
           rating={rating}
           reviewCount={reviewCount}
         />

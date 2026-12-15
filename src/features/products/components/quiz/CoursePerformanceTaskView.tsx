@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/src/components/ui/button";
 import CircularLoader from "@/src/components/CircularLoader";
+import { encodeAudioToMp3 } from "@/src/features/products/components/quiz/encodeAudioToMp3";
+import { SelectedMediaPreview } from "@/src/features/products/components/quiz/SelectedMediaPreview";
 import type {
   CourseQuizAttempt,
   CourseQuizQuestion,
@@ -60,6 +62,7 @@ export function AudioRecorder({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playbackUrlRef = useRef<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
+  const [isEncoding, setIsEncoding] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -111,18 +114,29 @@ export function AudioRecorder({
       recorder.onstop = () => {
         const mimeType = recorder.mimeType || chunksRef.current[0]?.type || "audio/webm";
         const blob = new Blob(chunksRef.current, { type: mimeType });
-        if (blob.size > 0) {
-          if (blob.size > maxKilobytes * 1024) {
-            setError(`حجم التسجيل تجاوز الحد الأقصى (${Math.ceil(maxKilobytes / 1024)} ميجابايت). أعيدي التسجيل لمدة أقصر.`);
-          } else {
-            const extension = mimeType.includes("ogg") ? "ogg" : mimeType.includes("mp4") ? "m4a" : "webm";
-            onFileChange(new File([blob], `audio-answer-${questionId}.${extension}`, { type: mimeType }));
-          }
-        } else {
-          setError("لم يتم التقاط صوت. تأكدي من تشغيل الميكروفون ثم أعيدي التسجيل.");
-        }
         setIsRecording(false);
         stopStream();
+
+        if (blob.size <= 0) {
+          setError("لم يتم التقاط صوت. تأكدي من تشغيل الميكروفون ثم أعيدي التسجيل.");
+          return;
+        }
+
+        setIsEncoding(true);
+        void encodeAudioToMp3(blob)
+          .then((mp3Blob) => {
+            if (mp3Blob.size > maxKilobytes * 1024) {
+              setError(`حجم التسجيل تجاوز الحد الأقصى (${Math.ceil(maxKilobytes / 1024)} ميجابايت). أعيدي التسجيل لمدة أقصر.`);
+              return;
+            }
+            onFileChange(new File([mp3Blob], `audio-answer-${questionId}.mp3`, { type: "audio/mpeg" }));
+          })
+          .catch(() => {
+            setError("تعذر تجهيز ملف الصوت بصيغة MP3. أعيدي التسجيل وحاولي مرة أخرى.");
+          })
+          .finally(() => {
+            setIsEncoding(false);
+          });
       };
 
       setElapsedSeconds(0);
@@ -171,7 +185,7 @@ export function AudioRecorder({
   return (
     <div className="rounded-xl border border-[#d4e0dc] bg-[#eff5f2] px-4 py-4 text-center sm:px-6" dir="rtl">
       <p className="text-sm font-bold text-[#181d1c]">
-        {isRecording ? "جاري تسجيل إجابتك الصوتية" : file ? "تم تسجيل إجابتك الصوتية" : "سجل إجابتك الصوتية"}
+        {isRecording ? "جاري تسجيل إجابتك الصوتية" : isEncoding ? "جاري تجهيز ملف الصوت (MP3)…" : file ? "تم تسجيل إجابتك الصوتية" : "سجل إجابتك الصوتية"}
       </p>
       <p className="mt-2 text-xl font-bold tabular-nums text-[#00655c]">{minutes}:{seconds}</p>
       <div className="my-3 flex h-8 items-center justify-center gap-1" aria-hidden="true">
@@ -183,6 +197,10 @@ export function AudioRecorder({
         {isRecording ? (
           <Button type="button" className="h-9 gap-2 rounded-full bg-[#bf1b22] px-5 text-white hover:bg-[#a4161c]" onClick={() => recorderRef.current?.stop()}>
             <Square aria-hidden="true" className="size-3.5 fill-current" /> إيقاف التسجيل
+          </Button>
+        ) : isEncoding ? (
+          <Button type="button" disabled className="h-9 gap-2 rounded-full bg-[#00655c] px-5 text-white">
+            <CircularLoader size="sm" /> جاري التحويل إلى MP3…
           </Button>
         ) : file ? (
           <>
@@ -398,6 +416,7 @@ export default function CoursePerformanceTaskView({
                       استعراض الملفات
                     </Button>
                   </div>
+                  {selectedFile ? <SelectedMediaPreview file={selectedFile} type={question.type} /> : null}
                   {question.upload?.mimes.length ? <p className="mt-2 text-xs text-[#69726f]">الأنواع المسموحة: {question.upload.mimes.join("، ")} · الحد الأقصى {Math.ceil(maxKilobytes / 1024)} ميجابايت</p> : null}
                     </>
                   )}

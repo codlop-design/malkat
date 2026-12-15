@@ -10,9 +10,12 @@ export const profileNavigation = [
 
 export type ProfileTabId = (typeof profileNavigation)[number]["id"] | "password";
 
+const TEACHER_HIDDEN_TABS = new Set<ProfileTabId>(["programs", "favourites", "orders"]);
+
 export function getProfileNavigation(isTeacher: boolean, isStudent: boolean) {
   return profileNavigation.filter(
     (tab) => (tab.id !== "teacher" || isTeacher)
+      && (!isTeacher || !TEACHER_HIDDEN_TABS.has(tab.id))
       && (isStudent || (tab.id !== "certificates" && tab.id !== "assessments")),
   );
 }
@@ -24,6 +27,7 @@ export function parseProfileTab(
 ): ProfileTabId {
   if (value === "password") return value;
   if (value === "teacher" && !isTeacher) return "profile";
+  if (isTeacher && value && TEACHER_HIDDEN_TABS.has(value as ProfileTabId)) return "profile";
   if ((value === "certificates" || value === "assessments") && !isStudent) return "profile";
   return profileNavigation.find((tab) => tab.id === value)?.id ?? "profile";
 }

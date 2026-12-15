@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 31 | الدخول ولوحة المعلم الرئيسية | `/teacher` | `GET /teacher` | ✅ منفّذ بالكامل (مع عرض البرنامج المسند مباشرة) |
 | 32 | مسار تأهيل المعلم | `/teacher/qualification` | `GET /teacher/qualification` · `POST /teacher/qualification` · `POST /teacher/qualification/{itemSlug}` | ✅ منفّذ (رفع/معاينة/إعادة رفع فيديو داخل الصفحة) |
-| — | البرامج المسندة للمعلم | `/teacher/courses` | `GET /teacher/courses` | ✅ منفّذ |
+| — | البرنامج المسند للمعلم | معروض مباشرة في `/teacher` | `GET /teacher` | ✅ تم دمج العرض في الرئيسية وإلغاء صفحة `/teacher/courses` |
 | 33 & 34 | إضافة ومتابعة الطلاب | `/teacher/students` · `/teacher/students/[slug]` | `GET/POST /teacher/students` · `GET/POST /teacher/students/{studentSlug}` · `PATCH /teacher/students/{studentSlug}/toggle-status` | ✅ منفّذ بالكامل (جدول، بحث، فلترة، إضافة/تعديل، إيقاف/تفعيل، تفاصيل + شريط تقدم) |
 | 35, 36, 37 | مراجعة التسليمات وتصحيح التقويم والمهام الأدائية | `/teacher/corrections` · `/teacher/corrections/[slug]` | `GET /teacher/corrections` · `GET /teacher/corrections/{correctionSlug}` · `POST /teacher/corrections/{correctionSlug}` | ✅ منفّذ بالكامل (بحث، فلاتر، معاينة جميع الأنواع، اعتماد/إرجاع بملاحظة) |
 | 38 | تقارير المعلم | `/teacher/reports` | `GET /teacher/reports` | ✅ منفّذ بالكامل (ملخص، نسب إنجاز الطلاب، المنتظرة، المتأخرة، فلاتر التاريخ) |
