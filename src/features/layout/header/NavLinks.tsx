@@ -5,6 +5,7 @@ import Link from "next/link";
 
 export type NavLinkHref =
   | "/"
+  | "/organization/dashboard"
   | "/about"
   | "/bundle-products"
   | "/services"
@@ -34,6 +35,7 @@ function NavIcon({ href, active }: { href: NavLinkHref; active: boolean }) {
 
   switch (href) {
     case "/":
+    case "/organization/dashboard":
       return (
         <svg {...baseProps}>
           <path
@@ -206,6 +208,7 @@ export default function NavLinks({
   variant = "desktop",
 }: NavLinksProps) {
   const shouldReduceMotion = useReducedMotion();
+  const links = navLinks;
 
   if (variant === "mobile") {
     return (
@@ -215,7 +218,7 @@ export default function NavLinks({
         animate="visible"
         variants={mobileNavContainer}
       >
-        {navLinks.map((link) => {
+        {links.map((link) => {
           const isActive = isActivePath(pathname, link.href);
 
           return (
@@ -248,7 +251,7 @@ export default function NavLinks({
 
   return (
     <nav className={className}>
-      {navLinks.map((link) => {
+      {links.map((link) => {
         const isActive = isActivePath(pathname, link.href);
 
         return (
