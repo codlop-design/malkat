@@ -109,6 +109,7 @@ export default function CourseQuizContent({
 
   const { isAuthenticated, isAuthReady } = useAuth();
   const { isPreview, allowSubmission, role } = useQuizSubmission();
+  const isTeacherOrOrg = role === "instructor" || role === "organization";
   const coursePath = role === "instructor" ? "teacher" : role === "organization" ? "organization" : "student";
   const courseHref = `/${coursePath}/courses/${encodeURIComponent(slug)}`;
 
@@ -533,7 +534,7 @@ export default function CourseQuizContent({
                   ))}
                 </div>
 
-                {isReviewMode ? (
+                {isReviewMode || isTeacherOrOrg ? (
                   <div className="mt-8 flex justify-end">
                     <Button
                       type="button"

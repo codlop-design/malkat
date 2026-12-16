@@ -92,13 +92,13 @@ export default function OrganizationTeachersProgressPage() {
 
   return (
     <div className="min-w-0">
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <nav aria-label="مسار التصفح" className="mb-5"><ol className="inline-flex flex-wrap items-center gap-2 text-sm text-[#53605d]"><li><Link href="/organization/dashboard" className="transition hover:text-[#007c70]">لوحة الجهة</Link></li><li aria-hidden="true" className="text-[#81908c]"><ChevronLeft size={14} /></li><li aria-current="page" className="font-medium text-[#53605d]">متابعة المعلمين وطلابهم</li></ol></nav>
+      <section className="flex flex-col justify-between gap-4 rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-primary p-5 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:flex-row sm:items-center sm:p-7">
         <div>
-          <nav aria-label="مسار التصفح" className="mb-5"><ol className="inline-flex flex-wrap items-center gap-2 text-sm text-[#53605d]"><li><Link href="/organization/dashboard" className="transition hover:text-[#007c70]">لوحة الجهة</Link></li><li aria-hidden="true" className="text-[#81908c]"><ChevronLeft size={14} /></li><li aria-current="page" className="font-medium text-[#53605d]">متابعة المعلمين وطلابهم</li></ol></nav>
-          <h1 className="text-2xl font-bold text-[#181d1c]">متابعة المعلمين وطلابهم</h1>
-          <p className="mt-2 text-sm text-[#687371]">نظرة عامة على أداء المعلمين وتقدم طلابهم في البرامج المسجلة.</p>
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">متابعة المعلمين وطلابهم</h1>
+          <p className="mt-2 text-sm text-white/85">نظرة عامة على أداء المعلمين وتقدم طلابهم في البرامج المسجلة.</p>
         </div>
-        {currentTeachers.status === "success" && <span className="self-start rounded-full bg-[#dcefed] px-3 py-1 text-xs font-medium text-[#006b62] sm:self-auto">{currentTeachers.data.pagination.total} معلمين</span>}
+        {currentTeachers.status === "success" && <span className="self-start rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs sm:self-auto">{currentTeachers.data.pagination.total} معلمين</span>}
       </section>
 
       {summary.status === "loading" ? (

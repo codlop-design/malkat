@@ -177,31 +177,33 @@ input[type="number"] {
 .profile-details-form label + div:has(input[type="tel"]) { height: 45px; background: #f0f5f2; border-color: #bdc9c6; }
 .profile-details-form input[type="tel"] + div { background: #eaefed; border-color: #bdc9c6; }
 .profile-details-form input[type="tel"] + div img { display: none; }
-.profile-page { background: #fff; color: #181d1c; padding: 32px 24px 105px; min-height: 605px; }
+.profile-page { background: #f7faf9; color: #181d1c; padding: 32px 24px 80px; min-height: 605px; }
 .profile-shell { max-width: 1280px; margin-inline: auto; }
-.profile-breadcrumb { display: flex; align-items: center; gap: 4px; margin-bottom: 32px; font-size: 14px; line-height: 21px; color: #3e4947; }
-.profile-breadcrumb a:hover { color: #00655c; }
-.profile-grid { display: grid; grid-template-columns: 305px minmax(0, 1fr); gap: 20px; align-items: start; }
-.profile-navigation { border: 1px solid #dadada; background: white; border-radius: 12px; padding: 12px; display: grid; gap: 4px; }
-.profile-navigation-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 41px; padding: 10px 14px; border-radius: 8px; text-align: start; font-size: 14px; line-height: 21px; font-weight: 600; cursor: pointer; }
-.profile-navigation-item:hover { background: #f0f5f2; }
-.profile-navigation-item.is-active { background: #00655c; color: white; }
+.profile-breadcrumb { display: flex; align-items: center; gap: 6px; margin-bottom: 24px; font-size: 14px; line-height: 21px; color: #52635c; }
+.profile-breadcrumb a:hover { color: #008075; }
+.profile-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
+.profile-navigation { border: 1px solid #e5efed; background: white; border-radius: 24px; padding: 14px; display: grid; gap: 6px; box-shadow: 0 12px 32px rgb(0 128 117 / 6%); }
+.profile-navigation-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 14px; text-align: start; font-size: 14px; line-height: 21px; font-weight: 600; color: #454545; cursor: pointer; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+.profile-navigation-item:hover { background: #f1f8f7; color: #00655c; }
+.profile-navigation-item.is-active { background: #008075; color: white; box-shadow: 0 8px 20px rgb(0 128 117 / 22%); }
 .profile-navigation-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 20px; width: 20px; height: 20px; }
 .profile-navigation-icon img { max-width: 20px; max-height: 20px; }
-.profile-navigation-item:not(.is-active) img { filter: brightness(0); }
-.profile-navigation-item.is-active img, .profile-logout img { filter: brightness(0) invert(1); }
-.profile-navigation-divider { height: 1px; border: 0; background: #bdc9c6; margin: 4px 0 8px; }
-.profile-logout { display: flex; justify-content: center; align-items: center; gap: 4px; width: 100%; min-height: 48px; margin-top: 20px; border-radius: 24px; background: #ba1a1a; color: white; font-weight: 600; cursor: pointer; }
-.profile-logout:hover { background: #991414; }
+.profile-navigation-item:not(.is-active) img { filter: brightness(0); opacity: .75; }
+.profile-navigation-item.is-active img, .profile-logout img { filter: brightness(0) invert(1); opacity: 1; }
+.profile-navigation-divider { height: 1px; border: 0; background: #e8f1ef; margin: 4px 0 6px; }
+.profile-logout { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 14px; border-radius: 16px; background: #ba1a1a; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .18s ease, box-shadow .18s ease; }
+.profile-logout:hover { background: #991414; box-shadow: 0 8px 18px rgb(186 26 26 / 20%); }
 .profile-logout:disabled { opacity: .6; cursor: wait; }
-.profile-content { min-width: 0; border: 1px solid #cad2d0; border-radius: 18px; background: white; padding: 32px 16px; }
-.profile-content h1, .profile-section-title { font-size: 22px; line-height: 33px; font-weight: 600; color: #181d1c; }
-.profile-section-title { margin-bottom: 24px; }
+.profile-content { min-width: 0; border: 1px solid #e5efed; border-radius: 24px; background: white; padding: 28px 24px; box-shadow: 0 10px 30px rgb(14 63 58 / 5%); }
+.profile-content h1, .profile-section-title { font-size: 22px; line-height: 33px; font-weight: 700; color: #181d1c; }
+.profile-section-title { margin-bottom: 20px; }
 .profile-program-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-.profile-program-filters button { min-width: 118px; height: 40px; border: 1px solid #bdc9c6; border-radius: 8px; color: #3e4947; font-size: 14px; font-weight: 600; cursor: pointer; }
-.profile-program-filters button.is-active { border-color: #00655c; background: #00655c; color: white; }
-.profile-program-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 4px; row-gap: 24px; }
-.profile-program-card { overflow: hidden; border: 1px solid #bdc9c6; border-radius: 16px; box-shadow: 0 1px 2px #0000000d; }
+.profile-program-filters button { min-width: 110px; height: 38px; padding-inline: 16px; border: 1px solid #d5e3e0; border-radius: 999px; background: #fafdfc; color: #3e4947; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s ease; }
+.profile-program-filters button:hover { border-color: #008075; color: #008075; }
+.profile-program-filters button.is-active { border-color: #008075; background: #008075; color: white; box-shadow: 0 6px 14px rgb(0 128 117 / 18%); }
+.profile-program-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.profile-program-card { overflow: hidden; border: 1px solid #e5efed; border-radius: 20px; background: white; box-shadow: 0 4px 16px rgb(14 63 58 / 4%); transition: transform .2s ease, box-shadow .2s ease; }
+.profile-program-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(14 63 58 / 8%); }
 .profile-program-image { height: 192px; background: #f0f5f2; }
 .profile-program-image img { width: 100%; height: 100%; object-fit: cover; }
 .profile-program-body { min-height: 128px; padding: 12px; }

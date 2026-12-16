@@ -13,6 +13,8 @@ import {
 
 import type { StudentCourseLearningData } from "@/src/features/products/api/getStudentCourseLearningData";
 import type { CourseStage } from "@/src/features/products/data/courseStages";
+import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getRoleHomePath, getUserRole } from "@/src/features/auth/roles";
 
 const statusStyles: Record<string, string> = {
   completed: "bg-[#d3f7e8] text-[#00513e]",
@@ -31,6 +33,19 @@ export default function StudentCourseLearningPage({
   stages,
 }: StudentCourseLearningData) {
   const preview = useCoursePreview();
+  const { user, isAuthReady } = useAuth();
+  const role = isAuthReady ? getUserRole(user) : null;
+  const hideProgressCard =
+    preview === "teacher" ||
+    preview === "organization" ||
+    role === "instructor" ||
+    role === "organization";
+  const homeHref =
+    preview === "teacher"
+      ? "/teacher"
+      : preview === "organization"
+        ? "/organization/dashboard"
+        : getRoleHomePath(role);
   const progress = safeProgress(course.progress_percentage);
   const finalExam = course.final_exam;
   const finalEvaluationPassed = finalExam?.is_passed === true;
@@ -46,7 +61,7 @@ export default function StudentCourseLearningPage({
           aria-label="مسار التنقل"
           className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#69726f] sm:text-sm"
         >
-          <Link href="/" className="transition-colors hover:text-[#00655c]">
+          <Link href={homeHref} className="transition-colors hover:text-[#00655c]">
             الرئيسية
           </Link>
           <ChevronLeft aria-hidden="true" className="size-3.5" />
@@ -90,32 +105,34 @@ export default function StudentCourseLearningPage({
               </p>
             ) : null}
 
-            <div className="mt-5 rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] p-4">
-              <div className="mb-2 flex items-center justify-between gap-3 text-xs sm:text-sm">
-                <span className="font-medium text-[#34413e]">تقدمك في المساق</span>
-                <span className="shrink-0 font-semibold text-[#00655c]" dir="rtl">
-                  {progress}% ({course.completed_stages} من {course.total_stages} مراحل)
-                </span>
+            {!hideProgressCard ? (
+              <div className="mt-5 rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] p-4">
+                <div className="mb-2 flex items-center justify-between gap-3 text-xs sm:text-sm">
+                  <span className="font-medium text-[#34413e]">تقدمك في المساق</span>
+                  <span className="shrink-0 font-semibold text-[#00655c]" dir="rtl">
+                    {progress}% ({course.completed_stages} من {course.total_stages} مراحل)
+                  </span>
+                </div>
+                <div
+                  aria-label={`نسبة التقدم في المساق ${progress}%`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progress}
+                  className="h-3 overflow-hidden rounded-full bg-[#dfe3e1]"
+                  role="progressbar"
+                >
+                  <span
+                    className="block h-full rounded-full bg-[#00655c] transition-[width] duration-500"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                {course.current_stage ? (
+                  <p className="mt-2 text-[11px] text-[#69726f] sm:text-xs">
+                    المرحلة الحالية: {course.current_stage}
+                  </p>
+                ) : null}
               </div>
-              <div
-                aria-label={`نسبة التقدم في المساق ${progress}%`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progress}
-                className="h-3 overflow-hidden rounded-full bg-[#dfe3e1]"
-                role="progressbar"
-              >
-                <span
-                  className="block h-full rounded-full bg-[#00655c] transition-[width] duration-500"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              {course.current_stage ? (
-                <p className="mt-2 text-[11px] text-[#69726f] sm:text-xs">
-                  المرحلة الحالية: {course.current_stage}
-                </p>
-              ) : null}
-            </div>
+            ) : null}
           </div>
 
           <div className="order-1 h-[210px] overflow-hidden rounded-xl bg-[#edf5f2] sm:h-[230px] lg:h-[248px]">

@@ -100,16 +100,16 @@ export default function TeacherCorrectionsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-3xl border border-[#E5EFED] bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-primary p-5 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
             <ClipboardCheck className="size-3.5" aria-hidden />
             <span>مراجعة التسليمات والتصحيح</span>
           </span>
-          <h1 className="mt-2 text-2xl font-bold text-[#171717]">
+          <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
             تسليمات الطلاب ({data.pagination.total})
           </h1>
-          <p className="mt-1 text-sm text-[#6B7280]">
+          <p className="mt-1 text-sm text-white/85">
             راجع تسليمات طلابك في التقويمات والمهام الأدائية واعتمد التصحيح
             مباشرة.
           </p>

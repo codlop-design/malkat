@@ -203,10 +203,10 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
           <li aria-current="page" className="font-medium text-[#53605d]">متابعة الطلاب</li>
         </ol>
       </nav>
-      <section className="mb-6 flex min-h-12 items-center justify-start" aria-labelledby="students-progress-title">
+      <section className="mb-6 flex min-h-12 items-center justify-start rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-primary p-5 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7" aria-labelledby="students-progress-title">
         <div className="flex flex-wrap items-center gap-4">
-          <h1 id="students-progress-title" className="text-[26px] font-bold leading-tight text-[#181d1c] sm:text-[32px]">متابعة الطلاب</h1>
-          {typeof total === "number" ? <span className="rounded-full bg-[#00807526] px-3 py-1 text-sm font-semibold text-[#00655c]">{total} {total === 1 ? "طالب" : "طلاب"}</span> : <span aria-label="جارٍ تحميل عدد الطلاب" className="h-7 w-16 animate-pulse rounded-full bg-[#e8f3f1]" />}
+          <h1 id="students-progress-title" className="text-2xl font-bold leading-tight text-white sm:text-3xl">متابعة الطلاب</h1>
+          {typeof total === "number" ? <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white backdrop-blur-xs">{total} {total === 1 ? "طالب" : "طلاب"}</span> : <span aria-label="جارٍ تحميل عدد الطلاب" className="h-7 w-16 animate-pulse rounded-full bg-white/20" />}
         </div>
       </section>
 

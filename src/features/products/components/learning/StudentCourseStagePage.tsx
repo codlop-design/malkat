@@ -17,6 +17,8 @@ import {
   Play,
 } from "lucide-react";
 
+import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getUserRole } from "@/src/features/auth/roles";
 import type { StudentCourseLearningData } from "@/src/features/products/api/getStudentCourseLearningData";
 import type { CourseLesson, CourseStage } from "@/src/features/products/data/courseStages";
 import { courseLessonPerformanceTaskHref } from "@/src/features/products/types";
@@ -63,6 +65,13 @@ export default function StudentCourseStagePage({
   stageId,
 }: Props) {
   const preview = useCoursePreview();
+  const { user, isAuthReady } = useAuth();
+  const role = isAuthReady ? getUserRole(user) : null;
+  const hideStageProgress =
+    preview === "teacher" ||
+    preview === "organization" ||
+    role === "instructor" ||
+    role === "organization";
   const [activeSection, setActiveSection] = useState<"content" | "tasks" | "assessments">("content");
 
   const stage = stages.find((item) => item.id === stageId)!;
@@ -165,30 +174,32 @@ export default function StudentCourseStagePage({
                 : ""}
             </p>
           </div>
-          <div className="w-full shrink-0 lg:w-[240px]">
-            <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-[#34413e] sm:text-xs">
-              <span>تقدم المرحلة</span>
-              <span className="font-semibold text-[#00655c]" dir="ltr">
-                {progressCompleted} / {progressTotal}
+          {!hideStageProgress ? (
+            <div className="w-full shrink-0 lg:w-[240px]">
+              <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-[#34413e] sm:text-xs">
+                <span>تقدم المرحلة</span>
+                <span className="font-semibold text-[#00655c]" dir="ltr">
+                  {progressCompleted} / {progressTotal}
+                </span>
+              </div>
+              <div
+                aria-label={`تقدم المرحلة ${progress}%`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+                className="h-2 overflow-hidden rounded-full bg-[#e7eeeb]"
+                role="progressbar"
+              >
+                <span
+                  className="block h-full rounded-full bg-[#087c6b] transition-[width] duration-500"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <span className="mt-1 block text-left text-[10px] font-semibold text-[#00655c]" dir="ltr">
+                {progress}%
               </span>
             </div>
-            <div
-              aria-label={`تقدم المرحلة ${progress}%`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={progress}
-              className="h-2 overflow-hidden rounded-full bg-[#e7eeeb]"
-              role="progressbar"
-            >
-              <span
-                className="block h-full rounded-full bg-[#087c6b] transition-[width] duration-500"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <span className="mt-1 block text-left text-[10px] font-semibold text-[#00655c]" dir="ltr">
-              {progress}%
-            </span>
-          </div>
+          ) : null}
         </section>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-5">

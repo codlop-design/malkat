@@ -119,16 +119,16 @@ export default function TeacherReportsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-3xl border border-[#E5EFED] bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-primary p-5 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7">
         <div className="flex flex-col gap-1">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
             <BarChart3 className="size-3.5" aria-hidden />
             <span>تقارير المعلم</span>
           </span>
-          <h1 className="mt-2 text-2xl font-bold text-[#171717]">
+          <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
             تقارير الإنجاز والمتابعة
           </h1>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-white/85">
             متابعة نسب إنجاز الطلاب، التسليمات المتأخرة، والمهام المنتظرة
             للتصحيح.
           </p>
@@ -136,7 +136,7 @@ export default function TeacherReportsView({
 
         <form
           onSubmit={handleSubmit}
-          className="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-[#E5EFED] bg-[#F7FAF9] p-4 sm:flex sm:flex-wrap sm:items-end"
+          className="mt-5 grid grid-cols-1 gap-3 rounded-2xl bg-white/95 p-4 text-[#171717] shadow-xs sm:flex sm:flex-wrap sm:items-end"
         >
           {availableCourses.length > 1 ? (
             <div className="sm:min-w-[180px] sm:flex-1">

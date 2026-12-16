@@ -18,6 +18,7 @@ import {
   getOrganizationDashboardError,
 } from "@/src/features/organization/api/getOrganizationDashboard";
 import type { OrganizationDashboardSummary } from "@/src/features/organization/types";
+import { productDetailHref } from "@/src/features/products/types";
 import OrganizationStatCard from "./OrganizationStatCard";
 
 type LoadState =
@@ -99,7 +100,14 @@ function OrganizationDashboardStats({ data }: { data: OrganizationDashboardSumma
         {data.courses.length ? (
           <div className="space-y-2">
             {data.courses.map((course) => (
-              <p key={course.slug} className="break-words font-semibold leading-6">{course.title}</p>
+              <Link
+                key={course.slug}
+                href={productDetailHref("courses", course.slug)}
+                className="inline-flex items-center gap-1.5 break-words font-semibold leading-6 text-[#171717] transition hover:text-primary hover:underline"
+              >
+                <span>{course.title}</span>
+                <ArrowLeft className="size-3.5 shrink-0" aria-hidden />
+              </Link>
             ))}
             {data.courses.length > 1 ? (
               <p className="text-xs text-[#687371]">{data.courses.length} برامج مسجلة</p>
