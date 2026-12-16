@@ -22,16 +22,13 @@ type ApiResponse<T = unknown> = {
 
 async function login(payload: Record<string, string>): Promise<LoginResult> {
   try {
-    const csrfToken = await ensureCsrfCookie();
+    await ensureCsrfCookie();
 
     const { data, status } = await apiClient.post<ApiResponse<AuthUser>>(
       AUTH_API_ENDPOINTS.login,
       payload,
       {
         withCredentials: true,
-        headers: {
-          "X-XSRF-TOKEN": csrfToken,
-        },
       },
     );
 
