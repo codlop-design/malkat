@@ -25,7 +25,7 @@ export async function registerAction(
 
   const data = parsed.data;
   try {
-    const csrfToken = await ensureCsrfCookie();
+    await ensureCsrfCookie();
     const { data: response, status } = await apiClient.post<{
       success?: boolean;
       message?: string;
@@ -42,7 +42,6 @@ export async function registerAction(
       },
       {
         withCredentials: true,
-        headers: { "X-XSRF-TOKEN": csrfToken },
       },
     );
 
