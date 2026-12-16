@@ -1,16 +1,18 @@
+import { VERSION } from "./version";
+
 export const TEACHER_API_ENDPOINTS = {
-  dashboard: "/v2/teacher",
-  courses: "/v2/teacher/courses",
-  qualification: "/v2/teacher/qualification",
+  dashboard: `${VERSION}/teacher`,
+  courses: `${VERSION}/teacher/courses`,
+  qualification: `${VERSION}/teacher/qualification`,
   qualificationReupload: (itemSlug: string) =>
-    `/v2/teacher/qualification/${encodeURIComponent(itemSlug)}`,
-  students: "/v2/teacher/students",
+    `${VERSION}/teacher/qualification/${encodeURIComponent(itemSlug)}`,
+  students: `${VERSION}/teacher/students`,
   studentBySlug: (studentSlug: string) =>
-    `/v2/teacher/students/${encodeURIComponent(studentSlug)}`,
+    `${VERSION}/teacher/students/${encodeURIComponent(studentSlug)}`,
   studentToggleStatus: (studentSlug: string) =>
-    `/v2/teacher/students/${encodeURIComponent(studentSlug)}/toggle-status`,
-  corrections: "/v2/teacher/corrections",
+    `${VERSION}/teacher/students/${encodeURIComponent(studentSlug)}/toggle-status`,
+  corrections: `${VERSION}/teacher/corrections`,
   correctionBySlug: (correctionSlug: string) =>
-    `/v2/teacher/corrections/${encodeURIComponent(correctionSlug)}`,
-  reports: "/v2/teacher/reports",
+    `${VERSION}/teacher/corrections/${encodeURIComponent(correctionSlug)}`,
+  reports: `${VERSION}/teacher/reports`,
 } as const;

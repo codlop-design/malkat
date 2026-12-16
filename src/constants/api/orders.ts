@@ -1,4 +1,6 @@
+import { VERSION } from "./version";
+
 export const ORDER_API_ENDPOINTS = {
-  orders: "/v2/orders",
-  freeOrder: "/v2/orders/free",
+  orders: `${VERSION}/orders`,
+  freeOrder: `${VERSION}/orders/free`,
 } as const;
