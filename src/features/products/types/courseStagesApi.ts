@@ -15,6 +15,8 @@ export interface CourseStageLessonApi {
 }
 
 export interface CourseStageExamApi {
+  category?: string | null;
+  categories?: string[];
   id: number;
   title: string;
   has_quiz: boolean;

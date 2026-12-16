@@ -56,6 +56,7 @@ export type CourseStage = {
   lessons: CourseLesson[];
   contentItems: CourseStageContentItem[];
   contentExams: CourseStageContentExam[];
+  stageExams: (CourseStageExam & { categories: string[] })[];
   exam: CourseStageExam | null;
 };
 

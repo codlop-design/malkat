@@ -431,6 +431,7 @@ function buildFallbackStages(curriculum: ProductChapter[]): CourseStage[] {
       lessons,
       contentItems: lessons.map((lesson) => ({ kind: "lesson" as const, lesson })),
       contentExams: [],
+      stageExams: [],
       exam: null,
       };
     })

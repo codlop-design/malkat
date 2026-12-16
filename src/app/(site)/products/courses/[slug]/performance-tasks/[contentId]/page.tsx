@@ -6,12 +6,14 @@ import { getStudentCourseLearningData } from "@/src/features/products/api/getStu
 import CourseQuizContent from "@/src/features/products/components/quiz/CourseQuizContent";
 
 type PageProps = {
+  searchParams: Promise<{ quizId?: string }>;
   params: Promise<{ slug: string; contentId: string }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function CourseStagePerformanceTaskPage({ params }: PageProps) {
+export default async function CourseStagePerformanceTaskPage({ params, searchParams }: PageProps) {
+  const query = await searchParams;
   const { slug, contentId: contentIdParam } = await params;
   const user = await getServerUser();
   if (!user) redirect("/login");
@@ -22,7 +24,10 @@ export default async function CourseStagePerformanceTaskPage({ params }: PagePro
 
   const courseData = await getStudentCourseLearningData(slug);
   const stage = courseData?.stages.find((item) => item.id === contentId);
-  if (!courseData || !stage?.exam || stage.exam.isLocked) notFound();
+  const exam = stage?.stageExams.find(item => query.quizId
+    ? item.id === Number(query.quizId)
+    : item.categories.includes("performance_task"));
+  if (!courseData || !exam || exam.isLocked) notFound();
 
   return (
     <Suspense fallback={null}>
@@ -30,9 +35,9 @@ export default async function CourseStagePerformanceTaskPage({ params }: PagePro
         slug={slug}
         lessonId={contentId}
         quizTarget="stageExam"
-        stageExamCategory="performance_task"
+        contentQuizId={exam.id}
         courseTitle={courseData.course.title}
-        isReview={stage.exam.isPassed}
+        isReview={exam.isPassed}
       />
     </Suspense>
   );

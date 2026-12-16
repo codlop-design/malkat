@@ -22,6 +22,8 @@ export const PRODUCT_API_ENDPOINTS = {
     `/v2/courses/${encodeURIComponent(slug)}/contents/${contentId}${quizId == null ? "/quiz" : `/quizzes/${quizId}`}`,
   courseContentQuizSubmit: (slug: string, contentId: string | number, quizId?: string | number) =>
     `/v2/courses/${encodeURIComponent(slug)}/contents/${contentId}${quizId == null ? "/quiz/submit" : `/quizzes/${quizId}/submit`}`,
+  stageExamDetails: (slug: string, stageId: number, quizId: number) =>
+    `/v2/courses/${encodeURIComponent(slug)}/contents/${stageId}/stage-exams/${quizId}`,
   stageExam: (slug: string, stageId: string | number) =>
     `/v2/courses/${encodeURIComponent(slug)}/contents/${stageId}/stage-exam`,
   submitStageExam: (slug: string, stageId: string | number) =>

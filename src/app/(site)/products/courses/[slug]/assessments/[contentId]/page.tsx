@@ -23,12 +23,15 @@ export default async function CourseContentQuizPage({ params, searchParams }: Pa
 
   const courseData = await getStudentCourseLearningData(slug);
   const stage = courseData?.stages.find((item) => item.id === contentId);
+  const exam = stage?.stageExams.find(item => query.quizId
+    ? item.id === Number(query.quizId)
+    : item.categories.includes("assessment"));
   const contentQuizId = query.kind === "content" ? Number(query.quizId) : null;
   const contentQuiz = contentQuizId != null
     ? stage?.contentExams.find((item) => item.id === contentQuizId)
     : null;
   if (!courseData || !stage) notFound();
-  if (contentQuizId != null ? !contentQuiz || contentQuiz.isLocked : !stage.exam || stage.exam.isLocked) notFound();
+  if (contentQuizId != null ? !contentQuiz || contentQuiz.isLocked : !exam || exam.isLocked) notFound();
 
   return (
     <Suspense fallback={null}>
@@ -36,10 +39,9 @@ export default async function CourseContentQuizPage({ params, searchParams }: Pa
         slug={slug}
         lessonId={contentId}
         quizTarget={contentQuiz ? "content" : "stageExam"}
-        contentQuizId={contentQuiz?.id}
-        stageExamCategory={contentQuiz ? undefined : "assessment"}
+        contentQuizId={contentQuiz?.id ?? exam?.id}
         courseTitle={courseData.course.title}
-        isReview={contentQuiz?.isPassed ?? stage.exam?.isPassed ?? false}
+        isReview={contentQuiz?.isPassed ?? exam?.isPassed ?? false}
       />
     </Suspense>
   );

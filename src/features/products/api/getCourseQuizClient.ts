@@ -15,6 +15,15 @@ import type {
 
 export type StageExamCategory = "assessment" | "performance_task";
 
+export async function getStageExamCategories(slug: string, stageId: number, quizId: number, signal: AbortSignal) {
+  const { data } = await apiClient.get<{
+    data?: { categories?: { value: StageExamCategory; questions_count: number }[] };
+  }>(PRODUCT_API_ENDPOINTS.stageExamDetails(slug, stageId, quizId), { signal });
+  const categories = data.data?.categories;
+  if (!categories) throw new Error("Missing stage exam categories");
+  return categories.filter(item => item.questions_count > 0).map(item => item.value);
+}
+
 export async function getCourseQuizClient(
   slug: string,
   lessonId: number,
@@ -22,16 +31,17 @@ export async function getCourseQuizClient(
   category?: StageExamCategory,
   contentQuizId?: number,
 ): Promise<CourseQuizLoadResult | null> {
+  if (target === "stageExam" && !contentQuizId) return null;
   const endpoint = target === "content"
     ? PRODUCT_API_ENDPOINTS.courseContentQuiz(slug, lessonId, contentQuizId)
       : target === "stageExam"
-      ? `${PRODUCT_API_ENDPOINTS.stageExam(slug, lessonId)}${category ? `?category=${category}` : ""}`
+      ? PRODUCT_API_ENDPOINTS.stageExamDetails(slug, lessonId, contentQuizId!)
       : target === "finalExam"
         ? PRODUCT_API_ENDPOINTS.courseFinalExam(slug)
       : PRODUCT_API_ENDPOINTS.courseLessonQuiz(slug, lessonId);
   const { data, status } = await apiClient.get<CourseQuizApiResponse>(
     endpoint,
-    { validateStatus: () => true },
+    { validateStatus: () => true, params: target === "stageExam" && category ? { category } : undefined },
   );
 
   console.log("[CourseQuiz] load response", {
@@ -91,10 +101,11 @@ export async function submitCourseQuizClient(
     };
   }
 
+  if (target === "stageExam" && !contentQuizId) return null;
   const endpoint = target === "content"
     ? PRODUCT_API_ENDPOINTS.courseContentQuizSubmit(slug, lessonId, contentQuizId)
     : target === "stageExam"
-      ? PRODUCT_API_ENDPOINTS.submitStageExam(slug, lessonId)
+      ? PRODUCT_API_ENDPOINTS.stageExamDetails(slug, lessonId, contentQuizId!) + "/submit"
       : target === "finalExam"
         ? PRODUCT_API_ENDPOINTS.submitCourseFinalExam(slug)
       : PRODUCT_API_ENDPOINTS.courseLessonQuizSubmit(slug, lessonId);

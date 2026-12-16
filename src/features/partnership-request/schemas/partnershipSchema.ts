@@ -34,3 +34,4 @@ export const partnershipSchema = z
   });
 
 export type PartnershipFormValues = z.infer<typeof partnershipSchema>;
+export type PartnershipFormInput = z.input<typeof partnershipSchema>;

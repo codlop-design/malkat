@@ -138,6 +138,17 @@ export function mapCourseStagesResponse(
         ? contentItems
         : lessons.map((lesson) => ({ kind: "lesson" as const, lesson })),
       contentExams,
+      stageExams: (stage.stage_exams ?? (stageExam ? [stageExam] : [])).map(exam => ({
+        id: exam.id,
+        title: exam.title,
+        categories: exam.category ? [exam.category] : exam.categories ?? [],
+        isLocked: exam.is_locked,
+        isPassed: exam.is_passed,
+        needsReview: exam.needs_review === true,
+        status: exam.status ?? null,
+        statusLabel: exam.status_label ?? null,
+        feedback: exam.feedback ?? null,
+      })),
       exam: stageExam
         ? {
             id: stageExam.id,

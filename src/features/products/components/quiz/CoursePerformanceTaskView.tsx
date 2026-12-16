@@ -314,7 +314,7 @@ export default function CoursePerformanceTaskView({
 
         {questions.map((question, index) => (
           <div key={question.id} className="rounded-lg bg-[#f7faf8] p-4 text-right">
-            {questions.length > 1 ? <p className="mb-2 text-xs font-semibold text-primary">المهمة {index + 1}</p> : null}
+            {questions.length > 1 ? <p className="mb-2 text-xs font-semibold text-primary">السؤال {index + 1}</p> : null}
             {questions.length > 1 ? <p className="text-base font-semibold leading-7 text-[#181d1c]">{question.text}</p> : null}
             {question.studentHint ? <p className="mt-2 text-sm leading-7 text-[#3e4947]">{question.studentHint}</p> : null}
           </div>

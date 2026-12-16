@@ -15,6 +15,7 @@ import { submitPartnershipRequestAction } from "@/src/features/partnership-reque
 import { submitFormWithNetworkCheck } from "@/src/lib/submitFormWithNetworkCheck";
 import {
   partnershipSchema,
+  type PartnershipFormInput,
   type PartnershipFormValues,
 } from "@/src/features/partnership-request/schemas/partnershipSchema";
 
@@ -60,7 +61,7 @@ export default function PartnershipForm({
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<PartnershipFormValues>({
+  } = useForm<PartnershipFormInput, undefined, PartnershipFormValues>({
     resolver: zodResolver(partnershipSchema),
     defaultValues,
   });
