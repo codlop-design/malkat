@@ -99,6 +99,10 @@ export default function TeacherReportsView({
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (fromDate && toDate && toDate < fromDate) {
+      toast.error("لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية");
+      return;
+    }
     void applyFilters();
   }
 
@@ -173,8 +177,15 @@ export default function TeacherReportsView({
               id="report-from-date"
               type="date"
               value={fromDate}
+              max={toDate || undefined}
               onClick={openDatePicker}
-              onChange={(e) => setFromDate(e.target.value)}
+              onChange={(e) => {
+                const nextFrom = e.target.value;
+                setFromDate(nextFrom);
+                if (nextFrom && toDate && toDate < nextFrom) {
+                  setToDate("");
+                }
+              }}
               className="h-10 w-full cursor-pointer rounded-xl border border-[#D9E5E3] bg-white px-3.5 text-xs font-semibold text-[#171717] outline-none transition hover:border-primary/60 focus:border-primary"
             />
           </div>
@@ -190,8 +201,16 @@ export default function TeacherReportsView({
               id="report-to-date"
               type="date"
               value={toDate}
+              min={fromDate || undefined}
               onClick={openDatePicker}
-              onChange={(e) => setToDate(e.target.value)}
+              onChange={(e) => {
+                const nextTo = e.target.value;
+                if (fromDate && nextTo && nextTo < fromDate) {
+                  toast.error("لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية");
+                  return;
+                }
+                setToDate(nextTo);
+              }}
               className="h-10 w-full cursor-pointer rounded-xl border border-[#D9E5E3] bg-white px-3.5 text-xs font-semibold text-[#171717] outline-none transition hover:border-primary/60 focus:border-primary"
             />
           </div>
