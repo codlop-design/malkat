@@ -1,30 +1,12 @@
-import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { SESSION_COOKIE_NAME } from "@/src/features/auth/constants";
-import { isAuthGuestPath, isProtectedPath } from "@/src/features/auth/routes";
-
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const hasSession = request.cookies
-    .getAll()
-    .some(
-      (cookie) =>
-        cookie.name === SESSION_COOKIE_NAME && cookie.value.length > 0,
-    );
-
-  if (isProtectedPath(pathname)) {
-    return NextResponse.next();
-  }
-
-  if (!isAuthGuestPath(pathname)) {
-    return NextResponse.next();
-  }
-
-  if (hasSession) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
-
+/**
+ * Pass-through. A session cookie also exists for guests (Laravel creates one
+ * on the first request), so its presence must not be treated as "logged in".
+ * Redirecting authenticated users away from guest pages is done in
+ * `app/(auth)/layout.tsx` via `getServerUser()`.
+ */
+export function proxy() {
   return NextResponse.next();
 }
 
