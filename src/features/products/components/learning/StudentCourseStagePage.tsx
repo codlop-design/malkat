@@ -205,14 +205,14 @@ export default function StudentCourseStagePage({
               <StageSectionLink
                 onClick={() => setActiveSection("tasks")}
                 icon="quiz"
-                title={`2. المهام الأدائية (${loading || current?.failed ? "..." : performanceTasks.length})`}
+                title="2. المهام الأدائية"
                 value={progressLabel(performanceTasks)}
                 active={activeSection === "tasks"}
               />
               <StageSectionLink
                 onClick={() => setActiveSection("assessments")}
                 icon="assessment"
-                title={`3. التقويمات (${loading || current?.failed ? "..." : stageAssessments.length})`}
+                title="3. التقويمات"
                 value={progressLabel(stageAssessments)}
                 active={activeSection === "assessments"}
               />
@@ -258,7 +258,13 @@ export default function StudentCourseStagePage({
 
             {activeSection !== "content" && (
               <section className="space-y-4" aria-label={isTask ? "المهام الأدائية" : "التقويمات"}>
-                {loading && <p role="status">جاري تحميل اختبارات المرحلة…</p>}
+                {loading && (
+                  <div role="status" aria-label="جاري تحميل اختبارات المرحلة" className="flex justify-center py-5">
+                    <span className="size-3 animate-pulse rounded-full bg-[#087c6b]" />
+                    <span className="mx-2 size-3 animate-pulse rounded-full bg-[#087c6b] [animation-delay:150ms]" />
+                    <span className="size-3 animate-pulse rounded-full bg-[#087c6b] [animation-delay:300ms]" />
+                  </div>
+                )}
                 {current?.failed && (
                   <p role="alert" className="text-sm">
                     تعذّر تحميل بعض الاختبارات.{" "}
