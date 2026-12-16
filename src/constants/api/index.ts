@@ -1,3 +1,4 @@
+export { VERSION } from "./version";
 export { AUTH_API_ENDPOINTS } from "./auth";
 export { CONTENT_API_ENDPOINTS } from "./content";
 export { ORDER_API_ENDPOINTS } from "./orders";
