@@ -10,6 +10,9 @@ export const apiClient = axios.create({
     "X-Requested-With": "XMLHttpRequest",
     "Accept-Language": "ar",
   },
+  // The API lives on a sibling subdomain (cookie domain .codlop.sa). axios only
+  // attaches the XSRF header to cross-origin requests when this is true.
+  withXSRFToken: true,
   xsrfCookieName: "XSRF-TOKEN",
   xsrfHeaderName: "X-XSRF-TOKEN",
 });
