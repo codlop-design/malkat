@@ -112,11 +112,12 @@ export default function ProductDetailPageContent({
     showCourseStages &&
     (!isAuthReady ||
       (isTeacher && resolvedTeacherResult?.slug !== data.slug));
-  const resolvedTeacherCourseMode: TeacherCourseActionMode = isOrganization
-    ? "organization"
-    : isTeacher && resolvedTeacherResult?.slug === data.slug
-      ? resolvedTeacherResult.mode
-      : null;
+  const resolvedTeacherCourseMode: TeacherCourseActionMode =
+    isOrganization && courseEnrolled
+      ? "organization"
+      : isTeacher && resolvedTeacherResult?.slug === data.slug
+        ? resolvedTeacherResult.mode
+        : null;
 
   const isEnrolledStudent =
     showCourseStages &&

@@ -104,7 +104,6 @@ const FavouritesTab = forwardRef<FavouritesTabHandle, FavouritesTabProps>(
     <>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-lg font-bold text-black md:text-xl">المفضلة</h1>
-        <p className="text-sm text-[#6B7280]">الرئيسية / الملف الشخصي / المفضلة</p>
       </div>
 
       <div className="mb-6 rounded-2xl bg-[#F3F4F6] p-3">

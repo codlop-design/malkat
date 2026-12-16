@@ -257,9 +257,7 @@ const OrdersTab = forwardRef<OrdersTabHandle>(function OrdersTab(_, ref) {
     <>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-lg font-bold text-black md:text-xl">طلباتي</h1>
-        <p className="text-sm text-[#6B7280]">
-          الرئيسية / الملف الشخصي / طلباتي
-        </p>
+        
       </div>
 
       <div className="mb-6 rounded-2xl bg-[#F3F4F6] p-3">

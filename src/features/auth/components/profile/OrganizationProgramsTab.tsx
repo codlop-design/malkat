@@ -67,7 +67,7 @@ export default function OrganizationProgramsTab() {
               </div>
               <div className="profile-program-footer">
                 <Link href={`/organization/courses/${encodeURIComponent(course.slug)}`}>
-                  أكمل التعلم
+                  شاهد البرنامج
                 </Link>
               </div>
             </article>

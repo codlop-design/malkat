@@ -148,21 +148,23 @@ const SideCart = ({ isLoading = false }: SideCartProps) => {
           )}
         </div>
 
-        <DrawerFooter className="gap-2.5 border-t border-[#E8ECEB] bg-[#FAFDFC] px-6 py-5">
-          <PlaceOrderButton
-            className="h-12 w-full gap-2 rounded-full bg-primary bg-linear-to-l from-[#008075] to-[#006B62] py-3 text-base font-bold text-white shadow-[0_8px_22px_rgba(0,128,117,0.24)] transition-all hover:shadow-[0_12px_28px_rgba(0,128,117,0.34)]"
-            onSuccess={() => setOpen(false)}
-          />
-          <DrawerClose asChild>
-            <Link
-              href="/cart"
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-white px-4 text-sm font-bold text-primary transition-colors hover:border-primary hover:bg-[#E8F6F4]"
-            >
-              <span>عرض السلة</span>
-              <ArrowLeft className="size-4" strokeWidth={2} aria-hidden />
-            </Link>
-          </DrawerClose>
-        </DrawerFooter>
+        {itemCount > 0 ? (
+          <DrawerFooter className="gap-2.5 border-t border-[#E8ECEB] bg-[#FAFDFC] px-6 py-5">
+            <PlaceOrderButton
+              className="h-12 w-full gap-2 rounded-full bg-primary bg-linear-to-l from-[#008075] to-[#006B62] py-3 text-base font-bold text-white shadow-[0_8px_22px_rgba(0,128,117,0.24)] transition-all hover:shadow-[0_12px_28px_rgba(0,128,117,0.34)]"
+              onSuccess={() => setOpen(false)}
+            />
+            <DrawerClose asChild>
+              <Link
+                href="/cart"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-white px-4 text-sm font-bold text-primary transition-colors hover:border-primary hover:bg-[#E8F6F4]"
+              >
+                <span>عرض السلة</span>
+                <ArrowLeft className="size-4" strokeWidth={2} aria-hidden />
+              </Link>
+            </DrawerClose>
+          </DrawerFooter>
+        ) : null}
       </DrawerContent>
     </Drawer>
   );

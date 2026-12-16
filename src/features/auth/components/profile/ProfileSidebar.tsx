@@ -32,7 +32,7 @@ export default function ProfileSidebar({
   const role = user ? getUserRole(user) : null;
 
   return (
-    <aside className="profile-sidebar lg:sticky lg:top-24 lg:self-start">
+    <aside className="profile-sidebar hidden lg:block lg:sticky lg:top-24 lg:self-start">
       <div className="profile-navigation">
         {user ? (
           <div className="mb-2 flex items-center gap-3 border-b border-[#e8f1ef] px-2 pb-3.5 pt-1 max-md:col-span-2">
