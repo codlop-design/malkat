@@ -22,7 +22,7 @@ apiClient.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
     if (status === 401 || status === 419) {
-      emitAuthUnauthorized();
+      emitAuthUnauthorized(error.config?.url);
     }
     return Promise.reject(error);
   },

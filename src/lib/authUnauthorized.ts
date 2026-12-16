@@ -1,4 +1,4 @@
-type Handler = () => void;
+type Handler = (url?: string) => void;
 
 let handler: Handler | null = null;
 
@@ -11,6 +11,6 @@ export function onAuthUnauthorized(fn: Handler): () => void {
   };
 }
 
-export function emitAuthUnauthorized(): void {
-  handler?.();
+export function emitAuthUnauthorized(url?: string): void {
+  handler?.(url);
 }

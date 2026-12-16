@@ -75,7 +75,21 @@ export function AuthProvider({
     setIsAuthTransitioning(false);
   }, []);
 
-  useEffect(() => onAuthUnauthorized(() => setClientUser(null)), []);
+  // A 401/419 from any single endpoint must not log the user out by itself:
+  // confirm against the session endpoint first and keep the user if it is valid.
+  useEffect(
+    () =>
+      onAuthUnauthorized((url) => {
+        console.warn("[AUTH] unauthorized response from", url);
+        void fetchCurrentUser().then((current) => {
+          if (!current) {
+            console.warn("[AUTH] session check failed, signing out");
+          }
+          setClientUser(current);
+        });
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (initialUser !== null) {
