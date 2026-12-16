@@ -64,7 +64,7 @@ export default function TeacherDashboardOverview({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-[#008075] p-6 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7">
+      <div className="rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-[#008075] p-4 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -97,7 +97,7 @@ export default function TeacherDashboardOverview({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2.5 justify-end">
             <Link
               href="/teacher/qualification"
               className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#0F4C46] transition hover:bg-white/90"

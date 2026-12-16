@@ -19,6 +19,8 @@ import SideCart from "../../cart/components/SideCart";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
 import AccountActions from "./AccountActions";
 import { getUserRole } from "@/src/features/auth/roles";
+import { OrganizationMobileDrawer } from "@/src/features/organization/components/OrganizationNavigation";
+import { TeacherMobileDrawer } from "@/src/features/teacher/components/TeacherNavigation";
 
 type HeaderProps = {
   authUser: AuthUser | null;
@@ -27,6 +29,12 @@ type HeaderProps = {
 export default function Header({ authUser }: HeaderProps) {
   const { user, isAuthReady } = useAuth();
   const signedIn = isAuthReady && user !== null;
+  const activeUser = isAuthReady ? user : authUser;
+  const activeRole = getUserRole(activeUser);
+  const isTeacher = activeRole === "instructor";
+  const isOrganization = activeRole === "organization";
+  const showNavLinks =
+    activeRole !== "instructor" && activeRole !== "organization";
   const settings = useSettings();
   const logoSrc = settings?.logo ?? "/logo.png";
   const logoAlt = settings?.title ?? "Logo";
@@ -127,10 +135,14 @@ export default function Header({ authUser }: HeaderProps) {
                 </Link>
               </motion.div>
 
-              <NavLinks
-                pathname={pathname}
-                className="hidden items-center gap-1 lg:flex xl:gap-2"
-              />
+              {showNavLinks ? (
+                <NavLinks
+                  pathname={pathname}
+                  className="hidden items-center gap-1 lg:flex xl:gap-2"
+                />
+              ) : null}
+                
+              
             </div>
 
             <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
@@ -149,12 +161,28 @@ export default function Header({ authUser }: HeaderProps) {
         </div>
       </motion.header>
 
-      <SideMenu
-        menuOpen={menuOpen}
-        closeMenu={closeMenu}
-        pathname={pathname}
-        authUser={authUser}
-      />
+      {isTeacher && activeUser ? (
+        <TeacherMobileDrawer
+          user={activeUser}
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+        />
+      ) : isOrganization && activeUser ? (
+        <OrganizationMobileDrawer
+          name={activeUser.name}
+          email={activeUser.email}
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+        />
+      ) : (
+        <SideMenu
+          menuOpen={menuOpen}
+          closeMenu={closeMenu}
+          pathname={pathname}
+          authUser={authUser}
+          showNavLinks={showNavLinks}
+        />
+      )}
     </>
   );
 }

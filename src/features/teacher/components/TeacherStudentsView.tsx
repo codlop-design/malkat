@@ -148,17 +148,17 @@ export default function TeacherStudentsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-3xl border border-[#E5EFED] bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-primary p-5 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
               <Users className="size-3.5" aria-hidden />
               <span>إدارة ومتابعة الطلاب</span>
             </span>
-            <h1 className="mt-2 text-2xl font-bold text-[#171717]">
+            <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
               قائمة الطلاب ({data.meta.students_count} / {data.meta.max_students})
             </h1>
-            <p className="mt-1 text-sm text-[#6B7280]">
+            <p className="mt-1 text-sm text-white/85">
               أضف طلابك وتابع المرحلة الحالية ونسبة الإنجاز وحالة آخر تسليم.
             </p>
           </div>
@@ -170,7 +170,7 @@ export default function TeacherStudentsView({
               setEditingStudent(null);
               setModalOpen(true);
             }}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-55"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0F4C46] shadow-xs transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-55"
           >
             <UserPlus className="size-4" aria-hidden />
             <span>إضافة طالب جديد</span>
@@ -178,21 +178,21 @@ export default function TeacherStudentsView({
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EDF3F2]">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/20">
             <div
               className={cn(
                 "h-full rounded-full transition-all",
                 data.meta.students_count >= data.meta.max_students
-                  ? "bg-amber-500"
-                  : "bg-primary",
+                  ? "bg-amber-300"
+                  : "bg-white",
               )}
               style={{ width: `${capacityPercent}%` }}
             />
           </div>
-          <p className="text-xs text-[#6B7280]">
+          <p className="text-xs text-white/85">
             {data.meta.students_count >= data.meta.max_students
               ? `وصلت للحد الأقصى المسموح به (${data.meta.max_students} طالب).`
-              : `متبقي ${data.meta.max_students - data.meta.students_count} مقعد متاح من أصل ${data.meta.max_students}.`}
+              : `متبقي ${data.meta.students_count >= data.meta.max_students ? 0 : data.meta.max_students - data.meta.students_count} مقعد متاح من أصل ${data.meta.max_students}.`}
           </p>
         </div>
 

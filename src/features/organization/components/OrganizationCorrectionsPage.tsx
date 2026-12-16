@@ -144,12 +144,12 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
 
   return (
     <div className="min-w-0">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4" aria-labelledby="organization-corrections-title">
-        <div className="flex flex-wrap items-center gap-4">
-          <h1 id="organization-corrections-title" className="text-[26px] font-bold leading-tight text-[#181d1c] sm:text-[32px]">التسليمات</h1>
-          {pendingCount === null ? <span className="h-8 w-36 animate-pulse rounded-full bg-[#e8f3f1]" aria-label="جارٍ تحميل عدد التسليمات" /> : pendingCount === "error" ? <span className="rounded-full bg-[#f0f5f2] px-4 py-1.5 text-sm text-[#687371]">تعذر تحميل عدد التسليمات</span> : <span className="rounded-full bg-[#ffe8c2] px-4 py-1.5 text-sm font-semibold text-[#522e00]">{pendingCount} بانتظار التصحيح</span>}
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-primary p-5 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7" aria-labelledby="organization-corrections-title">
+        <div className="flex flex-col gap-1.5">
+          <h1 id="organization-corrections-title" className="text-2xl font-bold leading-tight text-white sm:text-3xl">التسليمات</h1>
+          <p className="text-sm text-white/85">تظهر التسليمات المنتظرة للمراجعة أولًا.</p>
         </div>
-        <p className="text-sm text-[#687371]">تظهر التسليمات المنتظرة للمراجعة أولًا.</p>
+        {pendingCount === null ? <span className="h-8 w-36 animate-pulse rounded-full bg-white/20" aria-label="جارٍ تحميل عدد التسليمات" /> : pendingCount === "error" ? <span className="rounded-full bg-white/15 px-4 py-1.5 text-sm text-white/90">تعذر تحميل عدد التسليمات</span> : <span className="rounded-full bg-white px-4 py-1.5 text-sm font-bold text-[#0F4C46]">{pendingCount} بانتظار التصحيح</span>}
       </header>
 
       <section className="overflow-hidden rounded-2xl border border-[#bdc9c6] bg-white" aria-label="قائمة تسليمات الطلاب" aria-busy={list.status === "loading"}>

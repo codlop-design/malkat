@@ -1,12 +1,13 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 
 import BookLoader from "@/src/components/BookLoader";
-import { getUserRole } from "@/src/features/auth/roles";
+import { getRoleHomePath, getUserRole } from "@/src/features/auth/roles";
 import type { AuthUser } from "@/src/features/auth/types";
 import TeacherProfileTab from "@/src/features/teacher/components/TeacherProfileTab";
 import { useAuth } from "@/src/features/auth/context/AuthProvider";
@@ -132,25 +133,32 @@ export default function ProfilePageClient() {
   return (
     <div className="profile-page">
       <div className="profile-shell">
-        <nav aria-label="مسار الصفحة" className="profile-breadcrumb"><Link href="/">الرئيسية</Link><span aria-hidden="true">‹</span><span>الملف الشخصي</span></nav>
+        <nav aria-label="مسار الصفحة" className="profile-breadcrumb">
+          <Link href={getRoleHomePath(getUserRole(profileUser))}>الرئيسية</Link>
+          <ChevronLeft className="size-3.5 text-[#8a9894]" aria-hidden="true" />
+          <span className="font-semibold text-[#181d1c]">الملف الشخصي</span>
+        </nav>
 
-        <div className="profile-grid">
-          <ProfileSidebar
-            activeTab={activeTab}
-            isTeacher={isTeacher}
-            isStudent={isStudent}
-            isOrganization={isOrganization}
-            onTabClick={(id) => {
-                setSearchParam("tab", id);
-                if (id === "favourites") {
-                  favouritesRef.current?.ensureLoaded();
-                }
-                if (id === "orders") {
-                  ordersRef.current?.ensureLoaded();
-                }
-            }}
-            onLogout={handleLogout}
-          />
+        <div className={isTeacher || isOrganization ? "" : "profile-grid"}>
+          {!isTeacher && !isOrganization ? (
+            <ProfileSidebar
+              user={profileUser}
+              activeTab={activeTab}
+              isTeacher={isTeacher}
+              isStudent={isStudent}
+              isOrganization={isOrganization}
+              onTabClick={(id) => {
+                  setSearchParam("tab", id);
+                  if (id === "favourites") {
+                    favouritesRef.current?.ensureLoaded();
+                  }
+                  if (id === "orders") {
+                    ordersRef.current?.ensureLoaded();
+                  }
+              }}
+              onLogout={handleLogout}
+            />
+          ) : null}
 
 
           <section className="profile-content">

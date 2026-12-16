@@ -66,7 +66,7 @@ export default function FeaturedNews({ article }: FeaturedNewsProps) {
               <span>{date}</span>
             </time>
 
-            <h2 className="mt-4 text-2xl font-bold leading-snug tracking-tight text-[#171717] transition-colors duration-200 group-hover:text-primary md:text-3xl lg:text-[32px] lg:leading-[1.4]">
+            <h2 className="mt-4 text-2xl font-bold leading-snug tracking-tight text-[#171717] transition-colors duration-200 group-hover:text-primary md:text-3xl lg:text-[28px] lg:leading-[1.4]">
               {title}
             </h2>
 

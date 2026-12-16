@@ -15,6 +15,7 @@ type SideMenuProps = {
   closeMenu: () => void;
   pathname: string;
   authUser: AuthUser | null;
+  showNavLinks?: boolean;
 };
 
 export default function SideMenu({
@@ -22,6 +23,7 @@ export default function SideMenu({
   closeMenu,
   pathname,
   authUser,
+  showNavLinks = true,
 }: SideMenuProps) {
   const settings = useSettings();
   const logoSrc = settings?.logo ?? "/logo.png";
@@ -79,12 +81,16 @@ export default function SideMenu({
               </button>
             </div>
 
-            <NavLinks
-              pathname={pathname}
-              variant="mobile"
-              className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-2 text-right"
-              onNavigate={closeMenu}
-            />
+            {showNavLinks ? (
+              <NavLinks
+                pathname={pathname}
+                variant="mobile"
+                className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-2 text-right"
+                onNavigate={closeMenu}
+              />
+            ) : (
+              <div className="flex-1" />
+            )}
 
             <motion.div
               initial={{ opacity: 0, y: 14 }}

@@ -520,7 +520,7 @@ export default function TeacherCorrectionDetailView({
                   <p className="mb-2.5 text-xs font-bold text-[#374151]">
                     قرار التصحيح:
                   </p>
-                  <div className="flex flex-wrap gap-2.5">
+                  <div className="flex flex-wrap gap-2.5 justify-end">
                     <button
                       type="button"
                       onClick={() =>

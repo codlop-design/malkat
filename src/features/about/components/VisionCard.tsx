@@ -57,7 +57,7 @@ export default function VisionCard({
       </div>
 
       <div className="relative z-1 flex flex-1 flex-col">
-        <h3 className="text-xl font-bold leading-snug text-white md:text-2xl">
+        <h3 className="text-xl  leading-snug text-white md:text-2xl">
           {lead}
         </h3>
 

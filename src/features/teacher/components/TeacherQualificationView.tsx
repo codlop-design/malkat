@@ -5,6 +5,8 @@ import {
   Award,
   CheckCircle2,
   Clock,
+  ExternalLink,
+  Eye,
   FileBadge2,
   FileText,
   FileVideo,
@@ -20,7 +22,7 @@ import {
 import BookLoader from "@/src/components/BookLoader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -235,7 +237,17 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function renderItemPreview(item: TeacherQualificationItem) {
+type PreviewTarget = {
+  url: string;
+  kind: "image" | "video" | "pdf" | "file";
+  title: string;
+  revokeOnClose?: boolean;
+};
+
+function renderItemPreview(
+  item: TeacherQualificationItem,
+  onPreview: (target: PreviewTarget) => void,
+) {
   if (item.value) {
     return (
       <div className="mt-3 rounded-xl border border-[#E5EFED] bg-white px-4 py-2.5 text-sm font-bold text-[#171717]">
@@ -262,21 +274,67 @@ function renderItemPreview(item: TeacherQualificationItem) {
   const isPdf = item.file_url.toLowerCase().includes(".pdf");
   if (isPdf) {
     return (
-      <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#E5EFED] bg-white px-4 py-3 text-xs font-semibold text-[#374151]">
-        <FileText className="size-4 text-primary" aria-hidden />
-        <span>تم إرفاق مستند PDF بنجاح</span>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5EFED] bg-white px-4 py-3 text-xs font-semibold text-[#374151]">
+        <div className="flex items-center gap-2">
+          <FileText className="size-4 text-primary" aria-hidden />
+          <span>تم إرفاق مستند PDF بنجاح</span>
+        </div>
+        <button
+          type="button"
+          onClick={() =>
+            onPreview({
+              url: item.file_url!,
+              kind: "pdf",
+              title: item.title ?? "معاينة المستند",
+            })
+          }
+          className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-[#F4FAF9] px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
+        >
+          <Eye className="size-3.5" aria-hidden />
+          <span>معاينة الملف</span>
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-[#E5EFED] bg-white p-2">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={item.file_url}
-        alt={item.title ?? "مرفق التأهيل"}
-        className="max-h-64 w-full rounded-lg object-contain"
-      />
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5EFED] bg-white p-2.5">
+      <button
+        type="button"
+        onClick={() =>
+          onPreview({
+            url: item.file_url!,
+            kind: "image",
+            title: item.title ?? "معاينة الصورة",
+          })
+        }
+        aria-label="معاينة الصورة المرفقة"
+        className="group relative overflow-hidden rounded-lg border border-[#E5EFED]"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={item.file_url}
+          alt={item.title ?? "مرفق التأهيل"}
+          className="size-24 object-cover"
+        />
+        <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-white transition group-hover:bg-black/45">
+          <Eye className="size-4" aria-hidden />
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          onPreview({
+            url: item.file_url!,
+            kind: "image",
+            title: item.title ?? "معاينة الصورة",
+          })
+        }
+        className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-[#F4FAF9] px-3.5 py-1.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
+      >
+        <Eye className="size-3.5" aria-hidden />
+        <span>معاينة الصورة</span>
+      </button>
     </div>
   );
 }
@@ -288,6 +346,9 @@ export default function TeacherQualificationView({
   const [data, setData] = useState<TeacherQualificationData | null>(initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeStepTitle, setActiveStepTitle] = useState<string | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(
+    null,
+  );
   const [stagedFiles, setStagedFiles] = useState<
     Partial<Record<FileTypeKey, File>>
   >({});
@@ -301,6 +362,41 @@ export default function TeacherQualificationView({
     }
     return initial;
   });
+
+  function closePreview() {
+    setPreviewTarget((current) => {
+      if (current?.revokeOnClose) {
+        URL.revokeObjectURL(current.url);
+      }
+      return null;
+    });
+  }
+
+  function openStagedFilePreview(file: File, title: string) {
+    const lowerName = file.name.toLowerCase();
+    const kind: PreviewTarget["kind"] =
+      file.type === "application/pdf" || lowerName.endsWith(".pdf")
+        ? "pdf"
+        : file.type.startsWith("video/")
+          ? "video"
+          : file.type.startsWith("image/")
+            ? "image"
+            : "file";
+    const url = URL.createObjectURL(file);
+    setPreviewTarget((prev) => {
+      if (prev?.revokeOnClose) URL.revokeObjectURL(prev.url);
+      return { url, kind, title, revokeOnClose: true };
+    });
+  }
+
+  useEffect(() => {
+    if (!previewTarget) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closePreview();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [previewTarget]);
 
   if (!data) {
     return (
@@ -511,20 +607,20 @@ export default function TeacherQualificationView({
 
   return (
     <form onSubmit={handleSubmitAll} className="flex flex-col gap-6">
-      <div className="rounded-3xl border border-[#E5EFED] bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-primary/15 bg-linear-to-l from-[#0F4C46] to-primary p-5 text-white shadow-[0_18px_42px_rgba(0,128,117,0.18)] sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
               <Award className="size-3.5" aria-hidden />
               <span>مسار تأهيل المعلم</span>
             </span>
             {!isAccepted ? (
               <>
-                <h1 className="mt-2 text-2xl font-bold text-[#171717]">
+                <h1 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
                   متطلبات الاعتماد والتأهيل ({submittedCount} /{" "}
                   {QUALIFICATION_REQUIREMENTS.length})
                 </h1>
-                <p className="mt-1 text-sm text-[#6B7280]">
+                <p className="mt-1 text-sm text-white/85">
                   جهّز جميع المتطلبات الخمسة ثم اضغط زر الإرسال بالأسفل لإرسالها
                   بالتتابع للمراجعة.
                 </p>
@@ -644,7 +740,7 @@ export default function TeacherQualificationView({
                 </span>
               </div>
 
-              {existing ? renderItemPreview(existing) : null}
+              {existing ? renderItemPreview(existing, setPreviewTarget) : null}
 
               {itemRejected ? (
                 <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
@@ -707,25 +803,37 @@ export default function TeacherQualificationView({
                           {spec.hint}
                         </span>
                         {stagedFile ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
-                            <span className="max-w-[200px] truncate">
-                              {stagedFile.name}
-                            </span>
-                            <span className="text-[10px] opacity-80">
-                              ({formatFileSize(stagedFile.size)})
+                          <div className="inline-flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6F4] px-3 py-1 text-xs font-bold text-primary">
+                              <span className="max-w-[200px] truncate">
+                                {stagedFile.name}
+                              </span>
+                              <span className="text-[10px] opacity-80">
+                                ({formatFileSize(stagedFile.size)})
+                              </span>
+                              <button
+                                type="button"
+                                disabled={isSubmitting}
+                                onClick={() =>
+                                  clearStagedFile(spec.type as FileTypeKey)
+                                }
+                                aria-label="إزالة الملف المختار"
+                                className="hover:text-rose-600"
+                              >
+                                <X className="size-3.5" aria-hidden />
+                              </button>
                             </span>
                             <button
                               type="button"
-                              disabled={isSubmitting}
                               onClick={() =>
-                                clearStagedFile(spec.type as FileTypeKey)
+                                openStagedFilePreview(stagedFile, spec.title)
                               }
-                              aria-label="إزالة الملف المختار"
-                              className="hover:text-rose-600"
+                              className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-[#F4FAF9] px-3 py-1 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
                             >
-                              <X className="size-3.5" aria-hidden />
+                              <Eye className="size-3.5" aria-hidden />
+                              <span>معاينة</span>
                             </button>
-                          </span>
+                          </div>
                         ) : null}
                       </div>
 
@@ -793,6 +901,76 @@ export default function TeacherQualificationView({
               </>
             )}
           </button>
+        </div>
+      ) : null}
+
+      {previewTarget ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={previewTarget.title}
+          onClick={closePreview}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex w-full max-w-4xl flex-col gap-3 overflow-hidden rounded-3xl bg-white p-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[#EEF4F3] pb-3">
+              <h2 className="truncate text-base font-bold text-[#171717]">
+                {previewTarget.title}
+              </h2>
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewTarget.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E3E0] px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-[#F4FAF9]"
+                >
+                  <span>فتح في تبويب جديد</span>
+                  <ExternalLink className="size-3.5" aria-hidden />
+                </a>
+                <button
+                  type="button"
+                  onClick={closePreview}
+                  aria-label="إغلاق المعاينة"
+                  className="flex size-8 items-center justify-center rounded-full bg-[#F3F6F5] text-[#374151] transition hover:bg-[#E5EFED]"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
+            </div>
+
+            {previewTarget.kind === "image" ? (
+              <div className="flex max-h-[78vh] items-center justify-center overflow-auto rounded-2xl bg-[#F7FAF9] p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewTarget.url}
+                  alt={previewTarget.title}
+                  className="max-h-[74vh] w-auto max-w-full rounded-xl object-contain"
+                />
+              </div>
+            ) : previewTarget.kind === "video" ? (
+              <video
+                controls
+                autoPlay
+                playsInline
+                src={previewTarget.url}
+                className="max-h-[78vh] w-full rounded-2xl bg-black"
+              />
+            ) : previewTarget.kind === "pdf" ? (
+              <iframe
+                src={previewTarget.url}
+                title={previewTarget.title}
+                className="h-[78vh] w-full rounded-2xl border border-[#E5EFED] bg-white"
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-[#4B5563]">
+                <FileText className="size-10 text-primary" aria-hidden />
+                <p>لا تتوفر معاينة مباشرة لهذا النوع، يمكنك فتحه في تبويب جديد.</p>
+              </div>
+            )}
+          </div>
         </div>
       ) : null}
     </form>
