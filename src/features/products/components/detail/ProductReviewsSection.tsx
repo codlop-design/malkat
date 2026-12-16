@@ -70,8 +70,10 @@ export default function ProductReviewsSection({
 }: ProductReviewsSectionProps) {
   const router = useRouter();
   const { user, isAuthenticated, isAuthReady } = useAuth();
-  const isTeacher = getUserRole(user) === "instructor";
-  const hideCommentButton = category === "courses" && isTeacher;
+  const role = getUserRole(user);
+  const hideCommentButton =
+    category === "courses" &&
+    (role === "instructor" || role === "organization");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [ratedLocally, setRatedLocally] = useState(false);
   const [trackedSlug, setTrackedSlug] = useState(slug);

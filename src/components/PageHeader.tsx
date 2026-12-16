@@ -11,6 +11,8 @@ import {
 import { ChevronLeft, Home } from "lucide-react";
 import { Fragment, useState } from "react";
 
+import { useAuth } from "@/src/features/auth/context/AuthProvider";
+import { getUserRole } from "@/src/features/auth/roles";
 import { fadeUp, staggerContainer } from "@/src/lib/motion";
 
 export type PageHeaderBreadcrumb = {
@@ -288,6 +290,9 @@ function ShapeVisual({ variant }: { variant: ShapeVariant }) {
 }
 
 export default function PageHeader({ title, breadcrumbs }: PageHeaderProps) {
+  const { user, isAuthReady } = useAuth();
+  const role = isAuthReady ? getUserRole(user) : null;
+  const hideBreadcrumbs = role === "instructor" || role === "organization";
   const shouldReduceMotion = useReducedMotion();
   const [isScrolled, setIsScrolled] = useState(false);
   const { scrollY } = useScroll();
@@ -384,56 +389,58 @@ export default function PageHeader({ title, breadcrumbs }: PageHeaderProps) {
           animate="visible"
           variants={staggerContainer(0.1, 0.04)}
         >
-          <motion.nav
-            layout={shouldReduceMotion ? false : "position"}
-            variants={fadeUp}
-            transition={{
-              layout: { type: "spring", stiffness: 280, damping: 28 },
-            }}
-            aria-label="مسار التصفح"
-            className={`inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-primary/15 bg-white/85 px-4 py-1.5 text-xs shadow-[0_4px_16px_rgba(0,128,117,0.06)] backdrop-blur-md sm:text-sm ${
-              isScrolled ? "self-start" : "self-center"
-            }`}
-          >
-            {breadcrumbs.map((item, i) => {
-              const isLast = i === breadcrumbs.length - 1;
-              return (
-                <Fragment key={`${item.label}-${i}`}>
-                  {i > 0 ? (
-                    <ChevronLeft
-                      className="size-3.5 shrink-0 text-primary/60"
-                      strokeWidth={2.2}
-                      aria-hidden
-                    />
-                  ) : null}
-                  <span className="inline-flex items-center gap-1.5">
-                    {item.href && !isLast ? (
-                      <Link
-                        href={item.href}
-                        className="inline-flex items-center gap-1.5 font-medium text-[#525252] transition-colors hover:text-primary"
-                      >
-                        {i === 0 ? (
-                          <Home
-                            className="size-3.5 text-primary/80"
-                            strokeWidth={2}
-                            aria-hidden
-                          />
-                        ) : null}
-                        <span>{item.label}</span>
-                      </Link>
-                    ) : (
-                      <span
-                        className="font-semibold text-primary"
-                        aria-current="page"
-                      >
-                        {item.label}
-                      </span>
-                    )}
-                  </span>
-                </Fragment>
-              );
-            })}
-          </motion.nav>
+          {!hideBreadcrumbs ? (
+            <motion.nav
+              layout={shouldReduceMotion ? false : "position"}
+              variants={fadeUp}
+              transition={{
+                layout: { type: "spring", stiffness: 280, damping: 28 },
+              }}
+              aria-label="مسار التصفح"
+              className={`inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-primary/15 bg-white/85 px-4 py-1.5 text-xs shadow-[0_4px_16px_rgba(0,128,117,0.06)] backdrop-blur-md sm:text-sm ${
+                isScrolled ? "self-start" : "self-center"
+              }`}
+            >
+              {breadcrumbs.map((item, i) => {
+                const isLast = i === breadcrumbs.length - 1;
+                return (
+                  <Fragment key={`${item.label}-${i}`}>
+                    {i > 0 ? (
+                      <ChevronLeft
+                        className="size-3.5 shrink-0 text-primary/60"
+                        strokeWidth={2.2}
+                        aria-hidden
+                      />
+                    ) : null}
+                    <span className="inline-flex items-center gap-1.5">
+                      {item.href && !isLast ? (
+                        <Link
+                          href={item.href}
+                          className="inline-flex items-center gap-1.5 font-medium text-[#525252] transition-colors hover:text-primary"
+                        >
+                          {i === 0 ? (
+                            <Home
+                              className="size-3.5 text-primary/80"
+                              strokeWidth={2}
+                              aria-hidden
+                            />
+                          ) : null}
+                          <span>{item.label}</span>
+                        </Link>
+                      ) : (
+                        <span
+                          className="font-semibold text-primary"
+                          aria-current="page"
+                        >
+                          {item.label}
+                        </span>
+                      )}
+                    </span>
+                  </Fragment>
+                );
+              })}
+            </motion.nav>
+          ) : null}
 
           <motion.h1
             variants={fadeUp}

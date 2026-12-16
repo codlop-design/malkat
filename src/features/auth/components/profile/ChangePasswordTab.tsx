@@ -51,7 +51,6 @@ export default function ChangePasswordTab() {
         <h1 className="text-lg font-bold text-black md:text-xl">
           تغيير كلمة المرور
         </h1>
-        <p className="text-sm text-[#6B7280]">الرئيسية / الملف الشخصي</p>
       </div>
 
       <form

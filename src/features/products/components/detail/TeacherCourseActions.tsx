@@ -1,4 +1,4 @@
-import { Award, ClipboardCheck, Users } from "lucide-react";
+import { Award, BookOpen, ClipboardCheck, Users } from "lucide-react";
 import Link from "next/link";
 
 import { cn } from "@/src/lib/utils";
@@ -24,15 +24,33 @@ export default function TeacherCourseActions({
 
   if (mode === "organization") {
     return (
-      <Link
-        href={continueLearningHref ?? "/organization/teachers"}
-        className={cn(
-          "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-white shadow-sm transition-colors hover:bg-primary/90",
-          heightClass,
-        )}
-      >
-        {continueLearningHref ? "أكمل التعلم" : <><Users className="size-4 shrink-0" aria-hidden /><span>المعلمين</span></>}
-      </Link>
+      <div className={continueLearningHref ? "grid grid-cols-2 gap-2.5" : ""}>
+        {continueLearningHref ? (
+          <Link
+            href={continueLearningHref}
+            className={cn(
+              "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 font-semibold text-white shadow-sm transition-colors hover:bg-primary/90",
+              heightClass,
+            )}
+          >
+            <BookOpen className="size-4 shrink-0" aria-hidden />
+            <span>شاهد المراحل</span>
+          </Link>
+        ) : null}
+
+        <Link
+          href="/organization/teachers"
+          className={cn(
+            "inline-flex items-center justify-center gap-2 rounded-xl border border-primary/25 bg-[#F4FAF9] px-4 font-semibold text-primary shadow-sm transition-colors hover:bg-[#E8F6F4]",
+            heightClass,
+            !continueLearningHref &&
+              "w-full border-transparent bg-primary text-white hover:bg-primary/90",
+          )}
+        >
+          <Users className="size-4 shrink-0" aria-hidden />
+          <span>المعلمين</span>
+        </Link>
+      </div>
     );
   }
 
