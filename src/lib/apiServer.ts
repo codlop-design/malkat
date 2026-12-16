@@ -21,7 +21,7 @@ async function resolveApiServerBaseUrl(): Promise<string> {
 
 /** Server axios — mirrors apiClient; forwards session cookies (withCredentials + Cookie header). */
 export const apiServer = axios.create({
-  withCredentials: true,
+  withCredentials: false,
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",

@@ -3,6 +3,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 
 import { SESSION_COOKIE_NAME } from "@/src/features/auth/constants";
+import { parseTokenFromCookieHeader } from "@/src/features/auth/token";
 import { getRequestSiteUrl } from "@/src/lib/requestSiteUrl";
 
 /** Cookie header from the incoming browser request (for server → Laravel API). */
@@ -23,25 +24,18 @@ export async function readRequestCookieHeader(): Promise<string> {
 
 export function buildServerApiHeaders(
   cookieHeader: string,
-  siteUrl: string,
+  _siteUrl?: string,
 ): Record<string, string> {
   const result: Record<string, string> = {
     Accept: "application/json",
     "Content-Type": "application/json",
     "X-Requested-With": "XMLHttpRequest",
     "Accept-Language": "ar",
-    Cookie: cookieHeader,
-    Origin: siteUrl,
-    Referer: `${siteUrl}/`,
   };
 
-  const xsrfMatch = cookieHeader.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
-  if (xsrfMatch?.[1]) {
-    try {
-      result["X-XSRF-TOKEN"] = decodeURIComponent(xsrfMatch[1]);
-    } catch {
-      result["X-XSRF-TOKEN"] = xsrfMatch[1];
-    }
+  const token = parseTokenFromCookieHeader(cookieHeader);
+  if (token) {
+    result.Authorization = `Bearer ${token}`;
   }
 
   return result;

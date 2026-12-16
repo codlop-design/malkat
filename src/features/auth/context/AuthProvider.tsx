@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { fetchCurrentUser, logout } from "@/src/features/auth/session.client";
+import { clearClientToken } from "@/src/features/auth/token";
 import type { AuthUser } from "@/src/features/auth/types";
 import { onAuthUnauthorized } from "@/src/lib/authUnauthorized";
 
@@ -83,7 +84,8 @@ export function AuthProvider({
         console.warn("[AUTH] unauthorized response from", url);
         void fetchCurrentUser().then((current) => {
           if (!current) {
-            console.warn("[AUTH] session check failed, signing out");
+            console.warn("[AUTH] token check failed, signing out");
+            clearClientToken();
           }
           setClientUser(current);
         });

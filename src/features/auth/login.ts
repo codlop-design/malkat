@@ -10,7 +10,8 @@ import {
   getAuthErrorMessage,
   resolveAuthFailureMessage,
 } from "@/src/features/auth/utils/authErrors";
-import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
+import { extractAuthToken, storeClientToken } from "@/src/features/auth/token";
+import { apiClient } from "@/src/lib/apiClient";
 
 const PHONE_CODE = "966";
 
@@ -22,8 +23,6 @@ type ApiResponse<T = unknown> = {
 
 async function login(payload: Record<string, string>): Promise<LoginResult> {
   try {
-    await ensureCsrfCookie();
-
     const { data, status } = await apiClient.post<ApiResponse<AuthUser>>(
       AUTH_API_ENDPOINTS.login,
       payload,
@@ -41,6 +40,12 @@ async function login(payload: Record<string, string>): Promise<LoginResult> {
         ),
       };
     }
+
+    const token = extractAuthToken(data);
+    if (!token) {
+      return { success: false, message: "تعذر تسجيل الدخول، لم يتم استلام رمز الدخول" };
+    }
+    storeClientToken(token);
 
     return {
       success: true,
@@ -72,8 +77,6 @@ export function loginWithGoogle(googleToken: string): Promise<LoginResult> {
 
 export async function sendOtp(phone: string): Promise<SendOtpResult> {
   try {
-    await ensureCsrfCookie();
-
     const { data, status } = await apiClient.post<
       ApiResponse<{ verification_token?: string }>
     >(AUTH_API_ENDPOINTS.otpSend, { phone_code: PHONE_CODE, phone });
@@ -112,8 +115,6 @@ export async function verifyOtp(
   otp: string,
 ): Promise<VerifyOtpResult> {
   try {
-    await ensureCsrfCookie();
-
     const { data, status } = await apiClient.post<ApiResponse<AuthUser>>(
       AUTH_API_ENDPOINTS.otpVerify,
       {
@@ -133,6 +134,12 @@ export async function verifyOtp(
         ),
       };
     }
+
+    const token = extractAuthToken(data);
+    if (!token) {
+      return { success: false, message: "تعذر تسجيل الدخول، لم يتم استلام رمز الدخول" };
+    }
+    storeClientToken(token);
 
     return {
       success: true,

@@ -1,3 +1,5 @@
+import { parseTokenFromCookieHeader } from "@/src/features/auth/token";
+
 function getBackendOrigin() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!apiUrl) return null;
@@ -63,9 +65,9 @@ export async function GET(request: Request) {
 
   try {
     const headers = new Headers({ Accept: "*/*" });
-    const cookie = request.headers.get("cookie");
+    const token = parseTokenFromCookieHeader(request.headers.get("cookie") ?? "");
     const range = request.headers.get("range");
-    if (cookie) headers.set("cookie", cookie);
+    if (token) headers.set("authorization", `Bearer ${token}`);
     if (range) headers.set("range", range);
 
     const upstream = await fetch(fileUrl, { headers, cache: "no-store", redirect: "manual" });

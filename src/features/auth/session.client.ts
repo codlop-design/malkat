@@ -1,7 +1,8 @@
 import { AUTH_API_ENDPOINTS } from "@/src/constants/api";
 import { parseAuthUser, USER_PATH } from "@/src/features/auth/parseUser";
 import type { AuthUser } from "@/src/features/auth/types";
-import { apiClient, ensureCsrfCookie } from "@/src/lib/apiClient";
+import { clearClientToken } from "@/src/features/auth/token";
+import { apiClient } from "@/src/lib/apiClient";
 
 /** Browser — GET profile (withCredentials). */
 export async function fetchCurrentUser(): Promise<AuthUser | null> {
@@ -19,6 +20,9 @@ export async function fetchCurrentUser(): Promise<AuthUser | null> {
 }
 
 export async function logout(): Promise<void> {
-  await ensureCsrfCookie();
-  await apiClient.post(AUTH_API_ENDPOINTS.logout);
+  try {
+    await apiClient.post(AUTH_API_ENDPOINTS.logout);
+  } finally {
+    clearClientToken();
+  }
 }
