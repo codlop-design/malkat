@@ -3,7 +3,14 @@ import axios from "axios";
 import { emitAuthUnauthorized } from "@/src/lib/authUnauthorized";
 
 export const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_AUTH_API_URL ?? process.env.NEXT_PUBLIC_API_URL,
+  // In the browser always go through the same-origin rewrite (/auth-api ->
+  // API /api, see next.config.ts). Talking to the API domain directly makes the
+  // browser also send stale cookies stored for that domain, so the API picks the
+  // wrong session and answers 419 / 401. Same-origin never receives them.
+  baseURL:
+    typeof window !== "undefined"
+      ? "/auth-api"
+      : (process.env.NEXT_PUBLIC_AUTH_API_URL ?? process.env.NEXT_PUBLIC_API_URL),
   withCredentials: true,
   headers: {
     Accept: "application/json",
