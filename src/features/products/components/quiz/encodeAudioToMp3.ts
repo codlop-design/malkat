@@ -60,7 +60,12 @@ export async function encodeAudioToMp3(blob: Blob): Promise<Blob> {
       mp3Parts.push(new Uint8Array(flushed));
     }
 
-    return new Blob(mp3Parts, { type: "audio/mpeg" });
+    const mp3Blob = new Blob(mp3Parts, { type: "audio/mpeg" });
+    if (mp3Blob.size === 0) {
+      throw new Error("Encoded MP3 output is empty.");
+    }
+
+    return mp3Blob;
   } finally {
     await audioContext.close().catch(() => undefined);
   }
