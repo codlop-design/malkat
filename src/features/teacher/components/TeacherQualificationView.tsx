@@ -231,7 +231,10 @@ function formatDate(iso: string | null): string | null {
   }).format(date);
 }
 
-function getQualificationProxyUrl(fileUrl: string | null): string | null {
+function getQualificationProxyUrl(
+  fileUrl: string | null,
+  version?: string | number | null,
+): string | null {
   if (!fileUrl) return null;
   if (
     fileUrl.startsWith("blob:") ||
@@ -239,7 +242,11 @@ function getQualificationProxyUrl(fileUrl: string | null): string | null {
   ) {
     return fileUrl;
   }
-  return `/api/teacher/qualification-file?url=${encodeURIComponent(fileUrl)}`;
+  const params = new URLSearchParams({ url: fileUrl });
+  if (version !== undefined && version !== null && version !== "") {
+    params.set("v", String(version));
+  }
+  return `/api/teacher/qualification-file?${params.toString()}`;
 }
 
 function formatFileSize(bytes: number): string {
@@ -258,9 +265,11 @@ type PreviewTarget = {
 
 function QualificationItemPreview({
   item,
+  mediaRevision,
   onPreview,
 }: {
   item: TeacherQualificationItem;
+  mediaRevision: number;
   onPreview: (target: PreviewTarget) => void;
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -273,13 +282,15 @@ function QualificationItemPreview({
     );
   }
 
-  const proxyUrl = getQualificationProxyUrl(item.file_url);
+  const version = `${item.submitted_at ?? ""}-${mediaRevision}`;
+  const proxyUrl = getQualificationProxyUrl(item.file_url, version);
   if (!proxyUrl || !item.file_url) return null;
 
   if (item.type === "video") {
     return (
       <div className="mt-3 overflow-hidden rounded-xl border border-[#E5EFED] bg-black">
         <video
+          key={proxyUrl}
           controls
           preload="metadata"
           src={proxyUrl}
@@ -334,6 +345,7 @@ function QualificationItemPreview({
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          key={proxyUrl}
           src={proxyUrl}
           alt={item.title ?? "مرفق التأهيل"}
           onError={() => setFailedUrl(proxyUrl)}
@@ -366,6 +378,7 @@ export default function TeacherQualificationView({
 }: TeacherQualificationViewProps) {
   const router = useRouter();
   const [data, setData] = useState<TeacherQualificationData | null>(initialData);
+  const [mediaRevision, setMediaRevision] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeStepTitle, setActiveStepTitle] = useState<string | null>(null);
   const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(
@@ -641,6 +654,7 @@ export default function TeacherQualificationView({
       if (fresh) {
         setData(fresh);
       }
+      setMediaRevision((prev) => prev + 1);
       router.refresh();
     }
   }
@@ -786,6 +800,7 @@ export default function TeacherQualificationView({
               {existing ? (
                 <QualificationItemPreview
                   item={existing}
+                  mediaRevision={mediaRevision}
                   onPreview={setPreviewTarget}
                 />
               ) : null}
