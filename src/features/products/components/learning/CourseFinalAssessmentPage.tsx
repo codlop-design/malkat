@@ -170,7 +170,17 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
       const answer: CourseQuizAnswerPayload = { question_id: item.id };
       if (answers.choices[item.id] != null) answer.answer_id = answers.choices[item.id];
       if (answers.text[item.id]?.trim()) answer.text_answer = answers.text[item.id];
-      if (answers.files[item.id]) answer.file = answers.files[item.id];
+      if (answers.files[item.id]) {
+        answer.file = answers.files[item.id];
+        if (
+          item.type === "image" ||
+          item.type === "audio" ||
+          item.type === "video" ||
+          item.type === "file"
+        ) {
+          answer.media_type = item.type;
+        }
+      }
       return answer;
     });
 

@@ -31,6 +31,9 @@ export const PRODUCT_API_ENDPOINTS = {
     `${VERSION}/courses/${encodeURIComponent(slug)}/contents/${stageId}/stage-exam/submit`,
   courseFinalExam: (slug: string) => `${VERSION}/courses/${encodeURIComponent(slug)}/final-exam`,
   submitCourseFinalExam: (slug: string) => `${VERSION}/courses/${encodeURIComponent(slug)}/final-exam/submit`,
+  quizAnswerChunksInit: `${VERSION}/courses/quiz-answer-uploads/chunks`,
+  quizAnswerChunkUpload: (uploadId: string, chunkIndex: number) =>
+    `${VERSION}/courses/quiz-answer-uploads/chunks/${encodeURIComponent(uploadId)}/${chunkIndex}`,
   courseLessonDescription: (slug: string, lessonId: string | number) =>
     `${VERSION}/courses/${encodeURIComponent(slug)}/lessons/${lessonId}/description`,
   courseLessonComplete: (slug: string, lessonId: string | number) =>

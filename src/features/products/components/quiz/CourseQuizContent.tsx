@@ -255,7 +255,17 @@ export default function CourseQuizContent({
       question_id: question.id,
       ...(question.type === "choice" ? { answer_id: selections[question.id] } : {}),
       ...(question.type === "essay" ? { text_answer: textAnswers[question.id] } : {}),
-      ...(question.requiresStudentUpload ? { file: fileAnswers[question.id] } : {}),
+      ...(question.requiresStudentUpload
+        ? {
+            file: fileAnswers[question.id],
+            ...(question.type === "image" ||
+            question.type === "audio" ||
+            question.type === "video" ||
+            question.type === "file"
+              ? { media_type: question.type }
+              : {}),
+          }
+        : {}),
     }));
 
     setIsSubmitting(true);
