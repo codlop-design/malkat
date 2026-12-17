@@ -482,7 +482,7 @@ export default function CourseQuizContent({
                           ) : null}
                           {previousQuestion?.submittedFile ? (
                             <a
-                              href={previousQuestion.submittedFile}
+                              href={`/api/course-file?url=${encodeURIComponent(previousQuestion.submittedFile)}`}
                               target="_blank"
                               rel="noreferrer"
                               className="mt-1 inline-block font-semibold text-primary underline"

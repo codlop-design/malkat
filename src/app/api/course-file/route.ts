@@ -65,9 +65,16 @@ export async function GET(request: Request) {
       );
     }
 
+    const rawContentType =
+      upstream.headers.get("content-type") ?? "application/pdf";
+    const contentType =
+      rawContentType.toLowerCase().startsWith("text/") &&
+      !rawContentType.toLowerCase().includes("charset=")
+        ? `${rawContentType}; charset=utf-8`
+        : rawContentType;
+
     const responseHeaders = new Headers({
-      "Content-Type":
-        upstream.headers.get("content-type") ?? "application/pdf",
+      "Content-Type": contentType,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     });

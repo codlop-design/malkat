@@ -75,8 +75,16 @@ export async function GET(request: Request) {
       return Response.json({ message: "تعذر تحميل الملف." }, { status: upstream.status || 502 });
     }
 
+    const rawContentType =
+      upstream.headers.get("content-type") ?? "application/octet-stream";
+    const contentType =
+      rawContentType.toLowerCase().startsWith("text/") &&
+      !rawContentType.toLowerCase().includes("charset=")
+        ? `${rawContentType}; charset=utf-8`
+        : rawContentType;
+
     const responseHeaders = new Headers({
-      "Content-Type": upstream.headers.get("content-type") ?? "application/octet-stream",
+      "Content-Type": contentType,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "Accept-Ranges": "bytes",

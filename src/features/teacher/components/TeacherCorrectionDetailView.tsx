@@ -162,7 +162,7 @@ function renderSubmissionMedia(
   return (
     <div className="mt-3">
       <a
-        href={question.file}
+        href={`/api/course-file?url=${encodeURIComponent(question.file)}`}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 rounded-xl border border-[#D5E3E0] bg-white px-4 py-2.5 text-xs font-bold text-primary transition hover:border-primary hover:bg-[#F1F8F7]"
