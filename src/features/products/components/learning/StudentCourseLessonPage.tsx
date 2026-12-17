@@ -508,7 +508,11 @@ function PdfLessonCard({
           <span className="min-w-10 text-center text-[10px]" dir="ltr">{zoom}%</span>
           <button type="button" onClick={() => setZoom((value) => Math.min(150, value + 10))} aria-label="تكبير" className="flex size-8 items-center justify-center rounded-md hover:bg-white"><ZoomIn className="size-4" /></button>
           {lesson.fileUrl ? (
-            <a href={lesson.fileUrl} target="_blank" rel="noreferrer" download className="inline-flex h-8 items-center gap-1 rounded-md bg-[#00655c] px-2.5 text-[10px] font-semibold text-white hover:bg-[#00554e]">
+            <a
+              href={`/api/course-file?url=${encodeURIComponent(lesson.fileUrl)}&download=1&name=${encodeURIComponent(`${lesson.title}.pdf`)}`}
+              download={`${lesson.title}.pdf`}
+              className="inline-flex h-8 items-center gap-1 rounded-md bg-[#00655c] px-2.5 text-[10px] font-semibold text-white hover:bg-[#00554e]"
+            >
               <ArrowDownToLine className="size-3.5" /> تحميل
             </a>
           ) : null}
