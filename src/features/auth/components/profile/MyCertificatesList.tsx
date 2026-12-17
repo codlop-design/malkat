@@ -44,9 +44,8 @@ export default function MyCertificatesList() {
       if (controller.signal.aborted) return;
 
       const attempted = exams.filter(({ certificate, finalExam }) =>
-        certificate.status === "issued" || Boolean(finalExam && (
-          finalExam.is_passed || finalExam.needs_review || finalExam.status != null
-        )),
+        certificate.status === "issued" ||
+        Boolean(finalExam && (finalExam.is_passed || finalExam.needs_review)),
       );
       setResult({
         key: requestKey,
