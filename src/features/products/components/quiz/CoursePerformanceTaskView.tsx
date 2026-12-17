@@ -409,7 +409,10 @@ export default function CoursePerformanceTaskView({
 
           <div className="mt-5 flex flex-col gap-4">
             {questions.map((question, index) => {
-              const maxKilobytes = question.upload?.maxKilobytes ?? 51200;
+              const maxKilobytes =
+                question.type === "video"
+                  ? Math.max(question.upload?.maxKilobytes ?? 0, 204800)
+                  : (question.upload?.maxKilobytes ?? 51200);
               const selectedFile = selectedFiles[question.id];
 
               return (

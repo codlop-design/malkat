@@ -514,7 +514,11 @@ export default function CourseQuizContent({
                                 onChange={(event) => {
                                   const file = event.currentTarget.files?.[0];
                                   if (!file) return;
-                                  const maxBytes = (question.upload?.maxKilobytes ?? 51200) * 1024;
+                                  const maxKilobytes =
+                                    question.type === "video"
+                                      ? Math.max(question.upload?.maxKilobytes ?? 0, 204800)
+                                      : (question.upload?.maxKilobytes ?? 51200);
+                                  const maxBytes = maxKilobytes * 1024;
                                   if (file.size > maxBytes) {
                                     event.currentTarget.value = "";
                                     setFileAnswers((current) => { const next = { ...current }; delete next[question.id]; return next; });
@@ -525,7 +529,17 @@ export default function CourseQuizContent({
                                 className="block w-full rounded-lg border border-[#d9e5e4] bg-white p-3 text-sm text-[#454545] file:ml-3 file:rounded-lg file:border-0 file:bg-[#E0F5F3] file:px-4 file:py-2 file:font-medium file:text-primary"
                               />
                               {fileAnswers[question.id] ? <p className="mt-2 text-xs text-[#3e4947]">{fileAnswers[question.id].name}</p> : null}
-                              {question.upload?.maxKilobytes ? <p className="mt-2 text-xs text-[#717171]">الحد الأقصى: {Math.ceil(question.upload.maxKilobytes / 1024)} ميجابايت</p> : null}
+                              {(question.type === "video" || question.upload?.maxKilobytes) ? (
+                                <p className="mt-2 text-xs text-[#717171]">
+                                  الحد الأقصى:{" "}
+                                  {Math.ceil(
+                                    (question.type === "video"
+                                      ? Math.max(question.upload?.maxKilobytes ?? 0, 204800)
+                                      : question.upload!.maxKilobytes) / 1024,
+                                  )}{" "}
+                                  ميجابايت
+                                </p>
+                              ) : null}
                             </div>
                           )
                         ) : null}

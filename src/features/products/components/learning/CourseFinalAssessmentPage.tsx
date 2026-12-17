@@ -206,8 +206,12 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
       return;
     }
     const upload = item.upload;
-    if (upload && file.size > upload.maxKilobytes * 1024) {
-      setUploadErrors((previous) => ({ ...previous, [item.id]: `حجم الملف أكبر من الحد المسموح (${Math.ceil(upload.maxKilobytes / 1024)} ميجابايت).` }));
+    const maxKilobytes =
+      item.type === "video"
+        ? Math.max(upload?.maxKilobytes ?? 0, 204800)
+        : upload?.maxKilobytes;
+    if (maxKilobytes && file.size > maxKilobytes * 1024) {
+      setUploadErrors((previous) => ({ ...previous, [item.id]: `حجم الملف أكبر من الحد المسموح (${Math.ceil(maxKilobytes / 1024)} ميجابايت).` }));
       return;
     }
     const extension = file.name.split(".").pop()?.toLowerCase();
