@@ -213,6 +213,17 @@ export default function Footer() {
                 ))}
             </nav>
             <p>جميع الحقوق محفوظة لدى {siteTitle} @{new Date().getFullYear()}.</p>
+           <p className="text-sm text-[#454545]">
+              صنع بكل حب <span className="text-red-600">❤</span> لدي شركة{" "}
+              <a
+                href="https://codlop.sa"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-red-600 transition-opacity hover:opacity-80"
+              >
+                Codlop
+              </a>
+            </p>
           </div>
         </div>
       </div>
