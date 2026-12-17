@@ -20,6 +20,7 @@ import {
 } from "@/src/features/products/api/getCourseQuizClient";
 import QuizResultModal from "@/src/features/products/components/quiz/QuizResultModal";
 import { AudioRecorder } from "@/src/features/products/components/quiz/CoursePerformanceTaskView";
+import { SelectedMediaPreview } from "@/src/features/products/components/quiz/SelectedMediaPreview";
 import type {
   CourseQuiz,
   CourseQuizLoadResult,
@@ -619,7 +620,17 @@ export default function CourseQuizContent({
                                 }}
                                 className="block w-full rounded-lg border border-[#d9e5e4] bg-white p-3 text-sm text-[#454545] file:ml-3 file:rounded-lg file:border-0 file:bg-[#E0F5F3] file:px-4 file:py-2 file:font-medium file:text-primary"
                               />
-                              {fileAnswers[question.id] ? <p className="mt-2 text-xs text-[#3e4947]">{fileAnswers[question.id].name}</p> : null}
+                              {fileAnswers[question.id] ? (
+                                <>
+                                  <p className="mt-2 text-xs text-[#3e4947]">
+                                    {fileAnswers[question.id].name}
+                                  </p>
+                                  <SelectedMediaPreview
+                                    file={fileAnswers[question.id]}
+                                    type={question.type}
+                                  />
+                                </>
+                              ) : null}
                               {(question.type === "video" || question.upload?.maxKilobytes) ? (
                                 <p className="mt-2 text-xs text-[#717171]">
                                   الحد الأقصى:{" "}
