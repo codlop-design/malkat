@@ -1,7 +1,7 @@
 "use client";
 
 import { Share2 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import ShareModal from "@/src/components/ShareModal";
 import { buildShareUrl } from "@/src/lib/share";
@@ -23,17 +23,23 @@ export default function ShareButton({
   label = "مشاركة",
 }: ShareButtonProps) {
   const [open, setOpen] = useState(false);
+  const [shareUrl, setShareUrl] = useState(url);
 
-  const shareUrl = useMemo(() => buildShareUrl(url), [url]);
+  useEffect(() => {
+    setShareUrl(buildShareUrl(url));
+  }, [url]);
 
   const handleClick = useCallback(async () => {
+    const resolvedUrl = buildShareUrl(url);
+    setShareUrl(resolvedUrl);
+
     if (
       typeof navigator !== "undefined" &&
       navigator.share &&
       window.matchMedia("(max-width: 767px)").matches
     ) {
       try {
-        await navigator.share({ title, url: shareUrl });
+        await navigator.share({ title, url: resolvedUrl });
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {
@@ -43,7 +49,7 @@ export default function ShareButton({
     }
 
     setOpen(true);
-  }, [shareUrl, title]);
+  }, [title, url]);
 
   return (
     <>
