@@ -227,7 +227,19 @@ function formatDate(iso: string | null): string | null {
   return new Intl.DateTimeFormat("ar-SA", {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: "Asia/Riyadh",
   }).format(date);
+}
+
+function getQualificationProxyUrl(fileUrl: string | null): string | null {
+  if (!fileUrl) return null;
+  if (
+    fileUrl.startsWith("blob:") ||
+    fileUrl.startsWith("/api/teacher/qualification-file")
+  ) {
+    return fileUrl;
+  }
+  return `/api/teacher/qualification-file?url=${encodeURIComponent(fileUrl)}`;
 }
 
 function formatFileSize(bytes: number): string {
@@ -244,10 +256,15 @@ type PreviewTarget = {
   revokeOnClose?: boolean;
 };
 
-function renderItemPreview(
-  item: TeacherQualificationItem,
-  onPreview: (target: PreviewTarget) => void,
-) {
+function QualificationItemPreview({
+  item,
+  onPreview,
+}: {
+  item: TeacherQualificationItem;
+  onPreview: (target: PreviewTarget) => void;
+}) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+
   if (item.value) {
     return (
       <div className="mt-3 rounded-xl border border-[#E5EFED] bg-white px-4 py-2.5 text-sm font-bold text-[#171717]">
@@ -256,7 +273,8 @@ function renderItemPreview(
     );
   }
 
-  if (!item.file_url) return null;
+  const proxyUrl = getQualificationProxyUrl(item.file_url);
+  if (!proxyUrl || !item.file_url) return null;
 
   if (item.type === "video") {
     return (
@@ -264,26 +282,29 @@ function renderItemPreview(
         <video
           controls
           preload="metadata"
-          src={item.file_url}
+          src={proxyUrl}
           className="max-h-72 w-full"
         />
       </div>
     );
   }
 
-  const isPdf = item.file_url.toLowerCase().includes(".pdf");
+  const isPdf =
+    item.file_url.toLowerCase().includes(".pdf") ||
+    (item.type === "id_document" && failedUrl === proxyUrl);
+
   if (isPdf) {
     return (
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5EFED] bg-white px-4 py-3 text-xs font-semibold text-[#374151]">
         <div className="flex items-center gap-2">
           <FileText className="size-4 text-primary" aria-hidden />
-          <span>تم إرفاق مستند PDF بنجاح</span>
+          <span>تم إرفاق المستند بنجاح</span>
         </div>
         <button
           type="button"
           onClick={() =>
             onPreview({
-              url: item.file_url!,
+              url: proxyUrl,
               kind: "pdf",
               title: item.title ?? "معاينة المستند",
             })
@@ -303,7 +324,7 @@ function renderItemPreview(
         type="button"
         onClick={() =>
           onPreview({
-            url: item.file_url!,
+            url: proxyUrl,
             kind: "image",
             title: item.title ?? "معاينة الصورة",
           })
@@ -313,8 +334,9 @@ function renderItemPreview(
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={item.file_url}
+          src={proxyUrl}
           alt={item.title ?? "مرفق التأهيل"}
+          onError={() => setFailedUrl(proxyUrl)}
           className="size-24 object-cover"
         />
         <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-white transition group-hover:bg-black/45">
@@ -325,7 +347,7 @@ function renderItemPreview(
         type="button"
         onClick={() =>
           onPreview({
-            url: item.file_url!,
+            url: proxyUrl,
             kind: "image",
             title: item.title ?? "معاينة الصورة",
           })
@@ -741,7 +763,10 @@ export default function TeacherQualificationView({
                       {spec.description}
                     </p>
                     {submittedLabel ? (
-                      <p className="mt-1 text-[11px] text-[#6B7280]">
+                      <p
+                        suppressHydrationWarning
+                        className="mt-1 text-[11px] text-[#6B7280]"
+                      >
                         آخر تحديث: {submittedLabel}
                       </p>
                     ) : null}
@@ -758,7 +783,12 @@ export default function TeacherQualificationView({
                 </span>
               </div>
 
-              {existing ? renderItemPreview(existing, setPreviewTarget) : null}
+              {existing ? (
+                <QualificationItemPreview
+                  item={existing}
+                  onPreview={setPreviewTarget}
+                />
+              ) : null}
 
               {itemRejected ? (
                 <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
