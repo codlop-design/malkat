@@ -65,7 +65,7 @@ type RequirementSpec = {
   icon: typeof FileVideo;
 };
 
-const MAX_100MB = 100 * 1024 * 1024;
+const MAX_200MB = 200 * 1024 * 1024;
 const MAX_10MB = 10 * 1024 * 1024;
 
 const QUALIFICATION_REQUIREMENTS: RequirementSpec[] = [
@@ -139,8 +139,8 @@ const QUALIFICATION_REQUIREMENTS: RequirementSpec[] = [
       "video/x-msvideo",
       "video/webm",
     ],
-    maxBytes: MAX_100MB,
-    hint: "MP4, MOV, AVI, WEBM (بحد أقصى 100 ميجابايت)",
+    maxBytes: MAX_200MB,
+    hint: "MP4, MOV, AVI, WEBM (بحد أقصى 200 ميجابايت)",
     icon: FileVideo,
   },
 ];
