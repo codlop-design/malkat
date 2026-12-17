@@ -19,6 +19,7 @@ type SubmitCorrectionResult = {
   success: boolean;
   message: string;
   item?: TeacherCorrectionItem;
+  statusCode?: number;
 };
 
 export async function fetchTeacherCorrections(params?: {
@@ -62,6 +63,26 @@ export async function fetchTeacherCorrections(params?: {
   }
 }
 
+export async function fetchTeacherCorrectionDetail(
+  correctionSlug: string,
+): Promise<TeacherCorrectionItem | null> {
+  if (!correctionSlug) return null;
+  try {
+    const { data, status } = await apiClient.get<{
+      success?: boolean;
+      data?: TeacherCorrectionItem;
+    }>(TEACHER_API_ENDPOINTS.correctionBySlug(correctionSlug));
+
+    if (status >= 400 || !data.success || !data.data) {
+      return null;
+    }
+
+    return data.data;
+  } catch {
+    return null;
+  }
+}
+
 export async function submitTeacherCorrection(
   correctionSlug: string,
   questions: TeacherCorrectionSubmitQuestion[],
@@ -81,6 +102,7 @@ export async function submitTeacherCorrection(
       return {
         success: false,
         message: data.message ?? "تعذر اعتماد التصحيح",
+        statusCode: status,
       };
     }
 
@@ -90,12 +112,21 @@ export async function submitTeacherCorrection(
       item: data.data,
     };
   } catch (error) {
+    const statusCode =
+      typeof error === "object" &&
+      error !== null &&
+      "response" in error &&
+      typeof (error as { response?: { status?: number } }).response?.status ===
+        "number"
+        ? (error as { response?: { status?: number } }).response?.status
+        : undefined;
     return {
       success: false,
       message: getTeacherApiErrorMessage(
         error,
         "تعذر إرسال التصحيح، حاول مرة أخرى",
       ),
+      statusCode,
     };
   }
 }

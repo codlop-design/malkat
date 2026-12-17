@@ -218,6 +218,14 @@ export default function OrganizationCorrectionReviewPage({ correctionSlug, organ
 
     setIsSubmitting(true);
     try {
+      const latest = await getOrganizationCorrection(item.slug);
+      if (!latest.needs_review) {
+        setState({ status: "success", item: latest, key: reviewKey });
+        setDrafts(Object.fromEntries((latest.questions ?? []).map((question) => [question.question_id, { isCorrect: question.needs_review ? null : question.is_correct, comment: question.admin_comment ?? "" }])));
+        toast.error("تمت مراجعة هذا التسليم واعتماده مسبقاً من جهة أخرى.");
+        return;
+      }
+
       const response = await submitOrganizationCorrection(item.slug, payload);
       setReviewedItem(response.data);
           setState({ status: "success", item: response.data, key: reviewKey });

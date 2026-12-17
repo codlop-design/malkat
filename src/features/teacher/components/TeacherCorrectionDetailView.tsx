@@ -18,7 +18,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import BookLoader from "@/src/components/BookLoader";
 
-import { submitTeacherCorrection } from "@/src/features/teacher/api/correctionsClient";
+import {
+  fetchTeacherCorrectionDetail,
+  submitTeacherCorrection,
+} from "@/src/features/teacher/api/correctionsClient";
 import {
   formatTeacherDateTime,
   getCorrectionStatusBadge,
@@ -259,10 +262,50 @@ export default function TeacherCorrectionDetailView({
     });
 
     setIsSubmitting(true);
+
+    const latest = await fetchTeacherCorrectionDetail(item.slug);
+    if (latest && !latest.needs_review) {
+      setItem(latest);
+      setDrafts(
+        Object.fromEntries(
+          (latest.questions ?? []).map((q) => [
+            q.question_id,
+            { is_correct: q.is_correct, admin_comment: q.admin_comment ?? "" },
+          ]),
+        ),
+      );
+      setIsSubmitting(false);
+      toast.error("تمت مراجعة هذا التسليم واعتماده مسبقاً من جهة أخرى.");
+      router.refresh();
+      return;
+    }
+
     const result = await submitTeacherCorrection(item.slug, payload);
     setIsSubmitting(false);
 
     if (!result.success) {
+      if (
+        result.statusCode === 409 ||
+        result.statusCode === 404 ||
+        result.statusCode === 403
+      ) {
+        const fresh = await fetchTeacherCorrectionDetail(item.slug);
+        if (fresh) {
+          setItem(fresh);
+          setDrafts(
+            Object.fromEntries(
+              (fresh.questions ?? []).map((q) => [
+                q.question_id,
+                {
+                  is_correct: q.is_correct,
+                  admin_comment: q.admin_comment ?? "",
+                },
+              ]),
+            ),
+          );
+          router.refresh();
+        }
+      }
       toast.error(result.message);
       return;
     }
