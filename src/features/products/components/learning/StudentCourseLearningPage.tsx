@@ -222,13 +222,19 @@ export default function StudentCourseLearningPage({
                 </p>
               </div>
             </div>
-            {finalEvaluationHref && (!finalEvaluationLocked || finalExam?.needs_review || finalEvaluationPassed) ? (
+            {finalEvaluationHref && (!finalEvaluationLocked || finalExam?.needs_review || finalEvaluationPassed || finalExam?.status === "rejected") ? (
               <Link
                 href={finalEvaluationHref}
                 className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#087c6b] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#00655c] sm:self-auto"
               >
                 <ClipboardCheck aria-hidden="true" className="size-3.5" />
-                {finalExam?.needs_review ? "عرض حالة المراجعة" : finalEvaluationPassed ? "عرض النتيجة" : "ابدأ التقييم"}
+                {finalExam?.needs_review
+                  ? "عرض حالة المراجعة"
+                  : finalEvaluationPassed
+                    ? "عرض النتيجة"
+                    : finalExam?.status === "rejected"
+                      ? "شاهد النتيجة"
+                      : "ابدأ التقييم"}
               </Link>
             ) : (
               <span className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-[#d2dfda] bg-white/70 px-3 text-xs font-medium text-[#69726f] sm:self-auto">

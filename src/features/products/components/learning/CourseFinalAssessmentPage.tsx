@@ -111,10 +111,7 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
     if (isPending) {
       return;
     }
-    if (finalExam.status === "rejected") {
-      return;
-    }
-    if (locked && !isPreviouslyPassed) {
+    if (locked && !isPreviouslyPassed && finalExam.status !== "rejected") {
       return;
     }
 
@@ -259,18 +256,101 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
         ) : null}
 
         {visibleMode === "result" ? (
-          <StatusCard
-            icon={submitResult?.passed || isPreviouslyPassed ? <Award className="size-8" /> : <ClipboardCheck className="size-8" />}
-            tone={submitResult?.attempt?.needsReview || isPending ? "pending" : submitResult?.passed || isPreviouslyPassed ? "passed" : "failed"}
-            title={submitResult?.attempt?.needsReview || isPending ? "تم تسليم التقويم النهائي، وهو قيد المراجعة" : submitResult?.passed || isPreviouslyPassed ? "أحسنت، اجتزت التقويم النهائي" : "نتيجة التقويم النهائي"}
-            message={submitResult?.attempt?.feedback || finalExam?.feedback || (submitResult?.passed || isPreviouslyPassed ? "تم اعتماد اجتيازك للمساق." : finalExam?.status_label || "تعذر تحميل تفاصيل النتيجة من الخادم.")}
-            score={submitResult?.score}
-            passing={submitResult?.passingPercentage ?? exam?.passingPercentage}
-            showCertificateAction={Boolean(submitResult?.attempt?.needsReview || isPending || ((submitResult?.passed || isPreviouslyPassed) && !submitResult?.attempt?.needsReview))}
-            certificateHref={`/student/certificates/${encodeURIComponent(slug)}`}
-            certificateActionLabel={submitResult?.attempt?.needsReview || isPending ? "عرض حالة المراجعة" : "عرض حالة الشهادة"}
-            courseHref={courseHref}
-          />
+          <div className="space-y-6">
+            <StatusCard
+              icon={submitResult?.passed || isPreviouslyPassed ? <Award className="size-8" /> : <ClipboardCheck className="size-8" />}
+              tone={submitResult?.attempt?.needsReview || isPending ? "pending" : submitResult?.passed || isPreviouslyPassed ? "passed" : "failed"}
+              title={submitResult?.attempt?.needsReview || isPending ? "تم تسليم التقويم النهائي، وهو قيد المراجعة" : submitResult?.passed || isPreviouslyPassed ? "أحسنت، اجتزت التقويم النهائي" : "نتيجة التقويم النهائي"}
+              message={submitResult?.attempt?.feedback || finalExam?.feedback || (submitResult?.passed || isPreviouslyPassed ? "تم اعتماد اجتيازك للمساق." : finalExam?.status_label || "تعذر تحميل تفاصيل النتيجة من الخادم.")}
+              score={submitResult?.score}
+              passing={submitResult?.passingPercentage ?? exam?.passingPercentage}
+              showCertificateAction={Boolean(submitResult?.attempt?.needsReview || isPending || ((submitResult?.passed || isPreviouslyPassed) && !submitResult?.attempt?.needsReview))}
+              certificateHref={`/student/certificates/${encodeURIComponent(slug)}`}
+              certificateActionLabel={submitResult?.attempt?.needsReview || isPending ? "عرض حالة المراجعة" : "عرض حالة الشهادة"}
+              courseHref={courseHref}
+            />
+            {(() => {
+              const finalAnswers =
+                (submitResult?.submittedQuestions?.length
+                  ? submitResult.submittedQuestions
+                  : exam?.lastAttempt?.questions) ?? [];
+              if (finalAnswers.length === 0) return null;
+
+              return (
+                <section className="mx-auto w-full max-w-4xl rounded-2xl border border-[#d8e0dd] bg-white p-5 shadow-sm sm:p-8">
+                  <h2 className="text-lg font-bold text-[#181d1c]">الإجابات النهائية</h2>
+                  <div className="mt-4 space-y-4">
+                    {finalAnswers.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        className="rounded-xl border border-[#e1e9e6] bg-[#f8faf9] p-4 text-right"
+                      >
+                        <p className="text-xs font-semibold text-[#087c6b]">
+                          السؤال {idx + 1} · {item.typeLabel || item.type}
+                        </p>
+                        <p className="mt-1 text-base font-bold text-[#181d1c]">
+                          {item.text}
+                        </p>
+
+                        {item.type === "choice" ? (
+                          <div className="mt-3 space-y-2">
+                            {item.answers.map((ans) => (
+                              <div
+                                key={ans.id}
+                                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+                                  ans.isCorrect
+                                    ? "border-[#a9dfc9] bg-[#e8f8f1] text-[#07583e]"
+                                    : ans.isSelected
+                                      ? "border-[#f1c4bf] bg-[#fff0ee] text-[#8f2424]"
+                                      : "border-[#e1e9e6] bg-white text-[#53625d]"
+                                }`}
+                              >
+                                <span>{ans.text}</span>
+                                <span className="text-xs font-semibold">
+                                  {ans.isCorrect
+                                    ? "الإجابة الصحيحة"
+                                    : ans.isSelected
+                                      ? "إجابتك"
+                                      : ""}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : item.submittedText ? (
+                          <div className="mt-3 rounded-lg border border-[#e1e9e6] bg-white p-3 text-sm leading-7 text-[#3e4947]">
+                            {item.submittedText}
+                          </div>
+                        ) : item.submittedFile ? (
+                          <div className="mt-3">
+                            {item.type === "audio" ? (
+                              <audio controls preload="metadata" src={item.submittedFile} className="w-full" />
+                            ) : item.type === "video" ? (
+                              <video controls preload="metadata" src={item.submittedFile} className="max-h-72 w-full rounded-lg bg-black" />
+                            ) : (
+                              <a
+                                href={item.submittedFile}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087c6b] underline"
+                              >
+                                عرض الملف المرسل
+                              </a>
+                            )}
+                          </div>
+                        ) : null}
+
+                        {item.adminComment ? (
+                          <p className="mt-3 rounded-lg border border-[#f1c4bf] bg-[#fff0ee] px-3 py-2 text-xs leading-6 text-[#8f2424]">
+                            ملاحظة المراجع: {item.adminComment}
+                          </p>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })()}
+          </div>
         ) : null}
 
         {visibleMode === "intro" ? (
