@@ -68,9 +68,34 @@ export function AudioRecorder({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (playbackUrlRef.current) URL.revokeObjectURL(playbackUrlRef.current);
+    const audio = audioRef.current;
+    if (playbackUrlRef.current) {
+      URL.revokeObjectURL(playbackUrlRef.current);
       playbackUrlRef.current = null;
+    }
+
+    if (!file || !audio) {
+      if (audio) {
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      setIsPlaying(false);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    playbackUrlRef.current = objectUrl;
+    audio.src = objectUrl;
+    audio.load();
+
+    return () => {
+      audio.pause();
+      audio.removeAttribute("src");
+      URL.revokeObjectURL(objectUrl);
+      if (playbackUrlRef.current === objectUrl) {
+        playbackUrlRef.current = null;
+      }
+      setIsPlaying(false);
     };
   }, [file]);
 
@@ -161,18 +186,27 @@ export function AudioRecorder({
   }
 
   async function togglePlayback() {
-    if (!audioRef.current || !file) return;
+    const audio = audioRef.current;
+    if (!audio || !file) return;
     if (isPlaying) {
-      audioRef.current.pause();
+      audio.pause();
       setIsPlaying(false);
       return;
     }
+    setError(null);
     try {
       if (!playbackUrlRef.current) {
-        playbackUrlRef.current = URL.createObjectURL(file);
-        audioRef.current.src = playbackUrlRef.current;
+        const objectUrl = URL.createObjectURL(file);
+        playbackUrlRef.current = objectUrl;
+        audio.src = objectUrl;
+        audio.load();
       }
-      await audioRef.current.play();
+      if (audio.ended) {
+        audio.currentTime = 0;
+      }
+      audio.muted = false;
+      audio.volume = 1;
+      await audio.play();
       setIsPlaying(true);
     } catch {
       setError("تعذر تشغيل التسجيل. أعيدي التسجيل وحاولي مرة أخرى.");
@@ -218,7 +252,17 @@ export function AudioRecorder({
           </Button>
         )}
       </div>
-      <audio ref={audioRef} onEnded={() => setIsPlaying(false)} onPause={() => setIsPlaying(false)} className="sr-only" />
+      <audio
+        ref={audioRef}
+        preload="auto"
+        onEnded={() => setIsPlaying(false)}
+        onPause={() => setIsPlaying(false)}
+        onError={() => {
+          setIsPlaying(false);
+          setError("تعذر تشغيل ملف الصوت. أعيدي التسجيل وحاولي مرة أخرى.");
+        }}
+        className="sr-only"
+      />
       {file ? <p className="mt-2 text-xs font-medium text-[#53625d]">التسجيل جاهز للإرسال</p> : null}
       {error || externalError ? <p role="alert" className="mt-3 text-xs font-medium text-[#a42323]">{error || externalError}</p> : null}
     </div>
