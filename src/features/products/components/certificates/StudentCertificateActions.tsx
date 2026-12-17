@@ -27,8 +27,8 @@ export default function StudentCertificateActions({ slug, certificate }: Props) 
   return (
     <div className="flex flex-wrap items-center gap-2" dir="ltr">
       <ShareButton
-        url={`/student/certificates/${encodeURIComponent(slug)}`}
-        title={`شهادة إتمام ${certificate.courseName} باسم ${certificate.userName}`}
+        url={`/courses/${encodeURIComponent(slug)}`}
+        title={`حصلت على شهادة إتمام ${certificate.courseName} باسم ${certificate.userName}`}
         label="مشاركة الشهادة"
         className="size-12 shrink-0 rounded-full border border-[#d9e5e4] bg-white p-0 text-[#008075] transition-colors hover:bg-[#f6faf8]"
       />
