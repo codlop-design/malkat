@@ -255,28 +255,47 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
           <StatusCard icon={<Clock3 className="size-7" />} tone="pending" title="تم تسليم التقويم النهائي، وهو قيد المراجعة" message={finalExam?.feedback || "ستظهر النتيجة النهائية بعد انتهاء المعلم من مراجعة إجاباتك."} certificateHref={`/student/certificates/${encodeURIComponent(slug)}`} certificateActionLabel="عرض حالة المراجعة" showCertificateAction courseHref={courseHref} />
         ) : null}
 
-        {visibleMode === "result" ? (
+        {visibleMode === "result" ? (() => {
+          const finalAnswers =
+            (submitResult?.submittedQuestions?.length
+              ? submitResult.submittedQuestions
+              : exam?.lastAttempt?.questions) ?? [];
+          const totalQ =
+            submitResult?.totalQuestions ??
+            (finalAnswers.length > 0 ? finalAnswers.length : undefined);
+          const computedCorrect =
+            submitResult?.correctAnswers ??
+            (finalAnswers.length > 0
+              ? finalAnswers.reduce((acc, q) => {
+                  if (q.type === "choice") {
+                    return acc + (q.answers.some((a) => a.isSelected && a.isCorrect) ? 1 : 0);
+                  }
+                  return acc + (q.adminComment ? 0 : exam?.lastAttempt?.passed ? 1 : 0);
+                }, 0)
+              : undefined);
+          const computedScore =
+            submitResult?.score ??
+            (computedCorrect != null && totalQ != null && totalQ > 0
+              ? Math.round((computedCorrect / totalQ) * 100)
+              : undefined);
+
+          return (
           <div className="space-y-6">
             <StatusCard
               icon={submitResult?.passed || isPreviouslyPassed ? <Award className="size-8" /> : <ClipboardCheck className="size-8" />}
               tone={submitResult?.attempt?.needsReview || isPending ? "pending" : submitResult?.passed || isPreviouslyPassed ? "passed" : "failed"}
               title={submitResult?.attempt?.needsReview || isPending ? "تم تسليم التقويم النهائي، وهو قيد المراجعة" : submitResult?.passed || isPreviouslyPassed ? "أحسنت، اجتزت التقويم النهائي" : "نتيجة التقويم النهائي"}
               message={submitResult?.attempt?.feedback || finalExam?.feedback || (submitResult?.passed || isPreviouslyPassed ? "تم اعتماد اجتيازك للمساق." : finalExam?.status_label || "تعذر تحميل تفاصيل النتيجة من الخادم.")}
-              score={submitResult?.score}
+              score={computedScore}
               passing={submitResult?.passingPercentage ?? exam?.passingPercentage}
+              correctAnswers={computedCorrect}
+              totalQuestions={totalQ}
               showCertificateAction={Boolean(submitResult?.attempt?.needsReview || isPending || ((submitResult?.passed || isPreviouslyPassed) && !submitResult?.attempt?.needsReview))}
               certificateHref={`/student/certificates/${encodeURIComponent(slug)}`}
               certificateActionLabel={submitResult?.attempt?.needsReview || isPending ? "عرض حالة المراجعة" : "عرض حالة الشهادة"}
               courseHref={courseHref}
             />
-            {(() => {
-              const finalAnswers =
-                (submitResult?.submittedQuestions?.length
-                  ? submitResult.submittedQuestions
-                  : exam?.lastAttempt?.questions) ?? [];
-              if (finalAnswers.length === 0) return null;
-
-              return (
+            {finalAnswers.length > 0 ? (
                 <section className="mx-auto w-full max-w-4xl rounded-2xl border border-[#d8e0dd] bg-white p-5 shadow-sm sm:p-8">
                   <h2 className="text-lg font-bold text-[#181d1c]">الإجابات النهائية</h2>
                   <div className="mt-4 space-y-4">
@@ -348,10 +367,10 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                     ))}
                   </div>
                 </section>
-              );
-            })()}
+            ) : null}
           </div>
-        ) : null}
+          );
+        })() : null}
 
         {visibleMode === "intro" ? (
           !finalExam?.has_quiz ? (
@@ -528,9 +547,9 @@ function LockedCard({ title, finalExam, stages, courseHref }: { title: string; f
   return <section className="rounded-2xl border border-[#d8e0dd] bg-white p-6 sm:p-9"><div className="mx-auto max-w-3xl text-center"><span className="mx-auto flex size-16 items-center justify-center rounded-full bg-[#edf1ef] text-[#64716d]"><LockKeyhole className="size-7" /></span><p className="mt-4 text-sm font-semibold text-[#64716d]">التقويم النهائي الشامل</p><h1 className="mt-2 text-2xl font-bold">التقويم النهائي مقفل حالياً</h1><p className="mt-3 text-sm leading-7 text-[#64716d]">{finalExam?.locked_message || `أكمل واعتمد جميع مراحل مساق ${title} لفتح التقويم النهائي.`}</p></div><div className="mt-7 rounded-xl border border-[#d8e0dd] bg-[#f8faf9] p-4 sm:p-5"><h2 className="font-bold">المراحل المتبقية ({remaining.length})</h2>{remaining.length ? <ul className="mt-3 space-y-2">{remaining.map((stage) => <li key={stage.id} className="flex items-center justify-between gap-4 rounded-lg bg-white p-3 text-sm"><span>{stage.title}</span><span className="shrink-0 text-xs text-[#64716d]">{stage.statusLabel} · {stage.progressPercentage}%</span></li>)}</ul> : <p className="mt-3 text-sm text-[#64716d]">الخادم لم يرسل تفاصيل المراحل المطلوبة لفتح التقويم.</p>}</div><Link href={courseHref} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#087c6b] px-5 text-sm font-semibold text-white"><ArrowRight className="size-4" />العودة لخريطة المساق</Link></section>;
 }
 
-function StatusCard({ icon, tone, title, message, score, passing, showCertificateAction, certificateHref, certificateActionLabel, courseHref }: { icon: React.ReactNode; tone: "pending" | "passed" | "failed"; title: string; message: string; score?: number; passing?: number; showCertificateAction?: boolean; certificateHref?: string; certificateActionLabel?: string; courseHref: string }) {
+function StatusCard({ icon, tone, title, message, score, passing, correctAnswers, totalQuestions, showCertificateAction, certificateHref, certificateActionLabel, courseHref }: { icon: React.ReactNode; tone: "pending" | "passed" | "failed"; title: string; message: string; score?: number; passing?: number; correctAnswers?: number; totalQuestions?: number; showCertificateAction?: boolean; certificateHref?: string; certificateActionLabel?: string; courseHref: string }) {
   const colors = tone === "passed" ? "border-[#a9dfc9] bg-[#eff8f3] text-[#07583e]" : tone === "pending" ? "border-[#f1d1a5] bg-[#fff6e8] text-[#774700]" : "border-[#e6c5c1] bg-[#fff4f2] text-[#8f3027]";
-  return <section className="mx-auto w-full max-w-4xl rounded-2xl border border-[#d8e0dd] bg-white p-6 text-center shadow-sm sm:p-10"><span className={`mx-auto flex size-16 items-center justify-center rounded-full ${colors}`}>{icon}</span><span className={`mt-5 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${colors}`}>{tone === "pending" ? "قيد المراجعة" : tone === "passed" ? "تم الاجتياز" : "نتيجة التقويم"}</span><h1 className="mt-4 text-xl font-bold sm:text-2xl">{title}</h1><p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#64716d]">{message}</p>{score != null ? <div className="mx-auto mt-6 grid max-w-lg grid-cols-2 gap-3"><StatCard value={`${score}%`} label="درجتك" />{passing != null ? <StatCard value={`${passing}%`} label="درجة الاجتياز" /> : null}</div> : null}<div className="mt-7 flex flex-wrap justify-center gap-3">{showCertificateAction && certificateHref ? <Link href={certificateHref} className="inline-flex min-h-11 items-center rounded-lg bg-[#087c6b] px-5 text-sm font-semibold text-white"><Award className="me-2 size-4" />{certificateActionLabel || "عرض حالة الشهادة"}</Link> : null}<Link href={courseHref} className="inline-flex min-h-11 items-center rounded-lg border border-[#c6d7d1] px-5 text-sm font-semibold text-[#00655c]">العودة للمساق</Link></div></section>;
+  return <section className="mx-auto w-full max-w-4xl rounded-2xl border border-[#d8e0dd] bg-white p-6 text-center shadow-sm sm:p-10"><span className={`mx-auto flex size-16 items-center justify-center rounded-full ${colors}`}>{icon}</span><span className={`mt-5 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${colors}`}>{tone === "pending" ? "قيد المراجعة" : tone === "passed" ? "تم الاجتياز" : "نتيجة التقويم"}</span><h1 className="mt-4 text-xl font-bold sm:text-2xl">{title}</h1><p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#64716d]">{message}</p>{score != null || (correctAnswers != null && totalQuestions != null) ? <div className="mx-auto mt-6 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">{score != null ? <StatCard value={`${score}%`} label="درجتك" /> : null}{passing != null ? <StatCard value={`${passing}%`} label="درجة الاجتياز" /> : null}{correctAnswers != null && totalQuestions != null ? <StatCard value={`${correctAnswers} / ${totalQuestions}`} label="الإجابات الصحيحة" /> : null}</div> : null}<div className="mt-7 flex flex-wrap justify-center gap-3">{showCertificateAction && certificateHref ? <Link href={certificateHref} className="inline-flex min-h-11 items-center rounded-lg bg-[#087c6b] px-5 text-sm font-semibold text-white"><Award className="me-2 size-4" />{certificateActionLabel || "عرض حالة الشهادة"}</Link> : null}<Link href={courseHref} className="inline-flex min-h-11 items-center rounded-lg border border-[#c6d7d1] px-5 text-sm font-semibold text-[#00655c]">العودة للمساق</Link></div></section>;
 }
 
 function Legend({ icon, label }: { icon: React.ReactNode; label: string }) {
