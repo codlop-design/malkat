@@ -351,7 +351,8 @@ export default function CourseQuizContent({
               <>
                 {quiz.questions.length > 0 ? <>
                 {isReviewMode && review ? (
-                  <div className="mb-6 rounded-xl border border-[#dce7e3] bg-white p-4 shadow-sm sm:p-5 mt-5">
+                  quizTarget !== "lesson" ? (
+                    <div className="mb-6 rounded-xl border border-[#dce7e3] bg-white p-4 shadow-sm sm:p-5 mt-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex shrink-0 items-center gap-5 rounded-lg border border-[#e1ebe7] bg-[#f5faf8] px-4 py-3 text-center">
                         <div><span className="block text-[10px] text-[#69726f]">النسبة</span><b className="text-base text-[#087c6b]">{review.score}%</b></div>
@@ -379,6 +380,7 @@ export default function CourseQuizContent({
                       </span>
                     </div>
                   </div>
+                  ) : null
                 ) : (
                   <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm text-[#454545]">

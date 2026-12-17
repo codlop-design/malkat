@@ -154,9 +154,9 @@ export default function StudentCourseLessonPage({
             {lesson.isLocked ? (
               <LockedLessonCard message={lesson.lockedMessage} returnHref={stageHref} />
             ) : lesson.type === "video" ? (
-              <VideoLessonCard lesson={lesson} onComplete={handleComplete} isCompleted={isCompleted} isCompleting={isCompleting} />
+              <VideoLessonCard lesson={lesson} onComplete={handleComplete} isCompleted={isCompleted} isCompleting={isCompleting} returnHref={stageHref} />
             ) : lesson.type === "audio" ? (
-              <AudioLessonCard lesson={lesson} onComplete={handleComplete} isCompleted={isCompleted} isCompleting={isCompleting} />
+              <AudioLessonCard lesson={lesson} onComplete={handleComplete} isCompleted={isCompleted} isCompleting={isCompleting} returnHref={stageHref} />
             ) : lesson.type === "text" ? (
               <TextLessonCard
                 lesson={lesson}
@@ -165,9 +165,10 @@ export default function StudentCourseLessonPage({
                 onComplete={handleComplete}
                 isCompleted={isCompleted}
                 isCompleting={isCompleting}
+                returnHref={stageHref}
               />
             ) : (
-              <PdfLessonCard lesson={lesson} onComplete={handleComplete} isCompleted={isCompleted} isCompleting={isCompleting} />
+              <PdfLessonCard lesson={lesson} onComplete={handleComplete} isCompleted={isCompleted} isCompleting={isCompleting} returnHref={stageHref} />
             )}
 
             {completionError ? (
@@ -263,26 +264,39 @@ function CompletionButton({
   onComplete,
   isCompleted,
   isCompleting,
+  returnHref,
 }: {
   onComplete: () => void;
   isCompleted: boolean;
   isCompleting: boolean;
+  returnHref: string;
 }) {
   if (useCoursePreview()) return null;
   return (
-    <button
-      type="button"
-      onClick={onComplete}
-      disabled={isCompleted || isCompleting}
-      className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#087c5b] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#006b50] disabled:cursor-default disabled:opacity-90"
-    >
-      {isCompleting ? (
-        <BookLoader size="xs" tone="inverse" showLabel={false} label="جارٍ حفظ تقدم الدرس" />
-      ) : (
-        <CheckCircle2 aria-hidden="true" className="size-3.5" />
-      )}
-      {isCompleting ? "جارٍ الحفظ" : isCompleted ? "مكتمل (تم)" : "تحديد كمكتمل"}
-    </button>
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={onComplete}
+        disabled={isCompleted || isCompleting}
+        className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#087c5b] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#006b50] disabled:cursor-default disabled:opacity-90"
+      >
+        {isCompleting ? (
+          <BookLoader size="xs" tone="inverse" showLabel={false} label="جارٍ حفظ تقدم الدرس" />
+        ) : (
+          <CheckCircle2 aria-hidden="true" className="size-3.5" />
+        )}
+        {isCompleting ? "جارٍ الحفظ" : isCompleted ? "مكتمل (تم)" : "تحديد كمكتمل"}
+      </button>
+      {isCompleted ? (
+        <Link
+          href={returnHref}
+          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#00655c] bg-white px-3 text-[11px] font-semibold text-[#00655c] transition-colors hover:bg-[#f0f5f2]"
+        >
+          <ArrowRight aria-hidden="true" className="size-3.5" />
+          العودة للمرحلة
+        </Link>
+      ) : null}
+    </div>
   );
 }
 
@@ -291,11 +305,13 @@ function VideoLessonCard({
   onComplete,
   isCompleted,
   isCompleting,
+  returnHref,
 }: {
   lesson: CourseLesson;
   onComplete: () => void;
   isCompleted: boolean;
   isCompleting: boolean;
+  returnHref: string;
 }) {
   return (
     <section className="overflow-hidden rounded-xl border border-[#cbd8d4] bg-white">
@@ -323,7 +339,7 @@ function VideoLessonCard({
           <h1 className="mt-1 break-words text-base font-bold leading-7 text-[#181d1c] sm:text-lg">{lesson.title}</h1>
           {lesson.subtitle ? <p className="mt-1 text-xs leading-5 text-[#69726f]">{lesson.subtitle}</p> : null}
         </div>
-        <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} />
+        <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} returnHref={returnHref} />
       </div>
     </section>
   );
@@ -334,11 +350,13 @@ function AudioLessonCard({
   onComplete,
   isCompleted,
   isCompleting,
+  returnHref,
 }: {
   lesson: CourseLesson;
   onComplete: () => void;
   isCompleted: boolean;
   isCompleting: boolean;
+  returnHref: string;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -401,7 +419,7 @@ function AudioLessonCard({
             {lesson.subtitle ? <p className="mt-0.5 text-xs text-[#69726f]">{lesson.subtitle}</p> : null}
           </div>
         </div>
-        <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} />
+        <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} returnHref={returnHref} />
       </div>
 
       <div className="rounded-2xl border border-[#cbd8d4] bg-[#eff5f2] px-4 py-8 sm:px-7 sm:py-10">
@@ -484,11 +502,13 @@ function PdfLessonCard({
   onComplete,
   isCompleted,
   isCompleting,
+  returnHref,
 }: {
   lesson: CourseLesson;
   onComplete: () => void;
   isCompleted: boolean;
   isCompleting: boolean;
+  returnHref: string;
 }) {
   const [zoom, setZoom] = useState(100);
   const pdfSrc = useMemo(
@@ -529,7 +549,7 @@ function PdfLessonCard({
       ) : <MediaUnavailable label="ملف PDF غير متاح" />}
 
       <div className="mt-4 flex justify-end">
-        <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} />
+        <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} returnHref={returnHref} />
       </div>
     </section>
   );
@@ -542,6 +562,7 @@ function TextLessonCard({
   onComplete,
   isCompleted,
   isCompleting,
+  returnHref,
 }: {
   lesson: CourseLesson;
   description: string | null;
@@ -549,6 +570,7 @@ function TextLessonCard({
   onComplete: () => void;
   isCompleted: boolean;
   isCompleting: boolean;
+  returnHref: string;
 }) {
   return (
     <section className="rounded-xl border border-[#cbd8d4] bg-white p-4 sm:p-5">
@@ -557,7 +579,7 @@ function TextLessonCard({
           <span className="text-[10px] font-medium text-[#008075]">{lessonTypeName(lesson.type, lesson.typeLabel)}{lesson.subtitle ? ` · ${lesson.subtitle}` : ""}</span>
           <h1 className="mt-1 break-words border-b border-[#cbd8d4] pb-3 text-xl font-bold leading-9 text-[#181d1c] sm:text-2xl">{lesson.title}</h1>
         </div>
-        <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} />
+        <CompletionButton onComplete={onComplete} isCompleted={isCompleted} isCompleting={isCompleting} returnHref={returnHref} />
       </div>
       {isLoading ? (
         <div className="flex min-h-40 items-center justify-center py-3">
