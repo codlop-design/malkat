@@ -347,7 +347,7 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                               <video controls preload="metadata" src={item.submittedFile} className="max-h-72 w-full rounded-lg bg-black" />
                             ) : (
                               <a
-                                href={item.submittedFile}
+                                href={`/api/course-file?url=${encodeURIComponent(item.submittedFile)}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#087c6b] underline"
