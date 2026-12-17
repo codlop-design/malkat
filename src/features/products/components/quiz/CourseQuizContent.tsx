@@ -200,6 +200,10 @@ export default function CourseQuizContent({
   const performanceQuestions = quiz?.questions.filter((question) => question.category === "performance_task") ?? [];
   const hasPerformanceTasks = performanceQuestions.length > 0;
   const performanceAttempt = result?.attempt ?? review?.attempt ?? quiz?.lastAttempt ?? null;
+  const rejectedAttempt =
+    !isReviewMode && !isSubmitted && quiz?.lastAttempt?.status === "rejected"
+      ? quiz.lastAttempt
+      : null;
   const isPendingReview = Boolean(
     performanceAttempt?.needsReview || performanceAttempt?.status === "pending",
   );
@@ -393,23 +397,100 @@ export default function CourseQuizContent({
                   <h1 className="text-xl font-bold text-black">{quiz.title}</h1>
                 </div>
 
+                {rejectedAttempt ? (
+                  <div
+                    role="alert"
+                    className="mt-5 rounded-xl border border-[#f1c4bf] bg-[#fff0ee] p-4 text-right text-sm text-[#8f2424]"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#fde7e5] px-3 py-0.5 text-xs font-bold text-[#a42b2b]">
+                        {rejectedAttempt.statusLabel || "تم رفض الإجابة"}
+                      </span>
+                      <span className="font-bold">
+                        تم رفض إجابتك السابقة، يرجى تعديلها وإعادة الإرسال
+                      </span>
+                    </div>
+                    {rejectedAttempt.feedback ? (
+                      <p className="mt-2 leading-7">
+                        ملاحظة المراجع: {rejectedAttempt.feedback}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 <div className="mt-8 flex flex-col gap-6">
-                  {quiz.questions.map((question, index) => (
+                  {quiz.questions.map((question, index) => {
+                    const previousQuestion = rejectedAttempt?.questions.find(
+                      (q) => q.id === question.id,
+                    );
+                    const showQuestionRejection = Boolean(
+                      rejectedAttempt &&
+                        previousQuestion &&
+                        (Boolean(previousQuestion.adminComment) ||
+                          previousQuestion.requiresStudentUpload ||
+                          previousQuestion.type === "essay" ||
+                          (previousQuestion.type === "choice" &&
+                            previousQuestion.answers.some(
+                              (a) => a.isSelected && !a.isCorrect,
+                            ))),
+                    );
+
+                    return (
                     <div
                       key={question.id}
                       dir="rtl"
-                      className="flex flex-col gap-4 rounded-2xl border border-[#e1e9e6] bg-white p-5 shadow-[0_1px_1px_rgba(0,0,0,0.05)] md:gap-5 md:p-6"
+                      className={`flex flex-col gap-4 rounded-2xl border bg-white p-5 shadow-[0_1px_1px_rgba(0,0,0,0.05)] md:gap-5 md:p-6 ${
+                        showQuestionRejection
+                          ? "border-[#f1c4bf]"
+                          : "border-[#e1e9e6]"
+                      }`}
                     >
                       <div className="flex flex-col items-start gap-1 text-right">
-                        <p className="text-xs font-semibold text-[#00655c]">
-                          السؤال {index + 1} • {question.category === "performance_task" ? "مهمة أدائية" : "اختبار تقييمي"} • {question.typeLabel || (question.type === "choice" ? "اختيار من متعدد" : "سؤال مقالي")}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-xs font-semibold text-[#00655c]">
+                            السؤال {index + 1} • {question.category === "performance_task" ? "مهمة أدائية" : "اختبار تقييمي"} • {question.typeLabel || (question.type === "choice" ? "اختيار من متعدد" : "سؤال مقالي")}
+                          </p>
+                          {showQuestionRejection ? (
+                            <span className="rounded-full bg-[#fde7e5] px-2.5 py-0.5 text-[11px] font-bold text-[#a42b2b]">
+                              الإجابة السابقة مرفوضة
+                            </span>
+                          ) : null}
+                        </div>
                         {shouldShowQuizText(question.text) ? (
                           <p className="text-xl font-bold leading-9 text-[#181d1c] md:text-2xl">
                             {question.text}
                           </p>
                         ) : null}
                       </div>
+                      {showQuestionRejection ? (
+                        <div className="rounded-xl border border-[#f1c4bf] bg-[#fff5f4] p-3.5 text-right text-xs leading-6 text-[#8f2424]">
+                          {previousQuestion?.adminComment ? (
+                            <p className="font-semibold">
+                              سبب الرفض / ملاحظة المراجع:{" "}
+                              {previousQuestion.adminComment}
+                            </p>
+                          ) : (
+                            <p className="font-semibold">
+                              تم رفض هذه الإجابة، يرجى إعادة إرسالها.
+                            </p>
+                          )}
+                          {previousQuestion?.submittedText ? (
+                            <p className="mt-1 text-[#53625d]">
+                              إجابتك السابقة: {previousQuestion.submittedText}
+                            </p>
+                          ) : null}
+                          {previousQuestion?.submittedFile ? (
+                            <a
+                              href={previousQuestion.submittedFile}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-1 inline-block font-semibold text-primary underline"
+                            >
+                              عرض الملف المرفق سابقاً
+                            </a>
+                          ) : null}
+                        </div>
+                      ) : null}
                       {question.image ? (
                         <Image
                           src={question.image}
@@ -555,7 +636,8 @@ export default function CourseQuizContent({
                         ) : null}
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {isReviewMode || isTeacherOrOrg ? (
