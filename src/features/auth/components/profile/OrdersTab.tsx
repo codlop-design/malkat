@@ -269,9 +269,7 @@ const OrdersTab = forwardRef<OrdersTabHandle>(function OrdersTab(_, ref) {
                 key={id}
                 type="button"
                 onClick={() => {
-                  const next = isActive
-                    ? selectedStatuses.filter((s) => s !== id)
-                    : [...selectedStatuses, id];
+                  const next = isActive ? [] : [id];
                   setStatusesParam(next);
                   load(next.length ? next : undefined);
                 }}
