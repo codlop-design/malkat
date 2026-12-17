@@ -1,7 +1,7 @@
 "use client";
 
-import { ExternalLink, FileText } from "lucide-react";
-import { useEffect, useMemo } from "react";
+import { Eye, ExternalLink, FileText, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
 type SelectedMediaPreviewProps = {
   file: File;
@@ -19,6 +19,8 @@ export function SelectedMediaPreview({
   file,
   type,
 }: SelectedMediaPreviewProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
   const lowerName = file.name.toLowerCase();
   const isImage = type === "image" || file.type.startsWith("image/");
   const isVideo = type === "video" || file.type.startsWith("video/");
@@ -34,88 +36,108 @@ export function SelectedMediaPreview({
     };
   }, [previewUrl]);
 
-  if (isImage) {
-    return (
-      <div className="mt-3 overflow-hidden rounded-xl border border-[#d8e0dd] bg-white p-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={previewUrl}
-          alt={file.name}
-          className="max-h-64 w-full rounded-lg object-contain"
-        />
-      </div>
-    );
-  }
-
-  if (isVideo) {
-    return (
-      <div className="mt-3 overflow-hidden rounded-xl border border-[#d8e0dd] bg-black">
-        <video
-          controls
-          playsInline
-          preload="metadata"
-          src={previewUrl}
-          className="max-h-64 w-full"
-        />
-      </div>
-    );
-  }
-
-  if (isAudio) {
-    return (
-      <div className="mt-3 rounded-xl border border-[#d8e0dd] bg-white p-3">
-        <audio
-          controls
-          preload="metadata"
-          src={previewUrl}
-          className="w-full"
-        />
-      </div>
-    );
-  }
-
-  if (isPdf) {
-    return (
-      <div className="mt-3 flex flex-col gap-2 rounded-xl border border-[#d8e0dd] bg-white p-2.5">
-        <div className="flex items-center justify-between gap-2 text-xs text-[#34413e]">
-          <span className="truncate font-semibold">{file.name}</span>
-          <a
-            href={previewUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex shrink-0 items-center gap-1 font-bold text-primary hover:underline"
-          >
-            <span>فتح في تبويب جديد</span>
-            <ExternalLink className="size-3.5" aria-hidden />
-          </a>
-        </div>
-        <iframe
-          src={previewUrl}
-          title={file.name}
-          className="h-72 w-full rounded-lg border border-[#d8e0dd] bg-white"
-        />
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d8e0dd] bg-white px-3.5 py-2.5 text-xs text-[#34413e]">
-      <div className="flex min-w-0 items-center gap-2">
-        <FileText className="size-4 shrink-0 text-primary" aria-hidden />
-        <span className="truncate font-semibold">{file.name}</span>
-        <span className="shrink-0 text-[#69726f]">
-          ({formatFileSize(file.size)})
-        </span>
+    <>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d8e0dd] bg-white px-3.5 py-2.5 text-xs text-[#34413e]">
+        <div className="flex min-w-0 items-center gap-2">
+          <FileText className="size-4 shrink-0 text-primary" aria-hidden />
+          <span className="truncate font-semibold">{file.name}</span>
+          <span className="shrink-0 text-[#69726f]">
+            ({formatFileSize(file.size)})
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-[#F4FAF9] px-3.5 py-1.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
+        >
+          <Eye className="size-3.5" aria-hidden />
+          <span>معاينة</span>
+        </button>
       </div>
-      <a
-        href={previewUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex shrink-0 items-center gap-1 font-bold text-primary hover:underline"
-      >
-        <span>معاينة / فتح</span>
-        <ExternalLink className="size-3.5" aria-hidden />
-      </a>
-    </div>
+
+      {isOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`معاينة ${file.name}`}
+          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="relative flex w-full max-w-4xl flex-col gap-3 overflow-hidden rounded-3xl bg-white p-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[#EEF4F3] pb-3">
+              <h2 className="truncate text-base font-bold text-[#171717]">
+                {file.name}
+              </h2>
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E3E0] px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-[#F4FAF9]"
+                >
+                  <span>فتح في تبويب جديد</span>
+                  <ExternalLink className="size-3.5" aria-hidden />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="إغلاق المعاينة"
+                  className="flex size-8 items-center justify-center rounded-full bg-[#F3F6F5] text-[#374151] transition hover:bg-[#E5EFED]"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
+            </div>
+
+            {isImage ? (
+              <div className="flex max-h-[78vh] items-center justify-center overflow-auto rounded-2xl bg-[#F7FAF9] p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewUrl}
+                  alt={file.name}
+                  className="max-h-[74vh] w-auto max-w-full rounded-xl object-contain"
+                />
+              </div>
+            ) : isVideo ? (
+              <video
+                controls
+                autoPlay
+                playsInline
+                src={previewUrl}
+                className="max-h-[78vh] w-full rounded-2xl bg-black"
+              />
+            ) : isAudio ? (
+              <div className="rounded-2xl bg-[#F7FAF9] p-6">
+                <audio controls autoPlay src={previewUrl} className="w-full" />
+              </div>
+            ) : isPdf ? (
+              <iframe
+                src={previewUrl}
+                title={file.name}
+                className="h-[78vh] w-full rounded-2xl border border-[#E5EFED] bg-white"
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-[#4B5563]">
+                <FileText className="size-10 text-primary" aria-hidden />
+                <p>لا تتوفر معاينة مباشرة لهذا النوع، يمكنك فتحه في تبويب جديد.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }
