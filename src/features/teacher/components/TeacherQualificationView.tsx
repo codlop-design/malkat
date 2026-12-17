@@ -555,13 +555,31 @@ export default function TeacherQualificationView({
     for (const task of queue) {
       setActiveStepTitle(`جاري إرسال ${task.spec.title}...`);
 
+      const onProgress = (progress: {
+        chunkIndex: number;
+        totalChunks: number;
+        percentage: number;
+      }) => {
+        if (progress.totalChunks > 1) {
+          setActiveStepTitle(
+            `جاري إرسال ${task.spec.title} (الجزء ${progress.chunkIndex} من ${progress.totalChunks} - ${progress.percentage}%)...`,
+          );
+        }
+      };
+
       const result =
         task.spec.kind === "file" && task.file
           ? task.existing
-            ? await reuploadQualificationItem(task.existing.slug, task.file)
+            ? await reuploadQualificationItem(
+                task.existing.slug,
+                task.file,
+                task.spec.type as FileTypeKey,
+                onProgress,
+              )
             : await uploadQualificationItem(
                 task.file,
                 task.spec.type as FileTypeKey,
+                onProgress,
               )
           : task.existing
             ? await resubmitQualificationTextItem(

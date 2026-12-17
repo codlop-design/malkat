@@ -6,6 +6,11 @@ export const TEACHER_API_ENDPOINTS = {
   qualification: `${VERSION}/teacher/qualification`,
   qualificationReupload: (itemSlug: string) =>
     `${VERSION}/teacher/qualification/${encodeURIComponent(itemSlug)}`,
+  qualificationVideoChunksInit: `${VERSION}/teacher/qualification/video/chunks`,
+  qualificationVideoChunkUpload: (uploadId: string, chunkIndex: number) =>
+    `${VERSION}/teacher/qualification/video/chunks/${encodeURIComponent(uploadId)}/${chunkIndex}`,
+  qualificationVideoChunksComplete: (uploadId: string) =>
+    `${VERSION}/teacher/qualification/video/chunks/${encodeURIComponent(uploadId)}/complete`,
   students: `${VERSION}/teacher/students`,
   studentBySlug: (studentSlug: string) =>
     `${VERSION}/teacher/students/${encodeURIComponent(studentSlug)}`,
