@@ -302,6 +302,23 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                   <li>تُعتمد النتيجة ويُصدر إثبات الإتمام من الخادم عند استحقاقه.</li>
                 </ul>
               </div>
+              {exam.lastAttempt?.status === "rejected" ||
+              finalExam?.status === "rejected" ? (
+                <div
+                  role="alert"
+                  className="mt-5 rounded-xl border border-[#f1c4bf] bg-[#fff0ee] p-4 text-sm leading-7 text-[#8f2424]"
+                >
+                  <p className="font-bold">
+                    تم رفض إجابتك السابقة، يرجى مراجعة الملاحظات وإعادة التقديم
+                  </p>
+                  {exam.lastAttempt?.feedback || finalExam?.feedback ? (
+                    <p className="mt-1">
+                      ملاحظة المراجع:{" "}
+                      {exam.lastAttempt?.feedback || finalExam?.feedback}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               {loadError ? <p role="alert" className="mt-4 text-sm text-[#a42323]">لم يكتمل تحميل التقويم. يمكنك إعادة المحاولة بتحديث الصفحة.</p> : null}
               <Button type="button" className="mt-6 h-12 w-full rounded-xl bg-[#087c6b] text-base text-white hover:bg-[#00655c]" onClick={() => { setAnswers(emptyAnswers()); setCurrentIndex(0); setMode("exam"); }}>
                 ابدأ التقويم النهائي الآن
@@ -330,6 +347,38 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                     <button type="button" onClick={() => setFlagged((list) => list.includes(question.id) ? list.filter((id) => id !== question.id) : [...list, question.id])} className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-2 text-xs ${flagged.includes(question.id) ? "border-[#d48b27] bg-[#fff4df] text-[#8a5600]" : "border-[#d8e0dd] text-[#53625d]"}`} aria-pressed={flagged.includes(question.id)}><Flag className="size-3.5" /> مراجعة</button>
                   </div>
                   {question.image ? <img src={question.image} alt="" className="mt-4 max-h-72 rounded-xl object-contain" /> : null}
+                  {(() => {
+                    if (exam.lastAttempt?.status !== "rejected") return null;
+                    const previousQuestion = exam.lastAttempt.questions.find(
+                      (q) => q.id === question.id,
+                    );
+                    if (!previousQuestion) return null;
+                    const isQuestionRejected = Boolean(
+                      Boolean(previousQuestion.adminComment) ||
+                        previousQuestion.requiresStudentUpload ||
+                        previousQuestion.type === "essay" ||
+                        (previousQuestion.type === "choice" &&
+                          previousQuestion.answers.some(
+                            (a) => a.isSelected && !a.isCorrect,
+                          )),
+                    );
+                    if (!isQuestionRejected) {
+                      return null;
+                    }
+                    return (
+                      <div className="mt-4 rounded-xl border border-[#f1c4bf] bg-[#fff5f4] p-3.5 text-xs leading-6 text-[#8f2424]">
+                        <p className="font-bold">
+                          الإجابة السابقة مرفوضة
+                        </p>
+                        {previousQuestion.adminComment ? (
+                          <p className="mt-1">
+                            سبب الرفض / ملاحظة المراجع:{" "}
+                            {previousQuestion.adminComment}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })()}
                   {question.type === "choice" ? (
                     <fieldset className="mt-5 space-y-3"><legend className="sr-only">اختيارات السؤال</legend>{question.answers.map((answer) => <label key={answer.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${answers.choices[question.id] === answer.id ? "border-[#087c6b] bg-[#eff7f3]" : "border-[#d8e0dd]"}`}><input type="radio" name={`question-${question.id}`} checked={answers.choices[question.id] === answer.id} onChange={() => updateAnswer("choices", question.id, answer.id)} className="accent-[#087c6b]" /><span>{answer.text}</span>{answer.image ? <img src={answer.image} alt="" className="size-12 rounded object-cover" /> : null}</label>)}</fieldset>
                   ) : question.type === "image" || question.type === "audio" || question.type === "video" || question.type === "file" ? (
