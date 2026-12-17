@@ -1,4 +1,7 @@
-export { getSettings } from "@/src/features/settings/api/getSettings";
+export {
+  getSettings,
+  getSettingsMeta,
+} from "@/src/features/settings/api/getSettings";
 export {
   SettingsProvider,
   useSettings,

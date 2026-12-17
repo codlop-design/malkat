@@ -5,7 +5,7 @@ import {
   getServerUser,
   hasSessionCookie,
 } from "@/src/features/auth/session.server";
-import { getSettings } from "@/src/features/settings";
+import { getSettings, getSettingsMeta } from "@/src/features/settings";
 import NextTopLoader from "nextjs-toploader";
 
 import "./globals.css";
@@ -27,16 +27,20 @@ const SITE_DESCRIPTION = "منصة تعليم الأطفال";
 const SITE_KEYWORDS = ["منصة تعليم الأطفال"];
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSettings();
+  const [settings, metaSettings] = await Promise.all([
+    getSettings(),
+    getSettingsMeta(),
+  ]);
 
-  const siteName = settings?.meta.title ?? settings?.title ?? SITE_NAME;
+  const meta = metaSettings ?? settings?.meta;
+  const siteName = meta?.title || settings?.title || SITE_NAME;
   const description =
-    settings?.meta.description ?? settings?.description ?? SITE_DESCRIPTION;
-  const keywords = settings?.meta.keywords
-    ? settings.meta.keywords.split(",").map((k) => k.trim())
+    meta?.description || settings?.description || SITE_DESCRIPTION;
+  const keywords = meta?.keywords
+    ? meta.keywords.split(",").map((k) => k.trim())
     : SITE_KEYWORDS;
-  const favicon = settings?.meta.favicon ?? "/images/fav.svg";
-  const ogImage = settings?.logo ?? "/images/logo.svg";
+  const favicon = meta?.favicon || "/logo.png";
+  const ogImage = settings?.logo || "/logo.png";
 
   return {
     metadataBase: new URL(SITE_URL),

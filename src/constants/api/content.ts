@@ -18,4 +18,5 @@ export const CONTENT_API_ENDPOINTS = {
   serviceRequestPage: `${VERSION}/service-request-page`,
   serviceRequestTargets: `${VERSION}/service-request-target-groups`,
   settings: `${VERSION}/settings`,
+  settingsMeta: `${VERSION}/settings/meta`,
 } as const;
