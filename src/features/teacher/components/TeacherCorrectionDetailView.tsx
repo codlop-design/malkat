@@ -367,6 +367,12 @@ export default function TeacherCorrectionDetailView({
                   </Link>
                 </span>
               ) : null}
+              {item.course?.title ? (
+                <span>
+                  البرنامج:{" "}
+                  <strong className="text-[#171717]">{item.course.title}</strong>
+                </span>
+              ) : null}
               {item.stage_title ? (
                 <span>
                   المرحلة:{" "}
