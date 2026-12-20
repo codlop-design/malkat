@@ -180,6 +180,23 @@ export default function PartnershipForm({
             disabled={isSubmitting}
             {...register("region")}
           />
+          <Controller
+            name="courseSlug"
+            control={control}
+            render={({ field }) => (
+              <SelectField
+                label="البرامج المطلوبة *"
+                placeholder={
+                  courseOptions.length ? "اختر البرنامج" : "لا توجد برامج متاحة"
+                }
+                options={courseOptions}
+                value={field.value}
+                onValueChange={field.onChange}
+                error={errors.courseSlug?.message}
+                disabled={isSubmitting || !courseOptions.length}
+              />
+            )}
+          />
           <InputField
             label="عدد المعلمين *"
             type="number"
@@ -199,24 +216,6 @@ export default function PartnershipForm({
             {...register("studentsCount")}
           />
         </div>
-
-        <Controller
-          name="courseSlug"
-          control={control}
-          render={({ field }) => (
-            <SelectField
-              label="البرامج المطلوبة *"
-              placeholder={
-                courseOptions.length ? "اختر البرنامج" : "لا توجد برامج متاحة"
-              }
-              options={courseOptions}
-              value={field.value}
-              onValueChange={field.onChange}
-              error={errors.courseSlug?.message}
-              disabled={isSubmitting || !courseOptions.length}
-            />
-          )}
-        />
 
         <div>
           <label
