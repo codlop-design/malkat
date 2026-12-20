@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import BookLoader from "@/src/components/BookLoader";
+import SearchableSelect from "@/src/components/SearchableSelect";
 import { getOrganizationCourses, getOrganizationTeachers } from "@/src/features/organization/api/teachersClient";
 import { getOrganizationStudents } from "@/src/features/organization/api/organizationStudentsClient";
 import { getOrganizationCorrectionError, getOrganizationCorrections } from "@/src/features/organization/api/progressClient";
@@ -154,18 +155,51 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
 
       <section className="overflow-hidden rounded-2xl border border-[#bdc9c6] bg-white" aria-label="قائمة تسليمات الطلاب" aria-busy={list.status === "loading"}>
         <div className="grid grid-cols-1 gap-3 border-b border-[#bdc9c6] p-4 sm:grid-cols-2 xl:grid-cols-4">
-          <label className="min-w-0 text-sm font-medium text-[#3e4947]">المعلم
-            <span className="relative mt-2 block"><select className={`${inputClass} appearance-none pl-10`} value={filters.teacher_slug} disabled={currentLookups.status !== "success"} onChange={(event) => updateFilters({ teacher_slug: event.target.value || undefined, student_slug: undefined })}>
-              <option value="">جميع المعلمين والجهة</option>
-              {currentLookups.status === "success" ? currentLookups.teachers.map((teacher) => <option key={teacher.slug} value={teacher.slug}>{teacher.name}</option>) : null}
-            </select><ChevronDown className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#53605d]" aria-hidden /></span>
-          </label>
-          <label className="min-w-0 text-sm font-medium text-[#3e4947]">الطالب
-            <span className="relative mt-2 block"><select className={`${inputClass} appearance-none pl-10`} value={filters.student_slug} disabled={currentStudents.status !== "success"} onChange={(event) => updateFilters({ student_slug: event.target.value || undefined })}>
-              <option value="">جميع الطلاب</option>
-              {currentStudents.status === "success" ? currentStudents.students.map((student) => <option key={student.slug} value={student.slug}>{student.name}</option>) : null}
-            </select><ChevronDown className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#53605d]" aria-hidden /></span>
-          </label>
+          <div className="min-w-0 text-sm font-medium text-[#3e4947]">
+            <span className="mb-2 block">المعلم</span>
+            <SearchableSelect
+              ariaLabel="المعلم"
+              value={filters.teacher_slug}
+              disabled={currentLookups.status !== "success"}
+              allLabel="جميع المعلمين والجهة"
+              searchPlaceholder="ابحث عن معلم..."
+              options={
+                currentLookups.status === "success"
+                  ? currentLookups.teachers.map((teacher) => ({
+                      value: teacher.slug,
+                      label: teacher.name,
+                    }))
+                  : []
+              }
+              onChange={(next) =>
+                updateFilters({
+                  teacher_slug: next || undefined,
+                  student_slug: undefined,
+                })
+              }
+            />
+          </div>
+          <div className="min-w-0 text-sm font-medium text-[#3e4947]">
+            <span className="mb-2 block">الطالب</span>
+            <SearchableSelect
+              ariaLabel="الطالب"
+              value={filters.student_slug}
+              disabled={currentStudents.status !== "success"}
+              allLabel="جميع الطلاب"
+              searchPlaceholder="ابحث عن طالب..."
+              options={
+                currentStudents.status === "success"
+                  ? currentStudents.students.map((student) => ({
+                      value: student.slug,
+                      label: student.name,
+                    }))
+                  : []
+              }
+              onChange={(next) =>
+                updateFilters({ student_slug: next || undefined })
+              }
+            />
+          </div>
           <label className="min-w-0 text-sm font-medium text-[#3e4947]">البرنامج
             <span className="relative mt-2 block"><select className={`${inputClass} appearance-none pl-10`} value={filters.course_slug} disabled={currentLookups.status !== "success"} onChange={(event) => updateFilters({ course_slug: event.target.value || undefined })}>
               <option value="">جميع البرامج</option>
