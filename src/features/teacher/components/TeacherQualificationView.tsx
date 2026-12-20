@@ -62,6 +62,7 @@ type RequirementSpec = {
   hint: string;
   placeholder?: string;
   digitsOnly?: boolean;
+  optional?: boolean;
   icon: typeof FileVideo;
 };
 
@@ -87,12 +88,13 @@ const QUALIFICATION_REQUIREMENTS: RequirementSpec[] = [
   {
     type: "national_address",
     title: "العنوان الوطني",
-    description: "أدخل العنوان الوطني الكامل الخاص بك.",
+    description: "أدخل العنوان الوطني المختصر الخاص بك (اختياري).",
     kind: "text",
+    optional: true,
     minLength: 4,
     maxLength: 500,
-    placeholder: "المدينة، الحي، الشارع، الرمز البريدي",
-    hint: "4 أحرف على الأقل",
+    placeholder: "مثال: DMAG3000",
+    hint: "اختياري (مثال: DMAG3000)",
     icon: MapPin,
   },
   {
@@ -171,6 +173,7 @@ function validateTextForSpec(
   value: string,
 ): string | null {
   if (!value) {
+    if (spec.optional) return null;
     return `يرجى إدخال ${spec.title}`;
   }
 
@@ -559,13 +562,14 @@ export default function TeacherQualificationView({
       } else {
         const value = (textDrafts[spec.type] ?? "").trim();
         const current = (existing?.value ?? "").trim();
-        const needsInput = !existing || existing.status === "rejected";
+        const needsInput =
+          !spec.optional && (!existing || existing.status === "rejected");
 
         if (needsInput || (value && value !== current)) {
           const err = validateTextForSpec(spec, value);
           if (err) {
             nextErrors[spec.type] = err;
-          } else if (!existing || value !== current) {
+          } else if (value && (!existing || value !== current)) {
             queue.push({ spec, existing, value });
           }
         }
