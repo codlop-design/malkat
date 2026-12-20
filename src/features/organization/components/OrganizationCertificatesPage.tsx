@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import BookLoader from "@/src/components/BookLoader";
+import { useSettings } from "@/src/features/settings";
 import { getOrganizationCertificatePreview } from "@/src/features/organization/api/getOrganizationCertificatePreview";
 import { getOrganizationCertificates, getOrganizationCertificatesError } from "@/src/features/organization/api/certificatesClient";
 import type { OrganizationCertificate, OrganizationCertificatesResponse } from "@/src/features/organization/types/certificates";
@@ -66,6 +67,7 @@ function PreviewModal({ state, onClose, onRetry }: { state: PreviewState; onClos
 }
 
 export default function OrganizationCertificatesPage({ organizationName }: { organizationName: string }) {
+  const settings = useSettings();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
@@ -93,14 +95,14 @@ export default function OrganizationCertificatesPage({ organizationName }: { org
 
   const openPreview = useCallback((row: OrganizationCertificate) => {
     setPreview({ status: "loading", row });
-    void getOrganizationCertificatePreview(row)
+    void getOrganizationCertificatePreview(row, settings?.logo)
       .then((certificate: CourseCertificate) => {
         setPreview((current) => current?.row.certificate_number === row.certificate_number ? { status: "success", row, certificate } : current);
       })
       .catch((error: unknown) => {
         setPreview((current) => current?.row.certificate_number === row.certificate_number ? { status: "error", row, message: error instanceof Error ? error.message : "تعذرت معاينة الشهادة." } : current);
       });
-  }, []);
+  }, [settings?.logo]);
 
   const pageData = visibleList.status === "success" ? visibleList.data : null;
   const rows = pageData?.data ?? [];
