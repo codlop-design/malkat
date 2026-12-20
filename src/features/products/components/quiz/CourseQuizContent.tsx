@@ -244,7 +244,7 @@ export default function CourseQuizContent({
   );
 
   function handleSelectAnswer(questionId: number, answerId: number) {
-    if (isSubmitted || isReviewMode) return;
+    if (isSubmitted || isReviewMode || isTeacherOrOrg) return;
 
     setSelections((current) => ({
       ...current,
@@ -387,8 +387,9 @@ export default function CourseQuizContent({
                       يتكون الاختبار من {totalQuestions} أسئلة
                     </p>
                     <p className="text-sm text-[#454545]">
-                      لتجاوز الاختبار عليك الحصول على {quiz.passingPercentage}%
-                      على الأقل
+                      {isTeacherOrOrg
+                        ? "وضع المعاينة: يمكنك استعراض الأسئلة فقط دون إرسال إجابات."
+                        : `لتجاوز الاختبار عليك الحصول على ${quiz.passingPercentage}% على الأقل`}
                     </p>
                   </div>
                 )}
@@ -520,7 +521,7 @@ export default function CourseQuizContent({
                               key={answer.id}
                               dir="rtl"
                               className={`flex w-full items-center gap-4 rounded-xl border border-[#bdc9c6] px-4 py-4 text-right text-base text-[#181d1c] transition-colors ${
-                                isSubmitted || isReviewMode
+                                isSubmitted || isReviewMode || isTeacherOrOrg
                                   ? "cursor-default"
                                   : "cursor-pointer"
                               } ${answerStateClasses[state]}`}
@@ -530,7 +531,7 @@ export default function CourseQuizContent({
                                 name={`question-${question.id}`}
                                 value={answer.id}
                                 checked={isSelected}
-                                disabled={isSubmitted || isReviewMode}
+                                disabled={isSubmitted || isReviewMode || isTeacherOrOrg}
                                 onChange={() =>
                                   handleSelectAnswer(question.id, answer.id)
                                 }
@@ -566,7 +567,7 @@ export default function CourseQuizContent({
                             </label>
                           );
                         }) : null}
-                        {!isReviewMode && !isSubmitted && question.type === "essay" && !question.requiresStudentUpload ? (
+                        {!isReviewMode && !isSubmitted && !isTeacherOrOrg && question.type === "essay" && !question.requiresStudentUpload ? (
                           <textarea
                             value={textAnswers[question.id] ?? ""}
                             onChange={(event) => setTextAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
@@ -577,12 +578,30 @@ export default function CourseQuizContent({
                             className="w-full rounded-lg border border-[#d9e5e4] bg-white p-4 text-right text-sm text-[#434847] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                           />
                         ) : null}
+                        {isTeacherOrOrg && question.type === "essay" && !question.requiresStudentUpload ? (
+                          <div className="rounded-xl border border-[#e1e9e6] bg-[#f8faf9] p-4 text-right text-sm text-[#53625d]">
+                            {question.studentHint ? (
+                              <p className="mb-1 font-medium text-[#181d1c]">{question.studentHint}</p>
+                            ) : null}
+                            <p>سؤال مقالي — يجيب الطالب كتابياً (وضع المعاينة فقط).</p>
+                          </div>
+                        ) : null}
                         {isReviewMode && question.type === "essay" ? (
                           <div className="rounded-lg border border-[#d9e5e4] bg-[#f6faf9] p-4 text-right text-sm leading-7 text-[#434847]">
                             {question.submittedText || "لم يتم حفظ إجابة نصية لهذه المحاولة."}
                           </div>
                         ) : null}
-                        {!isReviewMode && !isSubmitted && question.requiresStudentUpload ? (
+                        {isTeacherOrOrg && question.requiresStudentUpload ? (
+                          <div className="rounded-xl border border-[#e1e9e6] bg-[#f8faf9] p-4 text-right text-sm text-[#53625d]">
+                            {question.studentHint ? (
+                              <p className="mb-1 font-medium text-[#181d1c]">{question.studentHint}</p>
+                            ) : null}
+                            <p>
+                              نوع الإجابة المطلوبة من الطالب: {question.typeLabel || "ملف مرفق"} (وضع المعاينة فقط — لا يمكن رفع إجابات).
+                            </p>
+                          </div>
+                        ) : null}
+                        {!isReviewMode && !isSubmitted && !isTeacherOrOrg && question.requiresStudentUpload ? (
                           question.type === "audio" ? (
                             <AudioRecorder
                               questionId={question.id}

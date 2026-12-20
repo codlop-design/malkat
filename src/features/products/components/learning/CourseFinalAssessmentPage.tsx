@@ -54,7 +54,8 @@ const emptyAnswers = (): Answers => ({ choices: {}, text: {}, files: {} });
 
 export default function CourseFinalAssessmentPage({ slug, title, stages, finalExam }: Props) {
   const preview = useCoursePreview();
-  const { allowSubmission } = useQuizSubmission();
+  const { isPreview, allowSubmission } = useQuizSubmission();
+  const isReadOnlyPreview = Boolean(preview) || isPreview;
   const courseHref = `/${preview ?? "student"}/courses/${encodeURIComponent(slug)}`;
   const [load, setLoad] = useState<CourseQuizLoadResult | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -150,14 +151,14 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
   }, [finalExam?.has_quiz, finalExam?.id, finalExam?.status, isPending, isPreviouslyPassed, locked, slug]);
 
   useEffect(() => {
-    if (mode !== "exam") return;
+    if (mode !== "exam" || isReadOnlyPreview) return;
     const warnBeforeExit = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", warnBeforeExit);
     return () => window.removeEventListener("beforeunload", warnBeforeExit);
-  }, [mode]);
+  }, [isReadOnlyPreview, mode]);
 
   async function submitAnswers() {
     if (!allowSubmission()) return;
@@ -385,7 +386,9 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
               <div className="flex items-start gap-4">
                 <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#e8f4ef] text-[#087c6b]"><FileQuestion className="size-7" /></span>
                 <div>
-                  <p className="text-sm font-semibold text-[#087c6b]">الخطوة الأخيرة للحصول على الشهادة</p>
+                  <p className="text-sm font-semibold text-[#087c6b]">
+                    {isReadOnlyPreview ? "معاينة التقويم النهائي" : "الخطوة الأخيرة للحصول على الشهادة"}
+                  </p>
                   <h1 className="mt-1 text-xl font-bold text-[#181d1c] sm:text-2xl">{exam.title} · {title}</h1>
                 </div>
               </div>
@@ -420,7 +423,7 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
               ) : null}
               {loadError ? <p role="alert" className="mt-4 text-sm text-[#a42323]">لم يكتمل تحميل التقويم. يمكنك إعادة المحاولة بتحديث الصفحة.</p> : null}
               <Button type="button" className="mt-6 h-12 w-full rounded-xl bg-[#087c6b] text-base text-white hover:bg-[#00655c]" onClick={() => { setAnswers(emptyAnswers()); setCurrentIndex(0); setMode("exam"); }}>
-                ابدأ التقويم النهائي الآن
+                {isReadOnlyPreview ? "معاينة أسئلة التقويم النهائي" : "ابدأ التقويم النهائي الآن"}
               </Button>
             </section>
           )
@@ -443,7 +446,9 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                 <article className="mt-5 rounded-xl border border-[#d8e0dd] p-4 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <h2 className="text-base font-bold leading-8">{question.text}</h2>
-                    <button type="button" onClick={() => setFlagged((list) => list.includes(question.id) ? list.filter((id) => id !== question.id) : [...list, question.id])} className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-2 text-xs ${flagged.includes(question.id) ? "border-[#d48b27] bg-[#fff4df] text-[#8a5600]" : "border-[#d8e0dd] text-[#53625d]"}`} aria-pressed={flagged.includes(question.id)}><Flag className="size-3.5" /> مراجعة</button>
+                    {!isReadOnlyPreview ? (
+                      <button type="button" onClick={() => setFlagged((list) => list.includes(question.id) ? list.filter((id) => id !== question.id) : [...list, question.id])} className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-2 text-xs ${flagged.includes(question.id) ? "border-[#d48b27] bg-[#fff4df] text-[#8a5600]" : "border-[#d8e0dd] text-[#53625d]"}`} aria-pressed={flagged.includes(question.id)}><Flag className="size-3.5" /> مراجعة</button>
+                    ) : null}
                   </div>
                   {question.image ? <img src={question.image} alt="" className="mt-4 max-h-72 rounded-xl object-contain" /> : null}
                   {(() => {
@@ -479,26 +484,38 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                     );
                   })()}
                   {question.type === "choice" ? (
-                    <fieldset className="mt-5 space-y-3"><legend className="sr-only">اختيارات السؤال</legend>{question.answers.map((answer) => <label key={answer.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${answers.choices[question.id] === answer.id ? "border-[#087c6b] bg-[#eff7f3]" : "border-[#d8e0dd]"}`}><input type="radio" name={`question-${question.id}`} checked={answers.choices[question.id] === answer.id} onChange={() => updateAnswer("choices", question.id, answer.id)} className="accent-[#087c6b]" /><span>{answer.text}</span>{answer.image ? <img src={answer.image} alt="" className="size-12 rounded object-cover" /> : null}</label>)}</fieldset>
+                    <fieldset className="mt-5 space-y-3"><legend className="sr-only">اختيارات السؤال</legend>{question.answers.map((answer) => <label key={answer.id} className={`flex items-center gap-3 rounded-xl border p-4 ${isReadOnlyPreview ? "cursor-default" : "cursor-pointer"} ${!isReadOnlyPreview && answers.choices[question.id] === answer.id ? "border-[#087c6b] bg-[#eff7f3]" : "border-[#d8e0dd]"}`}><input type="radio" name={`question-${question.id}`} checked={!isReadOnlyPreview && answers.choices[question.id] === answer.id} disabled={isReadOnlyPreview} onChange={() => { if (!isReadOnlyPreview) updateAnswer("choices", question.id, answer.id); }} className="accent-[#087c6b] disabled:opacity-70" /><span>{answer.text}</span>{answer.image ? <img src={answer.image} alt="" className="size-12 rounded object-cover" /> : null}</label>)}</fieldset>
+                  ) : isReadOnlyPreview ? (
+                    <div className="mt-5 rounded-xl border border-[#e1e9e6] bg-[#f8faf9] p-4 text-right text-sm text-[#53625d]">
+                      {question.studentHint ? <p className="mb-1 font-medium text-[#181d1c]">{question.studentHint}</p> : null}
+                      <p>
+                        {["image", "audio", "video", "file"].includes(question.type)
+                          ? `نوع الإجابة المطلوبة من الطالب: ${question.typeLabel || question.type} (وضع المعاينة فقط — لا يمكن رفع إجابات).`
+                          : "سؤال مقالي — يجيب الطالب كتابياً (وضع المعاينة فقط)."}
+                      </p>
+                    </div>
                   ) : question.type === "image" || question.type === "audio" || question.type === "video" || question.type === "file" ? (
                     <div className="mt-5">{question.type === "audio" ? <AudioRecorder questionId={question.id} file={answers.files[question.id]} maxKilobytes={question.upload?.maxKilobytes ?? 51200} externalError={uploadErrors[question.id]} onFileChange={(file) => handleFileChange(question, file)} /> : <label className="block rounded-xl border border-dashed border-[#9fbdb2] bg-[#f5f8f6] p-5 text-sm"><span className="mb-3 block font-semibold text-[#00655c]">{question.studentHint || "ارفع ملف الإجابة"}</span><input type="file" accept={question.upload?.accept} onChange={(event) => handleFileChange(question, event.target.files?.[0] ?? null)} className="block w-full text-sm" />{answers.files[question.id] ? <><span className="mt-2 block text-xs text-[#53625d]">{answers.files[question.id].name}</span><SelectedMediaPreview file={answers.files[question.id]} type={question.type} /></> : null}{uploadErrors[question.id] ? <span role="alert" className="mt-2 block text-xs text-[#a42323]">{uploadErrors[question.id]}</span> : null}</label>}</div>
                   ) : <textarea value={answers.text[question.id] ?? ""} onChange={(event) => updateAnswer("text", question.id, event.target.value)} rows={6} maxLength={5000} placeholder="اكتب إجابتك هنا" className="mt-5 w-full resize-y rounded-xl border border-[#bdc9c6] p-4 text-sm outline-none focus:border-[#087c6b]" />}
                 </article>
                 <div className="mt-5 flex flex-wrap justify-between gap-3">
                   <Button type="button" variant="outline" disabled={currentIndex === 0} onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))}><ArrowRight className="ms-2 size-4" />السابق</Button>
-                  {currentIndex < questions.length - 1 ? <Button type="button" className="bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setCurrentIndex((index) => Math.min(questions.length - 1, index + 1))}>التالي<ArrowLeft className="me-2 size-4" /></Button> : <Button type="button" className="bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setMode("review")}>مراجعة الإجابات</Button>}
+                  {currentIndex < questions.length - 1 ? <Button type="button" className="bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setCurrentIndex((index) => Math.min(questions.length - 1, index + 1))}>التالي<ArrowLeft className="me-2 size-4" /></Button> : isReadOnlyPreview ? <Link href={courseHref} className="inline-flex h-10 items-center justify-center rounded-md bg-[#087c6b] px-4 text-sm font-medium text-white transition-colors hover:bg-[#00655c]">العودة للمساق</Link> : <Button type="button" className="bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setMode("review")}>مراجعة الإجابات</Button>}
                 </div>
               </div>
               <aside className="h-fit rounded-2xl border border-[#d8e0dd] bg-white p-4 sm:p-5">
                 <h2 className="font-bold">التنقل بين الأسئلة</h2>
-                <p className="mt-1 text-xs text-[#64716d]">تمت الإجابة عن {answeredCount} من {questions.length}</p>
+                <p className="mt-1 text-xs text-[#64716d]">
+                  {isReadOnlyPreview ? `عدد الأسئلة: ${questions.length} (وضع المعاينة)` : `تمت الإجابة عن ${answeredCount} من ${questions.length}`}
+                </p>
                 <div className="mt-4 grid grid-cols-5 justify-items-center gap-x-1 gap-y-2">
                   {questions.map((item, index) => {
-                    const answered = item.type === "choice"
+                    const answered = !isReadOnlyPreview && (item.type === "choice"
                       ? answers.choices[item.id] != null
                       : ["image", "audio", "video", "file"].includes(item.type)
                         ? Boolean(answers.files[item.id])
-                        : Boolean(answers.text[item.id]?.trim());
+                        : Boolean(answers.text[item.id]?.trim()));
+                    const isFlagged = !isReadOnlyPreview && flagged.includes(item.id);
 
                     return (
                       <button
@@ -506,17 +523,23 @@ export default function CourseFinalAssessmentPage({ slug, title, stages, finalEx
                         type="button"
                         onClick={() => setCurrentIndex(index)}
                         aria-label={`الانتقال للسؤال ${index + 1}`}
-                        className={`relative flex size-14 items-center justify-center rounded-lg border text-sm font-semibold ${index === currentIndex ? "border-[#087c6b] bg-[#087c6b] text-white" : flagged.includes(item.id) ? "border-[#d48b27] bg-[#fff4df] text-[#8a5600]" : answered ? "border-[#a9dfc9] bg-[#e8f8f1] text-[#07583e]" : "border-[#d8e0dd] bg-white text-[#64716d]"}`}
+                        className={`relative flex size-14 items-center justify-center rounded-lg border text-sm font-semibold ${index === currentIndex ? "border-[#087c6b] bg-[#087c6b] text-white" : isFlagged ? "border-[#d48b27] bg-[#fff4df] text-[#8a5600]" : answered ? "border-[#a9dfc9] bg-[#e8f8f1] text-[#07583e]" : "border-[#d8e0dd] bg-white text-[#64716d]"}`}
                       >
                         {index + 1}
-                        {flagged.includes(item.id) ? <Flag className="absolute end-1 top-1 size-2.5 fill-[#d48b27] text-[#d48b27]" /> : null}
+                        {isFlagged ? <Flag className="absolute end-1 top-1 size-2.5 fill-[#d48b27] text-[#d48b27]" /> : null}
                       </button>
                     );
                   })}
                 </div>
-                <div className="mt-4 space-y-2 text-xs text-[#64716d]"><Legend icon={<CheckCircle2 className="size-3.5 text-[#087c6b]" />} label="تمت الإجابة" /><Legend icon={<Circle className="size-3.5" />} label="لم تتم الإجابة" /><Legend icon={<Flag className="size-3.5 text-[#d48b27]" />} label="معلم للمراجعة" /></div>
-                <Button type="button" className="mt-5 h-12 w-full bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setMode("review")}>مراجعة قبل التسليم</Button>
-                <button type="button" onClick={() => setConfirmExit(true)} className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-md bg-[#bf1b22] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#a4161c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bf1b22] focus-visible:ring-offset-2">مغادرة التقويم</button>
+                {!isReadOnlyPreview ? (
+                  <>
+                    <div className="mt-4 space-y-2 text-xs text-[#64716d]"><Legend icon={<CheckCircle2 className="size-3.5 text-[#087c6b]" />} label="تمت الإجابة" /><Legend icon={<Circle className="size-3.5" />} label="لم تتم الإجابة" /><Legend icon={<Flag className="size-3.5 text-[#d48b27]" />} label="معلم للمراجعة" /></div>
+                    <Button type="button" className="mt-5 h-12 w-full bg-[#087c6b] text-white hover:bg-[#00655c]" onClick={() => setMode("review")}>مراجعة قبل التسليم</Button>
+                    <button type="button" onClick={() => setConfirmExit(true)} className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-md bg-[#bf1b22] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#a4161c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bf1b22] focus-visible:ring-offset-2">مغادرة التقويم</button>
+                  </>
+                ) : (
+                  <Link href={courseHref} className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-md border border-[#c6d7d1] bg-white px-4 text-sm font-semibold text-[#00655c] transition-colors hover:bg-[#edf5f2]">العودة للمساق</Link>
+                )}
               </aside>
             </section>
           </div>
