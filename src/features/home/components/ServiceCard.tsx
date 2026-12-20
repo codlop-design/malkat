@@ -52,7 +52,7 @@ export default function ServiceCard({
 
       <Link
         href={href}
-        className="absolute inset-0 z-0 rounded-[24px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:rounded-[28px]"
+        className="absolute inset-0 z-10 rounded-[24px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:rounded-[28px]"
         aria-label={title}
       />
 
