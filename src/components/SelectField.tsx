@@ -42,7 +42,7 @@ export function SelectField({
       </label>
 
       <Select
-        value={value || undefined}
+        value={value ?? ""}
         onValueChange={onValueChange}
         disabled={disabled}
       >
