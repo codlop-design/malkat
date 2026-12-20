@@ -6,25 +6,260 @@ export function formatCertificateCourseName(name: string): string {
 
 export function buildCertificateStyles(): string {
   return `
-    .course-certificate-preview { width: 100%; color: #181d1c; font-family: "Baloo Bhaijaan 2", Arial, Tahoma, sans-serif; }
-    .certificate-frame { width: 100%; padding: clamp(12px, 2.3vw, 24px); border: 1.5px solid #ffbd19; border-radius: 20px; background: #fff; }
-    .certificate-inner { min-height: clamp(380px, 45vw, 430px); display: flex; flex-direction: column; align-items: center; padding: clamp(20px, 3.4vw, 34px) 7%; border: 1.5px solid #a8d3ce; border-radius: 14px; background: #f5faf8; text-align: center; }
-    .certificate-medal { width: 46px; height: 46px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: #006b62; }
-    .certificate-medal img { width: 25px; height: 25px; object-fit: contain; }
-    .certificate-brand { margin-top: 5px; color: #006b62; font-size: clamp(14px, 1.5vw, 17px); font-weight: 700; line-height: 1.6; }
-    .certificate-subtitle { margin-top: 2px; color: #806500; font-size: clamp(12px, 1.25vw, 14px); font-weight: 700; line-height: 1.5; }
-    .certificate-divider { width: 68px; height: 3px; margin: 15px 0; border-radius: 99px; background: #ffcf43; }
-    .certificate-copy { margin: 0; color: #53605d; font-size: clamp(12px, 1.2vw, 14px); line-height: 1.7; }
-    .certificate-recipient { max-width: 100%; margin: 4px 0 0; overflow-wrap: anywhere; color: #006b62; font-size: clamp(22px, 2.5vw, 30px); font-weight: 700; line-height: 1.45; }
-    .certificate-completion { margin-top: 4px; }
-    .certificate-course { max-width: 100%; margin: 4px 0 0; overflow-wrap: anywhere; color: #181d1c; font-size: clamp(15px, 1.6vw, 19px); font-weight: 700; line-height: 1.6; }
-    .certificate-result { margin: 3px 0 0; color: #53605d; font-size: clamp(11px, 1vw, 13px); line-height: 1.6; }
-    .certificate-meta { width: min(100%, 480px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: auto; padding-top: 16px; }
-    .certificate-meta-item { display: grid; gap: 4px; color: #181d1c; font-size: 10px; line-height: 1.5; }
-    .certificate-meta-label { color: #53605d; font-size: 10px; }
-    .certificate-seal { min-width: 122px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border-radius: 9px; background: #ffcf43; color: #181d1c; font-size: 11px; font-weight: 700; }
-    .certificate-seal img { width: 12px; height: 12px; object-fit: contain; }
-    @media (max-width: 520px) { .certificate-inner { min-height: 430px; padding-inline: 12px; } .certificate-meta { gap: 6px; } .certificate-seal { min-width: 96px; padding-inline: 7px; font-size: 10px; } .certificate-meta-item { font-size: 9px; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      font-family: "Baloo Bhaijaan 2", Arial, sans-serif;
+      background: #ececec;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .certificate {
+      position: relative;
+      width: min(100%, 1123px);
+      margin-inline: auto;
+      aspect-ratio: 1123 / 794;
+      overflow: hidden;
+      border-radius: 6px;
+      background-color: #f6f4ec;
+      background-image: radial-gradient(
+        circle at 1px 1px,
+        rgba(31, 53, 82, 0.05) 1px,
+        transparent 0
+      );
+      background-size: 18px 18px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      padding: 5% 6% 6%;
+      direction: rtl;
+      color: #1f3552;
+    }
+
+    .watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .watermark img {
+      width: 42%;
+      max-width: 360px;
+      opacity: 0.05;
+      object-fit: contain;
+    }
+
+    .decor {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .decor-orange {
+      left: -4%;
+      bottom: -8%;
+      width: 28%;
+      height: 42%;
+    }
+
+    .decor-teal {
+      left: 16%;
+      bottom: -10%;
+      width: 22%;
+      height: 36%;
+    }
+
+    .decor-gold {
+      left: 2%;
+      top: 34%;
+      width: 8%;
+      height: 28%;
+      opacity: 0.85;
+    }
+
+    .certificate-header,
+    .certificate-body,
+    .certificate-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .certificate-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 72px;
+    }
+
+    .partner-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 34%;
+    }
+
+    .partner-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    .partner-text {
+      font-size: clamp(11px, 1.1vw, 16px);
+      font-weight: 700;
+      line-height: 1.5;
+      color: #1f3552;
+    }
+
+    .main-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 42%;
+      margin-right: auto;
+    }
+
+    .main-brand-logo {
+      width: clamp(48px, 5vw, 72px);
+      height: clamp(48px, 5vw, 72px);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .main-brand-text {
+      text-align: right;
+    }
+
+    .main-brand-name {
+      font-size: clamp(22px, 2.4vw, 34px);
+      font-weight: 800;
+      line-height: 1.1;
+      color: #1f3552;
+    }
+
+    .main-brand-tagline {
+      margin-top: 4px;
+      font-size: clamp(10px, 0.95vw, 14px);
+      font-weight: 500;
+      color: #5c6b7d;
+      line-height: 1.5;
+    }
+
+    .certificate-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2% 4%;
+      gap: clamp(14px, 2.2vw, 28px);
+    }
+
+    .award-line {
+      font-size: clamp(14px, 1.45vw, 21px);
+      font-weight: 600;
+      line-height: 1.8;
+      color: #1f3552;
+    }
+
+    .award-line .date {
+      font-weight: 700;
+    }
+
+    .name-pill {
+      width: min(68%, 560px);
+      min-height: clamp(48px, 5.5vw, 72px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95);
+      font-size: clamp(22px, 2.5vw, 36px);
+      font-weight: 700;
+      line-height: 1.3;
+      color: #1f3552;
+    }
+
+    .program-line {
+      max-width: 92%;
+      font-size: clamp(16px, 1.8vw, 28px);
+      font-weight: 700;
+      line-height: 1.75;
+      color: #c9872a;
+    }
+
+    .program-line .program-name {
+      color: #008075;
+    }
+
+    .competencies {
+      max-width: 94%;
+      font-size: clamp(11px, 1vw, 16px);
+      font-weight: 500;
+      line-height: 1.8;
+      color: #1f3552;
+    }
+
+    .certificate-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 8px;
+    }
+
+    .signature-block {
+      min-width: 180px;
+      text-align: center;
+    }
+
+    .signature-title {
+      font-size: clamp(12px, 1.05vw, 16px);
+      font-weight: 500;
+      color: #8a96a3;
+    }
+
+    .signature-line {
+      margin-top: 28px;
+      border-top: 1.5px solid #cbd5e1;
+      width: 100%;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { padding: 0; }
+      .certificate {
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        aspect-ratio: auto;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
   `;
 }
 
@@ -68,7 +303,9 @@ export function buildCertificateMarkup(certificate: CourseCertificate): string {
     formatCertificateCourseName(certificate.courseName),
   );
   const userName = escapeHtml(certificate.userName);
-  const issuedAt = escapeHtml(certificate.issuedAt);
+  const issuedAt = escapeHtml(
+    certificate.issuedAtHijri || certificate.issuedAt,
+  );
   const logo = certificate.logo
     ? `<img class="main-brand-logo" src="${escapeHtml(certificate.logo)}" alt="" />`
     : "";
@@ -126,18 +363,7 @@ export function buildCertificatePrintHtml(
   certificate: CourseCertificate,
   origin: string,
 ): string {
-  const escape = escapeHtml;
-  const examResult = [
-    certificate.grade?.trim(),
-    certificate.score != null ? `${certificate.score}%` : null,
-  ].filter(Boolean).join(" · ");
-  const issueDate = certificate.issuedAtHijri || certificate.issuedAt;
-  const parsedIssueDate = new Date(issueDate);
-  const formattedIssueDate = Number.isNaN(parsedIssueDate.getTime())
-    ? issueDate
-    : new Intl.DateTimeFormat("ar-EG", { dateStyle: "long", timeZone: "UTC" }).format(parsedIssueDate);
-  const medalUrl = `${origin}/certificates/figma/certificate-medal.svg`;
-  const sealUrl = `${origin}/certificates/figma/certificate-seal.svg`;
+  void origin;
 
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -148,49 +374,11 @@ export function buildCertificatePrintHtml(
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    * { box-sizing: border-box; }
-    @page { size: A4 landscape; margin: 12mm; }
-    html, body { min-height: 100%; }
-    body { margin: 0; background: #fff; color: #181d1c; font-family: "Baloo Bhaijaan 2", Arial, Tahoma, sans-serif; }
-    .page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    .certificate { width: 100%; min-height: 180mm; padding: 10mm; border: 2px solid #fdcf4d; border-radius: 24px; background: #fff; }
-    .inner { min-height: 160mm; display: flex; flex-direction: column; align-items: center; padding: 9mm 12mm; border: 2px solid #00655c4d; border-radius: 16px; background: #f6faf8; text-align: center; }
-    .medal { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #00655c; }
-    .medal img { width: 32px; height: 32px; }
-    .brand { margin: 8px 0 0; color: #00655c; font-size: 21px; font-weight: 700; }
-    .subtitle { margin: 4px 0 0; color: #765b00; font-size: 16px; font-weight: 700; }
-    .divider { width: 96px; height: 4px; margin: 22px 0; border-radius: 99px; background: #fdcf4d; }
-    .copy { max-width: 672px; margin: 0; color: #3e4947; font-size: 16px; line-height: 1.8; }
-    .name { max-width: 100%; margin: 8px 0 0; overflow-wrap: anywhere; color: #00655c; font-size: 38px; font-weight: 700; }
-    .course { max-width: 100%; margin: 4px 0 0; overflow-wrap: anywhere; font-size: 25px; font-weight: 700; line-height: 1.7; }
-    .result { margin: 8px 0 0; color: #3e4947; font-size: 15px; }
-    .meta { width: min(100%, 672px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; margin-top: auto; padding-top: 20px; border-top: 1px solid #bdc9c6; }
-    .meta-item { display: grid; gap: 6px; font-size: 13px; }
-    .meta-label { color: #3e4947; font-size: 12px; font-weight: 700; }
-    .seal { min-width: 173px; height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; border-radius: 12px; background: #fdcf4d; font-size: 14px; font-weight: 700; }
-    .seal img { width: 15px; height: 15px; }
-    @media print { .page { min-height: 0; padding: 0; } .certificate { min-height: 180mm; } }
-  </style>
+  <style>${buildCertificateStyles()}</style>
 </head>
 <body>
   <div class="page">
-    <section class="certificate"><article class="inner">
-      <span class="medal"><img src="${escape(medalUrl)}" alt="" /></span>
-      <p class="brand">منصة ملكات لتأسيس كفايات الأطفال</p>
-      <p class="subtitle">شهادة إتمام واجتياز معتمدة</p>
-      <span class="divider" aria-hidden="true"></span>
-      <p class="copy">تشهد إدارة منصة ملكات بأن الطالبة</p>
-      <p class="name">${escape(certificate.userName)}</p>
-      <p class="copy" style="margin-top:16px">قد أتمت بنجاح جميع مراحل ومتطلبات</p>
-      <p class="course">${escape(certificate.courseName)}</p>
-      <p class="result">${examResult ? `واجتازت التقويم النهائي بتقدير ${escape(examResult)}` : "وأتمت متطلبات البرنامج التعليمي بنجاح"}</p>
-      <footer class="meta">
-        <div class="meta-item"><span class="meta-label">تاريخ الإصدار</span><span>${escape(formattedIssueDate)}</span></div>
-        <span class="seal">معتمد رسميًا<img src="${escape(sealUrl)}" alt="" /></span>
-        <div class="meta-item"><span class="meta-label">رقم الشهادة</span><span>${escape(certificate.certificateNumber || "—")}</span></div>
-      </footer>
-    </article></section>
+    ${buildCertificateMarkup(certificate)}
   </div>
   <script>
     window.addEventListener("load", function () {
@@ -224,5 +412,6 @@ export function openCourseCertificatePrintWindow(
   printWindow.addEventListener("load", () => {
     URL.revokeObjectURL(blobUrl);
   });
+
   return true;
 }
