@@ -251,7 +251,9 @@ export default function TeacherCorrectionsView({
                             {item.title}
                           </p>
                           <p className="mt-0.5 text-xs text-[#6B7280]">
-                            {item.stage_title ?? item.course?.title ?? "—"}
+                            {[item.stage_title, item.course?.title]
+                              .filter(Boolean)
+                              .join(" • ") || "—"}
                           </p>
                         </td>
 
