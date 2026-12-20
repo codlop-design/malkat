@@ -225,23 +225,21 @@ export default function InterestForm({
                 />
               )}
             />
-            <InputField label="المنطقة *" type="text" placeholder="اختر المنطقة" error={"region" in errors ? errors.region?.message : undefined} disabled={isSubmitting} {...register("region")} />
-          </div>
-        ) : null}
-
-        {isOrganization ? (
-          <>
+            <InputField label="المنطقة *" type="text" placeholder="اكتب المنطقة" error={"region" in errors ? errors.region?.message : undefined} disabled={isSubmitting} {...register("region")} />
             <div>
               <Controller name="course_slugs" control={control} render={({ field }) => (
                 <SelectField label="البرامج المطلوبة *" placeholder={courseOptions.length ? "اختر البرنامج" : "لا توجد برامج متاحة"} options={courseOptions} value={field.value?.[0]} onValueChange={(slug) => field.onChange([slug])} disabled={isSubmitting || courseOptions.length === 0} />
               )} />
               {"course_slugs" in errors && errors.course_slugs?.message ? <p className="mt-1.5 text-sm text-red-600">{errors.course_slugs.message}</p> : null}
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <InputField label="عدد المعلمين *" type="number" min={1} max={10000} placeholder="مثال: 12" error={"teachers_count" in errors ? errors.teachers_count?.message : undefined} disabled={isSubmitting} {...register("teachers_count")} />
-              <InputField label="عدد الطلاب *" type="number" min={1} max={10000} placeholder="مثال: 150" error={"students_count" in errors ? errors.students_count?.message : undefined} disabled={isSubmitting} {...register("students_count")} />
-            </div>
-          </>
+          </div>
+        ) : null}
+
+        {isOrganization ? (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <InputField label="عدد المعلمين *" type="number" min={1} max={10000} placeholder="مثال: 12" error={"teachers_count" in errors ? errors.teachers_count?.message : undefined} disabled={isSubmitting} {...register("teachers_count")} />
+            <InputField label="عدد الطلاب *" type="number" min={1} max={10000} placeholder="مثال: 150" error={"students_count" in errors ? errors.students_count?.message : undefined} disabled={isSubmitting} {...register("students_count")} />
+          </div>
         ) : null}
 
         <div>
