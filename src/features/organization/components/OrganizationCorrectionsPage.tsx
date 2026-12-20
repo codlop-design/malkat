@@ -245,7 +245,7 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
                     <td className="px-4 py-4 text-sm text-[#3e4947]">اختبار مرحلة</td>
                     <td className="px-4 py-4 text-sm text-[#3e4947]">{formatTeacherDateTime(item.submitted_at) ?? "—"}</td>
                     <td className="px-4 py-4"><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${statusColor(item.status)}`}>{item.status_label}</span></td>
-                    <td className="px-4 py-4 text-left"><Link href={`/organization/corrections/${encodeURIComponent(item.slug)}${queryString ? `?${queryString}` : ""}`} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${item.needs_review ? "bg-[#00655c] text-white hover:bg-[#00574f]" : "border border-[#00655c] bg-white text-[#00655c] hover:bg-[#f0f5f2]"}`}><Eye size={16} aria-hidden />{item.needs_review ? "مراجعة" : "عرض"}</Link></td>
+                    <td className="px-4 py-4 text-right"><Link href={`/organization/corrections/${encodeURIComponent(item.slug)}${queryString ? `?${queryString}` : ""}`} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${item.needs_review ? "bg-[#00655c] text-white hover:bg-[#00574f]" : "border border-[#00655c] bg-white text-[#00655c] hover:bg-[#f0f5f2]"}`}><Eye size={16} aria-hidden />{item.needs_review ? "مراجعة" : "عرض"}</Link></td>
                   </tr>)}
                 </tbody>
               </table>

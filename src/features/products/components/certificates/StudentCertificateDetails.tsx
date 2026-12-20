@@ -13,6 +13,8 @@ type Props = {
   course: StudentCourseStagesSummaryApi;
   record: CertificateLookupResult;
   official: OfficialCertificateResult | null;
+  studentName?: string;
+  siteLogo?: string;
 };
 
 function DetailState({
@@ -53,11 +55,32 @@ function IssuedCertificate({ certificate }: { certificate: CourseCertificate }) 
   return <CourseCertificateView certificate={certificate} />;
 }
 
-export default function StudentCertificateDetails({ slug, course, record, official }: Props) {
+export default function StudentCertificateDetails({
+  slug,
+  course,
+  record,
+  official,
+  studentName = "",
+  siteLogo = "/logo.png",
+}: Props) {
   const courseHref = `/student/courses/${encodeURIComponent(slug)}`;
   const finalExam = course.final_exam;
   const recordIssued = record.kind === "found" && record.certificate.status === "issued";
   const officialCertificate = official?.kind === "found" ? official.data.certificate : null;
+  const issuedCertificate: CourseCertificate | null =
+    officialCertificate ??
+    (recordIssued && record.certificate.issued_at
+      ? {
+          courseName: record.certificate.course_title,
+          userName: studentName,
+          certificateNumber: record.certificate.certificate_number,
+          score: record.certificate.score,
+          grade: record.certificate.grade,
+          issuedAt: record.certificate.issued_at,
+          issuedAtHijri: record.certificate.issued_at_hijri,
+          logo: siteLogo,
+        }
+      : null);
 
   let content: React.ReactNode;
   let actions: React.ReactNode = null;
@@ -68,9 +91,9 @@ export default function StudentCertificateDetails({ slug, course, record, offici
     content = <DetailState courseTitle={course.title} tone="failed" title="لا تملك صلاحية عرض هذه الشهادة" message="يتحقق الخادم من ملكية الشهادة وصلاحية الحساب قبل عرض تفاصيلها." icon={<LockKeyhole className="size-8" />} />;
   } else if (record.kind === "error" || official?.kind === "error") {
     content = <DetailState courseTitle={course.title} tone="failed" title="تعذر تحميل حالة الشهادة" message="حدث خطأ أثناء الاتصال بالخادم. حاول تحديث الصفحة بعد قليل." icon={<TriangleAlert className="size-8" />} />;
-  } else if (recordIssued && officialCertificate) {
-    actions = <StudentCertificateActions slug={slug} certificate={officialCertificate} />;
-    content = <IssuedCertificate certificate={officialCertificate} />;
+  } else if (recordIssued && issuedCertificate) {
+    actions = <StudentCertificateActions slug={slug} certificate={issuedCertificate} />;
+    content = <IssuedCertificate certificate={issuedCertificate} />;
   } else if (recordIssued) {
     content = <DetailState courseTitle={course.title} tone="failed" title="تعذر تحميل بيانات الشهادة الصادرة" message={official?.kind === "not-found" ? "ظهرت الشهادة ضمن قائمة شهاداتك، لكن خدمة تفاصيلها لم تجدها." : official?.kind === "unavailable" ? official.message || "لم تُرجع خدمة التفاصيل بيانات الشهادة." : "أكدت قائمة شهاداتك وجود شهادة، لكن خدمة تفاصيلها لم تُرجع بياناتها. أعد المحاولة لاحقًا."} icon={<TriangleAlert className="size-8" />} />;
   } else if (finalExam?.needs_review) {
