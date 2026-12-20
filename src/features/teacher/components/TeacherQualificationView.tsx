@@ -62,6 +62,7 @@ type RequirementSpec = {
   hint: string;
   placeholder?: string;
   digitsOnly?: boolean;
+  shortAddress?: boolean;
   optional?: boolean;
   icon: typeof FileVideo;
 };
@@ -88,13 +89,18 @@ const QUALIFICATION_REQUIREMENTS: RequirementSpec[] = [
   {
     type: "national_address",
     title: "العنوان الوطني",
-    description: "أدخل العنوان الوطني المختصر الخاص بك (اختياري).",
+    description:
+      "أدخل العنوان الوطني المختصر الخاص بك: 4 أحرف إنجليزية تليها 4 أرقام (اختياري).",
     kind: "text",
     optional: true,
-    minLength: 4,
-    maxLength: 500,
+    shortAddress: true,
+    minLength: 8,
+    maxLength: 8,
+    pattern: /^[A-Z]{4}[0-9]{4}$/,
+    patternMessage:
+      "العنوان الوطني المختصر يجب أن يتكون من 4 أحرف إنجليزية تليها 4 أرقام (مثال: DMAG3000)",
     placeholder: "مثال: DMAG3000",
-    hint: "اختياري (مثال: DMAG3000)",
+    hint: "اختياري · 4 أحرف إنجليزية + 4 أرقام (مثال: DMAG3000)",
     icon: MapPin,
   },
   {
@@ -830,7 +836,7 @@ export default function TeacherQualificationView({
                   <div className="mt-4">
                     <input
                       type="text"
-                      dir={spec.digitsOnly ? "ltr" : "rtl"}
+                      dir={spec.digitsOnly || spec.shortAddress ? "ltr" : "rtl"}
                       inputMode={spec.digitsOnly ? "numeric" : "text"}
                       maxLength={spec.maxLength}
                       value={textDrafts[spec.type] ?? ""}
@@ -846,7 +852,9 @@ export default function TeacherQualificationView({
                           ...prev,
                           [spec.type]: spec.digitsOnly
                             ? raw.replace(/[^0-9]/g, "")
-                            : raw,
+                            : spec.shortAddress
+                              ? raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase()
+                              : raw,
                         }));
                       }}
                       disabled={isSubmitting}
