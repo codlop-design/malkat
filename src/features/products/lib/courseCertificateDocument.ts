@@ -6,32 +6,8 @@ export function formatCertificateCourseName(name: string): string {
 
 export function buildCertificateStyles(): string {
   return `
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    @page {
-      size: A4 landscape;
-      margin: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-    }
-
-    body {
-      font-family: "Baloo Bhaijaan 2", Arial, sans-serif;
-      background: #ececec;
-    }
-
-    .page {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
     .certificate {
+      box-sizing: border-box;
       position: relative;
       width: min(100%, 1123px);
       margin-inline: auto;
@@ -53,7 +29,15 @@ export function buildCertificateStyles(): string {
       color: #1f3552;
     }
 
-    .watermark {
+    .certificate *,
+    .certificate *::before,
+    .certificate *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .certificate .watermark {
       position: absolute;
       inset: 0;
       display: flex;
@@ -63,34 +47,34 @@ export function buildCertificateStyles(): string {
       z-index: 0;
     }
 
-    .watermark img {
+    .certificate .watermark img {
       width: 42%;
       max-width: 360px;
       opacity: 0.05;
       object-fit: contain;
     }
 
-    .decor {
+    .certificate .decor {
       position: absolute;
       pointer-events: none;
       z-index: 0;
     }
 
-    .decor-orange {
+    .certificate .decor-orange {
       left: -4%;
       bottom: -8%;
       width: 28%;
       height: 42%;
     }
 
-    .decor-teal {
+    .certificate .decor-teal {
       left: 16%;
       bottom: -10%;
       width: 22%;
       height: 36%;
     }
 
-    .decor-gold {
+    .certificate .decor-gold {
       left: 2%;
       top: 34%;
       width: 8%;
@@ -98,14 +82,14 @@ export function buildCertificateStyles(): string {
       opacity: 0.85;
     }
 
-    .certificate-header,
-    .certificate-body,
-    .certificate-footer {
+    .certificate .certificate-header,
+    .certificate .certificate-body,
+    .certificate .certificate-footer {
       position: relative;
       z-index: 1;
     }
 
-    .certificate-header {
+    .certificate .certificate-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -113,27 +97,27 @@ export function buildCertificateStyles(): string {
       min-height: 72px;
     }
 
-    .partner-brand {
+    .certificate .partner-brand {
       display: flex;
       align-items: center;
       gap: 10px;
       max-width: 34%;
     }
 
-    .partner-icon {
+    .certificate .partner-icon {
       width: 42px;
       height: 42px;
       flex-shrink: 0;
     }
 
-    .partner-text {
+    .certificate .partner-text {
       font-size: clamp(11px, 1.1vw, 16px);
       font-weight: 700;
       line-height: 1.5;
       color: #1f3552;
     }
 
-    .main-brand {
+    .certificate .main-brand {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -141,25 +125,25 @@ export function buildCertificateStyles(): string {
       margin-right: auto;
     }
 
-    .main-brand-logo {
+    .certificate .main-brand-logo {
       width: clamp(48px, 5vw, 72px);
       height: clamp(48px, 5vw, 72px);
       object-fit: contain;
       flex-shrink: 0;
     }
 
-    .main-brand-text {
+    .certificate .main-brand-text {
       text-align: right;
     }
 
-    .main-brand-name {
+    .certificate .main-brand-name {
       font-size: clamp(22px, 2.4vw, 34px);
       font-weight: 800;
       line-height: 1.1;
       color: #1f3552;
     }
 
-    .main-brand-tagline {
+    .certificate .main-brand-tagline {
       margin-top: 4px;
       font-size: clamp(10px, 0.95vw, 14px);
       font-weight: 500;
@@ -167,7 +151,7 @@ export function buildCertificateStyles(): string {
       line-height: 1.5;
     }
 
-    .certificate-body {
+    .certificate .certificate-body {
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -178,18 +162,18 @@ export function buildCertificateStyles(): string {
       gap: clamp(14px, 2.2vw, 28px);
     }
 
-    .award-line {
+    .certificate .award-line {
       font-size: clamp(14px, 1.45vw, 21px);
       font-weight: 600;
       line-height: 1.8;
       color: #1f3552;
     }
 
-    .award-line .date {
+    .certificate .award-line .date {
       font-weight: 700;
     }
 
-    .name-pill {
+    .certificate .name-pill {
       width: min(68%, 560px);
       min-height: clamp(48px, 5.5vw, 72px);
       display: flex;
@@ -205,7 +189,7 @@ export function buildCertificateStyles(): string {
       color: #1f3552;
     }
 
-    .program-line {
+    .certificate .program-line {
       max-width: 92%;
       font-size: clamp(16px, 1.8vw, 28px);
       font-weight: 700;
@@ -213,11 +197,11 @@ export function buildCertificateStyles(): string {
       color: #c9872a;
     }
 
-    .program-line .program-name {
+    .certificate .program-line .program-name {
       color: #008075;
     }
 
-    .competencies {
+    .certificate .competencies {
       max-width: 94%;
       font-size: clamp(11px, 1vw, 16px);
       font-weight: 500;
@@ -225,24 +209,24 @@ export function buildCertificateStyles(): string {
       color: #1f3552;
     }
 
-    .certificate-footer {
+    .certificate .certificate-footer {
       display: flex;
       justify-content: flex-end;
       padding-top: 8px;
     }
 
-    .signature-block {
+    .certificate .signature-block {
       min-width: 180px;
       text-align: center;
     }
 
-    .signature-title {
+    .certificate .signature-title {
       font-size: clamp(12px, 1.05vw, 16px);
       font-weight: 500;
       color: #8a96a3;
     }
 
-    .signature-line {
+    .certificate .signature-line {
       margin-top: 28px;
       border-top: 1.5px solid #cbd5e1;
       width: 100%;
@@ -374,7 +358,14 @@ export function buildCertificatePrintHtml(
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>${buildCertificateStyles()}</style>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @page { size: A4 landscape; margin: 0; }
+    html, body { width: 100%; height: 100%; }
+    body { font-family: "Baloo Bhaijaan 2", Arial, sans-serif; background: #ececec; }
+    .page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    ${buildCertificateStyles()}
+  </style>
 </head>
 <body>
   <div class="page">
