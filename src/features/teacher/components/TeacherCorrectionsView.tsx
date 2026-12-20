@@ -216,7 +216,7 @@ export default function TeacherCorrectionsView({
                     <th className="px-4 py-3.5">النوع</th>
                     <th className="px-4 py-3.5 text-center">النتيجة</th>
                     <th className="px-4 py-3.5 text-center">الحالة</th>
-                    <th className="px-5 py-3.5 text-left">الإجراء</th>
+                    <th className="px-5 py-3.5 text-right">الإجراء</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EEF4F3] text-sm">

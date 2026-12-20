@@ -7,12 +7,14 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   AlertCircle,
+  Check,
   ChevronLeft,
   RotateCcw,
   Search,
   ShieldCheck,
   Timer,
   UsersRound,
+  X,
 } from "lucide-react";
 
 import BookLoader from "@/src/components/BookLoader";
@@ -22,6 +24,7 @@ import {
   getOrganizationTeacherQualification,
   getOrganizationTeacherQualifications,
   getTeacherQualificationsError,
+  reviewOrganizationTeacherQualification,
 } from "@/src/features/organization/api/teacherQualificationsClient";
 import type {
   OrganizationTeacherQualification,
@@ -188,7 +191,19 @@ function ProgressCell({ teacher }: { teacher: OrganizationTeacherQualification }
   );
 }
 
-function QualificationRowView({ row, actions }: { row: QualificationRow; actions: ReactNode }) {
+function QualificationRowView({
+  row,
+  actions,
+  busy,
+  onApprove,
+  onReject,
+}: {
+  row: QualificationRow;
+  actions: ReactNode;
+  busy: boolean;
+  onApprove: () => void;
+  onReject: () => void;
+}) {
   const approval = getQualificationApprovalLabel(row.teacher);
   const approvalIcon = row.teacher.status === "accepted"
     ? { src: "/qualification-approved.svg", width: 18, height: 18 }
@@ -212,7 +227,34 @@ function QualificationRowView({ row, actions }: { row: QualificationRow; actions
         {row.programs === null ? <span className="text-[#687371]">غير متاح في بيانات البرامج</span> : row.programs.length ? row.programs.join("، ") : <span className="text-[#687371]">لا توجد برامج مسندة</span>}
       </td>
       <td className="px-3 py-4"><ProgressCell teacher={row.teacher} /></td>
-      <td className="px-3 py-4 text-center"><QualificationBadge teacher={row.teacher} /></td>
+      <td className="px-3 py-4 text-center">
+        {row.teacher.status === "pending" ? (
+          <div className="inline-flex items-center justify-center gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onApprove}
+              title="قبول التأهيل"
+              aria-label={`قبول تأهيل ${row.teacher.name}`}
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+            >
+              <Check size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onReject}
+              title="رفض التأهيل"
+              aria-label={`رفض تأهيل ${row.teacher.name}`}
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+            >
+              <X size={16} aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <QualificationBadge teacher={row.teacher} />
+        )}
+      </td>
       <td className="max-w-[190px] whitespace-normal px-3 py-4 text-center text-sm leading-6">
         <span className={`inline-flex items-center justify-center gap-1.5 ${approvalClass}`}>
           {approvalIcon ? <Image src={approvalIcon.src} alt="" width={approvalIcon.width} height={approvalIcon.height} aria-hidden /> : null}
@@ -252,6 +294,7 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
   const [uncertainStatusSlug, setUncertainStatusSlug] = useState("");
   const [confirmApprovalTeacher, setConfirmApprovalTeacher] = useState<OrganizationTeacherQualification | null>(null);
   const [uncertainApprovalSlug, setUncertainApprovalSlug] = useState("");
+  const [rejectTeacher, setRejectTeacher] = useState<OrganizationTeacherQualification | null>(null);
   const [busySlug, setBusySlug] = useState("");
   const [loadingTeacherSlug, setLoadingTeacherSlug] = useState("");
   const requestKey = `${filter}:${search}:${page}:${retry}`;
@@ -377,6 +420,23 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
       } catch {
         setUncertainApprovalSlug(target.slug);
       }
+    } finally {
+      setBusySlug("");
+    }
+  }
+
+  async function submitRejectQualification() {
+    if (!rejectTeacher) return;
+    const target = rejectTeacher;
+    setBusySlug(target.slug);
+    try {
+      const response = await reviewOrganizationTeacherQualification(target.slug, "rejected", null);
+      setRejectTeacher(null);
+      toast.success(response.message || "تم رفض تأهيل المعلم.");
+      setRetry((value) => value + 1);
+      router.refresh();
+    } catch (error) {
+      toast.error(getOrganizationTeacherError(error, "تعذر رفض تأهيل المعلم.").message);
     } finally {
       setBusySlug("");
     }
@@ -546,7 +606,7 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
                   <tbody className="divide-y divide-[#e5ebe9]">
                     {currentState.rows.map((row) => {
                       const returnQuery = new URLSearchParams({ returnFilter: filter, returnPage: String(page), ...(search ? { returnSearch: search } : {}) });
-                      return <QualificationRowView key={row.teacher.slug} row={row} actions={<TeacherQualificationActions
+                      return <QualificationRowView key={row.teacher.slug} row={row} busy={busySlug === row.teacher.slug} onApprove={() => setConfirmApprovalTeacher(row.teacher)} onReject={() => setRejectTeacher(row.teacher)} actions={<TeacherQualificationActions
                         qualification={row.teacher}
                         account={row.account}
                         detailsHref={`/organization/teacher-qualifications/${encodeURIComponent(row.teacher.slug)}?${returnQuery.toString()}`}
@@ -571,6 +631,25 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
       {modalTeacher ? <TeacherModal key={modalTeacher.slug} teacher={modalTeacher} courses={courses} coursesLoading={coursesLoading} coursesError={coursesError} onRetryCourses={() => void loadCourses()} onClose={() => setModalTeacher(null)} onSaved={(teacher) => saveTeacher(teacher)} /> : null}
       {confirmStatusTeacher ? <ConfirmStatusModal teacher={confirmStatusTeacher} isActive={confirmStatusTeacher.is_active} busy={busySlug === confirmStatusTeacher.slug} uncertain={uncertainStatusSlug === confirmStatusTeacher.slug} onClose={() => setConfirmStatusTeacher(null)} onConfirm={() => void toggleAccountStatus()} onRefresh={() => void refreshUncertainStatus()} /> : null}
       {confirmApprovalTeacher ? <QualificationApprovalModal teacherName={confirmApprovalTeacher.name} busy={busySlug === confirmApprovalTeacher.slug} uncertain={uncertainApprovalSlug === confirmApprovalTeacher.slug} onRefresh={() => void refreshUncertainApproval()} onClose={() => { setConfirmApprovalTeacher(null); setUncertainApprovalSlug(""); }} onConfirm={() => void approveQualification()} /> : null}
+      {rejectTeacher ? (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4">
+          <section role="alertdialog" aria-modal="true" aria-labelledby="reject-qualification-title" className="w-full max-w-md overflow-hidden rounded-2xl border border-[#d7e1de] bg-white shadow-2xl">
+            <header className="flex items-center justify-between border-b border-[#e5ebe9] px-5 py-4">
+              <h2 id="reject-qualification-title" className="text-base font-bold text-[#181d1c]">تأكيد رفض تأهيل المعلم</h2>
+              <button type="button" disabled={busySlug === rejectTeacher.slug} onClick={() => setRejectTeacher(null)} aria-label="إغلاق" className="rounded-full p-1.5 text-[#53605d] hover:bg-[#f0f5f2]"><X size={18} aria-hidden /></button>
+            </header>
+            <div className="space-y-4 p-5">
+              <p className="text-sm leading-6 text-[#3e4947]">هل أنت متأكد من رفض تأهيل <strong>{rejectTeacher.name}</strong>؟</p>
+              <div className="flex justify-end gap-2">
+                <button type="button" disabled={busySlug === rejectTeacher.slug} onClick={() => setRejectTeacher(null)} className="rounded-xl border border-[#d4dfdc] px-4 py-2 text-sm font-semibold hover:bg-[#f4f8f7]">إلغاء</button>
+                <button type="button" disabled={busySlug === rejectTeacher.slug} onClick={() => void submitRejectQualification()} className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">
+                  {busySlug === rejectTeacher.slug ? "جارٍ الحفظ…" : "تأكيد الرفض"}
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }
