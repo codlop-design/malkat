@@ -289,7 +289,7 @@ export default function TeacherCorrectionsView({
                           ) : null}
                         </td>
 
-                        <td className="px-5 py-4 text-left">
+                        <td className="px-5 py-4 text-right">
                           <Link
                             href={`/teacher/corrections/${item.slug}`}
                             className={cn(

@@ -3,6 +3,7 @@ import type { OrganizationCertificate } from "../types/certificates";
 
 export async function getOrganizationCertificatePreview(
   row: OrganizationCertificate,
+  logoUrl?: string | null,
 ): Promise<CourseCertificate> {
   if (!row.student || !row.course_title || !row.issued_at) {
     throw new Error("بيانات الشهادة غير مكتملة للمعاينة.");
@@ -16,7 +17,7 @@ export async function getOrganizationCertificatePreview(
     grade: row.grade,
     issuedAt: row.issued_at,
     issuedAtHijri: row.issued_at_hijri,
-    logo: "/logo.png",
+    logo: logoUrl || "/logo.png",
   };
 }
 

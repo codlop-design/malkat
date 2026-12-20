@@ -223,7 +223,7 @@ export function buildCertificateStyles(): string {
     .certificate .signature-title {
       font-size: clamp(12px, 1.05vw, 16px);
       font-weight: 500;
-      color: #8a96a3;
+      color: #262b30;
     }
 
     .certificate .signature-line {
