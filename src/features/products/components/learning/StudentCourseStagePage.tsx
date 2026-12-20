@@ -300,7 +300,9 @@ export default function StudentCourseStagePage({
                     returnTo: stageHref + (isTask ? "#stage-tasks" : "#stage-assessment"),
                   });
                   const path = isTask ? "performance-tasks" : "assessments";
-                  const label = exam.isPassed ? "عرض النتيجة" : pending ? "قيد المراجعة"
+                  const label = hideStageProgress
+                    ? isTask ? "عرض المهمة" : "عرض التقويم"
+                    : exam.isPassed ? "عرض النتيجة" : pending ? "قيد المراجعة"
                     : exam.status === "rejected" ? "إعادة المحاولة" : isTask ? "ابدأ المهمة" : "ابدأ التقويم";
                   return (
                     <article key={exam.id} className="flex min-h-28 flex-wrap items-center justify-between gap-4 rounded-xl border border-[#cbd8d4] bg-white p-4">
@@ -437,6 +439,7 @@ function StandaloneStageQuizCard({
   exam: CourseStage["contentExams"][number];
   returnTo: string;
 }) {
+  const preview = useCoursePreview();
   const statusLabel = exam.statusLabel ?? (exam.needsReview ? "قيد المراجعة" : exam.isPassed ? "مكتمل" : exam.isLocked ? "مقفل" : "غير مكتمل");
   const href = `/products/courses/${encodeURIComponent(courseSlug)}/assessments/${stage.id}?${new URLSearchParams({
     kind: "content",
@@ -464,7 +467,7 @@ function StandaloneStageQuizCard({
       {exam.isLocked ? <LockedAction /> : (
         <Link href={href} className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#087c6b] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#00655c]">
           <ClipboardCheck aria-hidden="true" className="size-3.5" />
-          {exam.isPassed ? "مراجعة الاختبار" : exam.needsReview ? "قيد المراجعة" : "ابدأ الاختبار"}
+          {preview ? "عرض الاختبار" : exam.isPassed ? "مراجعة الاختبار" : exam.needsReview ? "قيد المراجعة" : "ابدأ الاختبار"}
         </Link>
       )}
     </li>

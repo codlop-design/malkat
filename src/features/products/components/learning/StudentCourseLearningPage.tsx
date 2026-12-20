@@ -234,7 +234,9 @@ export default function StudentCourseLearningPage({
                     ? "عرض النتيجة"
                     : finalExam?.status === "rejected"
                       ? "شاهد النتيجة"
-                      : "ابدأ التقييم"}
+                      : preview
+                        ? "عرض التقييم"
+                        : "ابدأ التقييم"}
               </Link>
             ) : (
               <span className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 self-start rounded-lg border border-[#d2dfda] bg-white/70 px-3 text-xs font-medium text-[#69726f] sm:self-auto">
