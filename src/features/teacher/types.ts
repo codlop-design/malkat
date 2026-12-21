@@ -158,10 +158,12 @@ export type TeacherReportPendingCorrection = {
 };
 
 export type TeacherReportLateSubmission = {
+  slug?: string | null;
   student_slug: string | null;
   student_name: string | null;
   stage_title: string | null;
   task_title: string | null;
+  submitted_at?: string | null;
   due_at: string | null;
 };
 

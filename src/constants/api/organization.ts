@@ -27,6 +27,7 @@ export const ORGANIZATION_API_ENDPOINTS = {
     `${VERSION}/organization/students/${encodeURIComponent(studentSlug)}/toggle-status`,
   corrections: `${VERSION}/organization/corrections`,
   certificates: `${VERSION}/organization/certificates`,
+  settings: `${VERSION}/organization/settings`,
   correctionBySlug: (correctionSlug: string) =>
     `${VERSION}/organization/corrections/${encodeURIComponent(correctionSlug)}`,
 } as const;
