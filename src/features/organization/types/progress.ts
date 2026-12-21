@@ -213,3 +213,46 @@ export type OrganizationStudentCorrectionsResponse = {
   pagination: OrganizationTeachersPagination;
   timestamp?: string;
 };
+
+export type OrganizationStudentStageExam = {
+  quiz_id: number;
+  type: string;
+  status: string;
+  score: number | null;
+  attempt_slug: string | null;
+};
+
+export type OrganizationStudentStageItem = {
+  stage_id: number | null;
+  stage_number: number;
+  title: string;
+  is_final_stage: boolean;
+  status: string;
+  exams: OrganizationStudentStageExam[];
+};
+
+export type OrganizationStudentStagesCourse = {
+  slug: string;
+  title: string;
+  stages: OrganizationStudentStageItem[];
+};
+
+export type OrganizationStudentStagesSummary = {
+  courses_count: number;
+  total_stages: number;
+  completed_stages: number;
+  total_exams: number;
+  completed_exams: number;
+  pending_review_count: number;
+  progress_percentage: number;
+};
+
+export type OrganizationStudentStagesData = {
+  student: {
+    slug: string;
+    name: string;
+    teacher: { slug: string; name: string } | null;
+  };
+  summary: OrganizationStudentStagesSummary;
+  courses: OrganizationStudentStagesCourse[];
+};

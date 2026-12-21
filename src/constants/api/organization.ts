@@ -23,6 +23,8 @@ export const ORGANIZATION_API_ENDPOINTS = {
   students: `${VERSION}/organization/students`,
   studentBySlug: (studentSlug: string) =>
     `${VERSION}/organization/students/${encodeURIComponent(studentSlug)}`,
+  studentStages: (studentSlug: string) =>
+    `${VERSION}/organization/students/${encodeURIComponent(studentSlug)}/stages`,
   studentToggleStatus: (studentSlug: string) =>
     `${VERSION}/organization/students/${encodeURIComponent(studentSlug)}/toggle-status`,
   corrections: `${VERSION}/organization/corrections`,

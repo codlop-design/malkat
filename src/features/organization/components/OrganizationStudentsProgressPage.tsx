@@ -1,22 +1,34 @@
 "use client";
 
 import {
+  AlertCircle,
   BadgeCheck,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
+  Eye,
   Hourglass,
+  Layers,
+  LockKeyhole,
   RotateCcw,
   Search,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
+import BookLoader from "@/src/components/BookLoader";
+import SearchableSelect from "@/src/components/SearchableSelect";
 import { getOrganizationStudents, getOrganizationStudentError } from "@/src/features/organization/api/organizationStudentsClient";
+import { getOrganizationStudentStages } from "@/src/features/organization/api/progressClient";
 import { getOrganizationTeachers } from "@/src/features/organization/api/teachersClient";
-import type { OrganizationStudentProgress, OrganizationStudentsListResponse } from "@/src/features/organization/types/progress";
+import type {
+  OrganizationStudentProgress,
+  OrganizationStudentStagesData,
+  OrganizationStudentsListResponse,
+} from "@/src/features/organization/types/progress";
 import type { OrganizationTeacher } from "@/src/features/organization/types/teachers";
 
 type StudentLoadState =
@@ -38,8 +50,8 @@ function LoadingTable() {
       <div className="h-11 animate-pulse border-b border-[#bdc9c6] bg-[#f0f5f2]" />
       <div className="space-y-0 divide-y divide-[#e6ecea]">
         {Array.from({ length: 5 }, (_, index) => (
-          <div key={index} className="grid h-[64px] grid-cols-5 items-center gap-4 px-4">
-            {Array.from({ length: 5 }, (_, cell) => <div key={cell} className="h-3 animate-pulse rounded-full bg-[#edf2f0]" />)}
+          <div key={index} className="grid h-[64px] grid-cols-6 items-center gap-4 px-4">
+            {Array.from({ length: 6 }, (_, cell) => <div key={cell} className="h-3 animate-pulse rounded-full bg-[#edf2f0]" />)}
           </div>
         ))}
       </div>
@@ -78,7 +90,68 @@ function SubmissionStatus({ student }: { student: OrganizationStudentProgress })
   return <span className={`inline-flex items-center gap-2 text-sm font-medium ${status.className}`}>{status.icon}{status.label}</span>;
 }
 
-function StudentProgressRow({ student, organizationName }: { student: OrganizationStudentProgress; organizationName: string }) {
+type StagesModalState =
+  | { status: "loading"; student: OrganizationStudentProgress }
+  | { status: "success"; student: OrganizationStudentProgress; data: OrganizationStudentStagesData }
+  | { status: "error"; student: OrganizationStudentProgress; message: string };
+
+function stageStatusBadge(status: string) {
+  switch (status) {
+    case "completed":
+      return { label: "مكتملة", className: "bg-[#d3f7e8] text-[#00513e]" };
+    case "in_progress":
+      return { label: "قيد التقدم", className: "bg-[#d9f3ee] text-[#00655c]" };
+    case "pending":
+      return { label: "قيد المراجعة", className: "bg-[#fff0c7] text-[#8a5b00]" };
+    case "rejected":
+      return { label: "مرفوضة", className: "bg-[#fde4db] text-[#984c35]" };
+    case "locked":
+      return { label: "مغلقة", className: "bg-[#edf1ef] text-[#66716e]" };
+    default:
+      return { label: status, className: "bg-[#edf1ef] text-[#66716e]" };
+  }
+}
+
+function examTypeLabel(type: string) {
+  switch (type) {
+    case "lesson_quiz":
+      return "اختبار درس";
+    case "content_quiz":
+      return "اختبار محتوى";
+    case "stage_exam":
+      return "اختبار مرحلة";
+    case "final_exam":
+      return "الاختبار النهائي";
+    default:
+      return type;
+  }
+}
+
+function examStatusBadge(status: string) {
+  switch (status) {
+    case "passed":
+      return { label: "ناجح", className: "bg-[#d3f7e8] text-[#006b4f]" };
+    case "failed":
+    case "rejected":
+      return { label: "راسب / مرفوض", className: "bg-[#fde8e6] text-[#a23e36]" };
+    case "pending":
+      return { label: "قيد المراجعة", className: "bg-[#ffe8c2] text-[#8f5400]" };
+    case "not_started":
+      return { label: "لم يبدأ", className: "bg-[#edf1ef] text-[#66716e]" };
+    default:
+      return { label: status, className: "bg-[#edf1ef] text-[#66716e]" };
+  }
+}
+
+function StudentProgressRow({
+  student,
+  organizationName,
+  onViewStages,
+}: {
+  student: OrganizationStudentProgress;
+  organizationName: string;
+  onViewStages: (student: OrganizationStudentProgress) => void;
+}) {
   const percentage = Math.max(0, Math.min(100, student.progress_percentage));
   const responsibleTeacher = student.teacher?.name ?? `${organizationName} — متابعة مباشرة`;
 
@@ -100,6 +173,16 @@ function StudentProgressRow({ student, organizationName }: { student: Organizati
         </div>
       </td>
       <td className="px-4 py-4"><SubmissionStatus student={student} /></td>
+      <td className="px-4 py-4 text-left">
+        <button
+          type="button"
+          onClick={() => onViewStages(student)}
+          className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#bdc9c6] bg-[#f0f5f2] px-3 py-1.5 text-xs font-semibold text-[#00655c] transition hover:bg-[#e4efec]"
+        >
+          <Layers size={14} aria-hidden />
+          <span>عرض المراحل</span>
+        </button>
+      </td>
     </tr>
   );
 }
@@ -115,6 +198,8 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
   const [teacherRetry, setTeacherRetry] = useState(0);
   const [students, setStudents] = useState<StudentLoadState>({ key: "", status: "loading" });
   const [teachers, setTeachers] = useState<TeacherLoadState>({ status: "loading" });
+  const [stagesModal, setStagesModal] = useState<StagesModalState | null>(null);
+  const [expandedStages, setExpandedStages] = useState<Record<string, boolean>>({});
   const searchTimer = useRef<number | null>(null);
   const requestKey = JSON.stringify([search, teacherSlug, page, retry]);
 
@@ -194,6 +279,27 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
     updateQuery({ search: undefined, teacher_slug: undefined, page: undefined });
   };
 
+  const openStagesModal = useCallback((student: OrganizationStudentProgress) => {
+    setExpandedStages({});
+    setStagesModal({ status: "loading", student });
+    void getOrganizationStudentStages(student.slug)
+      .then((data) => {
+        setStagesModal((current) =>
+          current?.student.slug === student.slug
+            ? { status: "success", student, data }
+            : current,
+        );
+      })
+      .catch((error: unknown) => {
+        const parsed = getOrganizationStudentError(error, "تعذر تحميل مراحل الطالب.");
+        setStagesModal((current) =>
+          current?.student.slug === student.slug
+            ? { status: "error", student, message: parsed.message }
+            : current,
+        );
+      });
+  }, []);
+
   return (
     <div className="min-w-0">
       <nav aria-label="مسار التصفح" className="mb-5">
@@ -210,7 +316,7 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-[#bdc9c6] bg-white" aria-label="متابعة تقدم الطلاب" aria-busy={currentStudents.status === "loading"}>
+      <section className="rounded-2xl border border-[#bdc9c6] bg-white" aria-label="متابعة تقدم الطلاب" aria-busy={currentStudents.status === "loading"}>
         <div className="grid grid-cols-1 gap-3 border-b border-[#bdc9c6] p-4 sm:grid-cols-2">
           <form onSubmit={submitSearch} className="relative min-w-0">
             <label htmlFor="students-progress-search" className="sr-only">بحث باسم الطالب</label>
@@ -219,12 +325,25 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
           </form>
 
           <div className="relative">
-            <label htmlFor="students-progress-teacher" className="sr-only">فلترة حسب المعلم</label>
-            <select id="students-progress-teacher" value={teacherSlug} disabled={teachers.status !== "success"} onChange={(event) => updateQuery({ teacher_slug: event.target.value || undefined, page: undefined })} className={`${inputClass} appearance-none pl-12`}>
-              <option value="">كل المعلمين</option>
-              {teachers.status === "success" ? teachers.teachers.map((teacher) => <option key={teacher.slug} value={teacher.slug}>{teacher.name}{!teacher.is_active ? " — موقوف" : ""}</option>) : null}
-            </select>
-            <ChevronDown size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#181d1c]" aria-hidden />
+            <SearchableSelect
+              ariaLabel="فلترة حسب المعلم"
+              value={teacherSlug}
+              disabled={teachers.status !== "success"}
+              allLabel="كل المعلمين"
+              searchPlaceholder="ابحث عن معلم..."
+              triggerClassName="h-11 rounded-[9px]"
+              options={
+                teachers.status === "success"
+                  ? teachers.teachers.map((teacher) => ({
+                      value: teacher.slug,
+                      label: `${teacher.name}${!teacher.is_active ? " — موقوف" : ""}`,
+                    }))
+                  : []
+              }
+              onChange={(next) =>
+                updateQuery({ teacher_slug: next || undefined, page: undefined })
+              }
+            />
             {teachers.status === "error" ? <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#a23e36]" role="alert"><span>{teachers.message}</span><button type="button" onClick={() => { setTeachers({ status: "loading" }); setTeacherRetry((value) => value + 1); }} className="font-semibold underline">إعادة المحاولة</button></p> : null}
           </div>
 
@@ -246,10 +365,18 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
                     <th scope="col" className="px-4 py-3 text-right font-semibold">المرحلة الحالية</th>
                     <th scope="col" className="px-4 py-3 text-right font-semibold">نسبة الإنجاز</th>
                     <th scope="col" className="px-4 py-3 text-right font-semibold">حالة آخر تسليم</th>
+                    <th scope="col" className="px-4 py-3 text-left font-semibold">الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {result.data.map((student) => <StudentProgressRow key={student.slug} student={student} organizationName={organizationName} />)}
+                  {result.data.map((student) => (
+                    <StudentProgressRow
+                      key={student.slug}
+                      student={student}
+                      organizationName={organizationName}
+                      onViewStages={openStagesModal}
+                    />
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -271,6 +398,206 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
           </div>
         )}
       </section>
+
+      {stagesModal ? (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-3 sm:p-5"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setStagesModal(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="student-stages-modal-title"
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#d7e1de] bg-white shadow-2xl"
+          >
+            <header className="flex items-center justify-between gap-3 border-b border-[#e5ebe9] px-5 py-4">
+              <div className="min-w-0">
+                <h2 id="student-stages-modal-title" className="truncate text-lg font-bold text-[#181d1c]">
+                  مراحل واختبارات {stagesModal.student.name}
+                </h2>
+                <p className="mt-0.5 truncate text-xs text-[#687371]">
+                  {stagesModal.status === "success" && stagesModal.data.student.teacher?.name
+                    ? `المعلم: ${stagesModal.data.student.teacher.name}`
+                    : stagesModal.student.teacher?.name
+                      ? `المعلم: ${stagesModal.student.teacher.name}`
+                      : organizationName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStagesModal(null)}
+                aria-label="إغلاق"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#53605d] hover:bg-[#f0f5f2]"
+              >
+                <X size={18} aria-hidden />
+              </button>
+            </header>
+
+            <div className="min-h-0 flex-1 overflow-y-auto bg-[#f7faf9] p-4 sm:p-6">
+              {stagesModal.status === "loading" ? (
+                <div className="flex min-h-60 items-center justify-center">
+                  <BookLoader label="جارٍ تحميل مراحل الطالب" />
+                </div>
+              ) : stagesModal.status === "error" ? (
+                <div role="alert" className="flex min-h-60 flex-col items-center justify-center gap-3 text-center">
+                  <AlertCircle className="size-9 text-[#a23e36]" aria-hidden />
+                  <p className="max-w-md text-sm text-[#8b3830]">{stagesModal.message}</p>
+                  <button
+                    type="button"
+                    onClick={() => openStagesModal(stagesModal.student)}
+                    className="rounded-lg border border-[#bdc9c6] bg-white px-4 py-2 text-xs font-semibold text-[#00655c]"
+                  >
+                    إعادة المحاولة
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
+                      <p className="text-xs text-[#687371]">نسبة الإنجاز</p>
+                      <p className="mt-1 text-lg font-bold text-[#00655c]">
+                        {stagesModal.data.summary.progress_percentage}%
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
+                      <p className="text-xs text-[#687371]">المراحل المكتملة</p>
+                      <p className="mt-1 text-lg font-bold text-[#181d1c]">
+                        {(() => {
+                          const regularStages = stagesModal.data.courses
+                            .flatMap((c) => c.stages)
+                            .filter((s) => !s.is_final_stage);
+                          const completed = regularStages.filter(
+                            (s) => s.status === "completed",
+                          ).length;
+                          return `${completed} / ${regularStages.length}`;
+                        })()}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
+                      <p className="text-xs text-[#687371]">الاختبارات المكتملة</p>
+                      <p className="mt-1 text-lg font-bold text-[#181d1c]">
+                        {stagesModal.data.summary.completed_exams} / {stagesModal.data.summary.total_exams}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
+                      <p className="text-xs text-[#687371]">بانتظار المراجعة</p>
+                      <p className="mt-1 text-lg font-bold text-[#8f5400]">
+                        {stagesModal.data.summary.pending_review_count}
+                      </p>
+                    </div>
+                  </div>
+
+                  {stagesModal.data.courses.length === 0 ? (
+                    <div className="rounded-xl border border-[#dce6e2] bg-white p-8 text-center text-sm text-[#687371]">
+                      لا توجد برامج مسجلة لهذا الطالب.
+                    </div>
+                  ) : (
+                    stagesModal.data.courses.map((course) => (
+                      <div key={course.slug} className="space-y-3 rounded-2xl border border-[#d7e1de] bg-white p-4 sm:p-5">
+                        <h3 className="text-base font-bold text-[#181d1c]">{course.title}</h3>
+                        <div className="space-y-3">
+                          {course.stages.map((stage) => {
+                            const stageKey = `${course.slug}-${stage.stage_number}-${stage.stage_id ?? "final"}`;
+                            const isStageOpen = Boolean(expandedStages[stageKey]);
+                            const stageBadge = stageStatusBadge(stage.status);
+                            return (
+                              <div
+                                key={stageKey}
+                                className="overflow-hidden rounded-xl border border-[#e3ebe8] bg-[#fafcfb]"
+                              >
+                                <button
+                                  type="button"
+                                  aria-expanded={isStageOpen}
+                                  onClick={() =>
+                                    setExpandedStages((prev) => ({
+                                      ...prev,
+                                      [stageKey]: !prev[stageKey],
+                                    }))
+                                  }
+                                  className="flex w-full flex-wrap items-center justify-between gap-2 p-3.5 text-right transition hover:bg-[#f0f5f2]"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    {stage.status === "locked" ? (
+                                      <LockKeyhole size={15} className="text-[#66716e]" aria-hidden />
+                                    ) : null}
+                                    <span className="text-sm font-bold text-[#181d1c]">
+                                      {stage.is_final_stage ? stage.title : `${stage.stage_number}. ${stage.title}`}
+                                    </span>
+                                    <span className="text-xs font-normal text-[#687371]">
+                                      ({stage.exams.length} {stage.exams.length === 1 ? "اختبار" : "اختبارات"})
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${stageBadge.className}`}>
+                                      {stageBadge.label}
+                                    </span>
+                                    <ChevronDown
+                                      size={16}
+                                      aria-hidden
+                                      className={`text-[#53605d] transition-transform duration-200 ${
+                                        isStageOpen ? "rotate-180" : ""
+                                      }`}
+                                    />
+                                  </div>
+                                </button>
+
+                                {isStageOpen ? (
+                                  <div className="space-y-2 border-t border-[#e8efec] bg-white p-3">
+                                    {stage.exams.length === 0 ? (
+                                      <p className="py-1 text-center text-xs text-[#687371]">
+                                        لا توجد اختبارات في هذه المرحلة.
+                                      </p>
+                                    ) : (
+                                      stage.exams.map((exam) => {
+                                        const eBadge = examStatusBadge(exam.status);
+                                        return (
+                                          <div
+                                            key={`${exam.type}-${exam.quiz_id}`}
+                                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e8efec] bg-[#fafcfb] px-3 py-2 text-xs"
+                                          >
+                                            <div className="flex flex-wrap items-center gap-2">
+                                              <span className="font-semibold text-[#181d1c]">
+                                                {examTypeLabel(exam.type)}
+                                              </span>
+                                              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${eBadge.className}`}>
+                                                {eBadge.label}
+                                              </span>
+                                              {exam.score !== null ? (
+                                                <span className="font-bold text-[#00655c]">
+                                                  الدرجة: {exam.score}%
+                                                </span>
+                                              ) : null}
+                                            </div>
+                                            {exam.attempt_slug ? (
+                                              <Link
+                                                href={`/organization/corrections/${encodeURIComponent(exam.attempt_slug)}`}
+                                                className="inline-flex items-center gap-1 rounded-lg border border-[#bdc9c6] bg-[#f0f5f2] px-2.5 py-1 text-[11px] font-semibold text-[#00655c] hover:bg-[#e4efec]"
+                                              >
+                                                <Eye size={12} aria-hidden />
+                                                <span>عرض التسليم</span>
+                                              </Link>
+                                            ) : null}
+                                          </div>
+                                        );
+                                      })
+                                    )}
+                                  </div>
+                                ) : null}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }
