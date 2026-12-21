@@ -453,9 +453,12 @@ export default function TeacherReportsView({
             <div className="flex flex-col gap-2.5">
               {data.late_submissions.map((item, idx) => {
                 const dueLabel = formatTeacherDateTime(item.due_at);
+                const submittedLabel = formatTeacherDateTime(
+                  item.submitted_at ?? null,
+                );
                 return (
                   <div
-                    key={`${item.student_slug ?? idx}-${item.task_title ?? idx}`}
+                    key={`${item.slug ?? item.student_slug ?? idx}-${item.task_title ?? idx}`}
                     className="flex items-center justify-between gap-3 rounded-2xl border border-rose-100 bg-rose-50/40 px-4 py-3"
                   >
                     <div className="min-w-0">
@@ -466,21 +469,35 @@ export default function TeacherReportsView({
                         {item.student_name ?? "طالب"}
                         {item.stage_title ? ` • ${item.stage_title}` : ""}
                       </p>
-                      {dueLabel ? (
+                      {dueLabel || submittedLabel ? (
                         <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700">
                           <Clock className="size-3" aria-hidden />
-                          <span>الموعد: {dueLabel}</span>
+                          <span>
+                            {dueLabel
+                              ? `الموعد: ${dueLabel}`
+                              : `تاريخ التسليم: ${submittedLabel}`}
+                          </span>
                         </p>
                       ) : null}
                     </div>
-                    {item.student_slug ? (
-                      <Link
-                        href={`/teacher/students/${item.student_slug}`}
-                        className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-primary ring-1 ring-[#D5E3E0] hover:border-primary"
-                      >
-                        الطالب
-                      </Link>
-                    ) : null}
+                    <div className="flex shrink-0 items-center gap-2">
+                      {item.slug ? (
+                        <Link
+                          href={`/teacher/corrections/${item.slug}`}
+                          className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-white hover:bg-primary/90"
+                        >
+                          مراجعة
+                        </Link>
+                      ) : null}
+                      {item.student_slug ? (
+                        <Link
+                          href={`/teacher/students/${item.student_slug}`}
+                          className="rounded-full bg-white px-3 py-1 text-xs font-bold text-primary ring-1 ring-[#D5E3E0] hover:border-primary"
+                        >
+                          الطالب
+                        </Link>
+                      ) : null}
+                    </div>
                   </div>
                 );
               })}

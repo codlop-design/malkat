@@ -1,15 +1,21 @@
 "use client";
 
-import { AlertCircle, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Eye, LockKeyhole } from "lucide-react";
+import { AlertCircle, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Eye, LockKeyhole, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import BookLoader from "@/src/components/BookLoader";
 import SearchableSelect from "@/src/components/SearchableSelect";
 import { getOrganizationCourses, getOrganizationTeachers } from "@/src/features/organization/api/teachersClient";
 import { getOrganizationStudents } from "@/src/features/organization/api/organizationStudentsClient";
 import { getOrganizationCorrectionError, getOrganizationCorrections } from "@/src/features/organization/api/progressClient";
+import {
+  getOrganizationSettings,
+  getOrganizationSettingsError,
+  updateOrganizationSettings,
+} from "@/src/features/organization/api/settingsClient";
 import type { OrganizationCourse, OrganizationTeacher } from "@/src/features/organization/types/teachers";
 import type { OrganizationStudentProgress, OrganizationStudentCorrectionsResponse } from "@/src/features/organization/types/progress";
 import { formatTeacherDateTime } from "@/src/features/teacher/components/correctionLabels";
@@ -72,6 +78,11 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
   const [studentLookups, setStudentLookups] = useState<StudentLookupsState>({ key: "", status: "loading" });
   const [lookups, setLookups] = useState<LookupsState>({ status: "loading" });
   const [retry, setRetry] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsLoading, setSettingsLoading] = useState(false);
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [hoursInput, setHoursInput] = useState("48");
+  const [settingsError, setSettingsError] = useState("");
   const listKey = `${filters.teacher_slug}|${filters.student_slug}|${filters.course_slug}|${filters.status}|${filters.page}|${retry}`;
   const lookupKey = String(retry);
   const studentLookupKey = `${filters.teacher_slug}|${retry}`;
@@ -137,6 +148,47 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
   }, [pathname, queryString, router]);
 
   const clearFilters = () => router.replace(pathname, { scroll: false });
+
+  async function openLateSettingsModal() {
+    setSettingsOpen(true);
+    setSettingsLoading(true);
+    setSettingsError("");
+    try {
+      const settings = await getOrganizationSettings();
+      setHoursInput(String(settings.late_submission_hours));
+    } catch (error) {
+      setSettingsError(
+        getOrganizationSettingsError(error, "تعذر تحميل إعدادات الجهة."),
+      );
+    } finally {
+      setSettingsLoading(false);
+    }
+  }
+
+  async function saveLateSettings(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (settingsSaving || settingsLoading) return;
+    const parsed = Number(hoursInput.trim());
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 720) {
+      setSettingsError("يرجى إدخال عدد ساعات صحيح بين 1 و 720.");
+      return;
+    }
+
+    setSettingsSaving(true);
+    setSettingsError("");
+    try {
+      const res = await updateOrganizationSettings(parsed);
+      setHoursInput(String(res.data.late_submission_hours));
+      toast.success(res.message);
+      setSettingsOpen(false);
+    } catch (error) {
+      setSettingsError(
+        getOrganizationSettingsError(error, "تعذر تحديث إعدادات الجهة."),
+      );
+    } finally {
+      setSettingsSaving(false);
+    }
+  }
   const currentList: LoadState = "key" in list && list.key === listKey ? list : { status: "loading" };
   const currentLookups: LookupsState = "key" in lookups && lookups.key === lookupKey ? lookups : { status: "loading" };
   const currentStudents: StudentLookupsState = studentLookups.key === studentLookupKey ? studentLookups : { key: studentLookupKey, status: "loading" };
@@ -150,7 +202,17 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
           <h1 id="organization-corrections-title" className="text-2xl font-bold leading-tight text-white sm:text-3xl">التسليمات</h1>
           <p className="text-sm text-white/85">تظهر التسليمات المنتظرة للمراجعة أولًا.</p>
         </div>
-        {pendingCount === null ? <span className="h-8 w-36 animate-pulse rounded-full bg-white/20" aria-label="جارٍ تحميل عدد التسليمات" /> : pendingCount === "error" ? <span className="rounded-full bg-white/15 px-4 py-1.5 text-sm text-white/90">تعذر تحميل عدد التسليمات</span> : <span className="rounded-full bg-white px-4 py-1.5 text-sm font-bold text-[#0F4C46]">{pendingCount} بانتظار التصحيح</span>}
+        <div className="flex flex-wrap items-center gap-3">
+          {pendingCount === null ? <span className="h-8 w-36 animate-pulse rounded-full bg-white/20" aria-label="جارٍ تحميل عدد التسليمات" /> : pendingCount === "error" ? <span className="rounded-full bg-white/15 px-4 py-1.5 text-sm text-white/90">تعذر تحميل عدد التسليمات</span> : <span className="rounded-full bg-white px-4 py-1.5 text-sm font-bold text-[#0F4C46]">{pendingCount} بانتظار التصحيح</span>}
+          <button
+            type="button"
+            onClick={() => void openLateSettingsModal()}
+            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-2 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/25"
+          >
+            <Clock className="size-4" aria-hidden />
+            <span>إعداد مدة التأخير</span>
+          </button>
+        </div>
       </header>
 
       <section className="overflow-hidden rounded-2xl border border-[#bdc9c6] bg-white" aria-label="قائمة تسليمات الطلاب" aria-busy={list.status === "loading"}>
@@ -261,6 +323,108 @@ export default function OrganizationCorrectionsPage({ organizationName }: { orga
           </>
         )}
       </section>
+
+      {settingsOpen ? (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !settingsSaving) {
+              setSettingsOpen(false);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="late-submission-settings-title"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[#d7e1de] bg-white shadow-2xl"
+          >
+            <header className="flex items-center justify-between border-b border-[#e5ebe9] px-5 py-4">
+              <div className="flex items-center gap-2">
+                <Clock className="size-5 text-[#00655c]" aria-hidden />
+                <h2
+                  id="late-submission-settings-title"
+                  className="text-base font-bold text-[#181d1c]"
+                >
+                  إعداد أقصى مدة للتسليم المتأخر
+                </h2>
+              </div>
+              <button
+                type="button"
+                disabled={settingsSaving}
+                onClick={() => setSettingsOpen(false)}
+                aria-label="إغلاق"
+                className="rounded-full p-1.5 text-[#53605d] hover:bg-[#f0f5f2] disabled:opacity-50"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </header>
+
+            <form onSubmit={(event) => void saveLateSettings(event)} className="space-y-4 p-5">
+              {settingsLoading ? (
+                <div className="flex min-h-28 items-center justify-center">
+                  <BookLoader label="جارٍ تحميل الإعدادات" />
+                </div>
+              ) : (
+                <>
+                  <p className="text-xs leading-6 text-[#53625d]">
+                    يتم احتساب التسليمات المتأخرة عند المعلمين بناءً على هذه المدة (بالساعات).
+                  </p>
+
+                  {settingsError ? (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+                    >
+                      {settingsError}
+                    </div>
+                  ) : null}
+
+                  <label className="block text-sm font-semibold text-[#181d1c]">
+                    أقصى مدة (بالساعات) <span className="text-rose-600">*</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={720}
+                      step={1}
+                      dir="ltr"
+                      value={hoursInput}
+                      disabled={settingsSaving}
+                      onChange={(event) => {
+                        setHoursInput(event.target.value);
+                        if (settingsError) setSettingsError("");
+                      }}
+                      className={`${inputClass} mt-2 text-left`}
+                      placeholder="48"
+                    />
+                    <span className="mt-1.5 block text-xs font-normal text-[#687371]">
+                      القيمة المسموحة: من 1 إلى 720 ساعة.
+                    </span>
+                  </label>
+                </>
+              )}
+
+              <footer className="flex justify-end gap-2 border-t border-[#e5ebe9] pt-4">
+                <button
+                  type="button"
+                  disabled={settingsSaving}
+                  onClick={() => setSettingsOpen(false)}
+                  className="rounded-xl border border-[#d4dfdc] px-4 py-2 text-sm font-semibold hover:bg-[#f4f8f7] disabled:opacity-50"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="submit"
+                  disabled={settingsLoading || settingsSaving}
+                  className="inline-flex min-w-28 items-center justify-center gap-2 rounded-xl bg-[#00655c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#00574f] disabled:opacity-60"
+                >
+                  {settingsSaving ? "جارٍ الحفظ…" : "حفظ الإعداد"}
+                </button>
+              </footer>
+            </form>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }
