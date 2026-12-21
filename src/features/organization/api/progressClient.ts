@@ -7,6 +7,7 @@ import type {
   OrganizationStudentCorrection,
   OrganizationStudentCorrectionsResponse,
   OrganizationStudentProgressResponse,
+  OrganizationStudentStagesData,
   OrganizationTeacherStudentsProgressResponse,
 } from "../types/progress";
 
@@ -104,6 +105,21 @@ export async function getOrganizationStudentProgress(
     { signal },
   );
   return response.data;
+}
+
+export async function getOrganizationStudentStages(
+  studentSlug: string,
+  signal?: AbortSignal,
+): Promise<OrganizationStudentStagesData> {
+  const response = await apiClient.get<{
+    success: boolean;
+    message: string;
+    data: OrganizationStudentStagesData;
+  }>(ORGANIZATION_API_ENDPOINTS.studentStages(studentSlug), { signal });
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.message || "تعذر تحميل مراحل الطالب.");
+  }
+  return response.data.data;
 }
 
 export async function getOrganizationStudentCorrections(
