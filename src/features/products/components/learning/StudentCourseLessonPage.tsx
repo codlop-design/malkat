@@ -29,10 +29,17 @@ import { getCourseLessonDescriptionClient } from "@/src/features/products/api/ge
 import type { StudentCourseLearningData } from "@/src/features/products/api/getStudentCourseLearningData";
 import type { CourseLesson, CourseStage } from "@/src/features/products/data/courseStages";
 import CourseLessonTextContent from "@/src/features/products/components/detail/CourseLessonTextContent";
+import {
+  completeFoundationLessonClient,
+  getFoundationLessonDescriptionClient,
+} from "@/src/features/teacher/api/foundationClient";
+
+type LessonPageMode = "student" | "teacherFoundation";
 
 type Props = StudentCourseLearningData & {
   stageId: number;
   lessonId: number;
+  mode?: LessonPageMode;
 };
 
 const waveformBars = [
@@ -62,7 +69,16 @@ function lessonTypeName(type: string, label: string) {
   return "ملف PDF";
 }
 
-function lessonHref(preview: ReturnType<typeof useCoursePreview>, slug: string, stage: CourseStage, lesson: CourseLesson) {
+function lessonHref(
+  preview: ReturnType<typeof useCoursePreview>,
+  slug: string,
+  stage: CourseStage,
+  lesson: CourseLesson,
+  mode: LessonPageMode = "student",
+) {
+  if (mode === "teacherFoundation") {
+    return `/teacher/foundation/courses/${encodeURIComponent(slug)}/lessons/${lesson.id}`;
+  }
   return `/${preview ?? "student"}/courses/${encodeURIComponent(slug)}/stages/${stage.id}/lessons/${lesson.id}`;
 }
 
@@ -71,6 +87,7 @@ export default function StudentCourseLessonPage({
   stages,
   stageId,
   lessonId,
+  mode = "student",
 }: Props) {
   const preview = useCoursePreview();
   const stage = stages.find((item) => item.id === stageId)!;
@@ -78,7 +95,13 @@ export default function StudentCourseLessonPage({
   const currentIndex = stage.lessons.findIndex((item) => item.id === lessonId);
   const previousLesson = currentIndex > 0 ? stage.lessons[currentIndex - 1] : null;
   const nextLesson = stage.lessons[currentIndex + 1] ?? null;
-  const stageHref = `/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}/stages/${stage.id}`;
+  const isTeacherFoundation = mode === "teacherFoundation";
+  const courseHref = isTeacherFoundation
+    ? `/teacher/foundation/courses/${encodeURIComponent(course.slug)}`
+    : `/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}`;
+  const stageHref = isTeacherFoundation
+    ? courseHref
+    : `${courseHref}/stages/${stage.id}`;
   const currentLessonCompleted = lesson.isCompleted || (lesson.hasQuiz && lesson.isPassed);
   const [isCompleted, setIsCompleted] = useState(currentLessonCompleted);
   const [isCompleting, setIsCompleting] = useState(false);
@@ -95,7 +118,11 @@ export default function StudentCourseLessonPage({
     let cancelled = false;
     setDescriptionState({ lessonId, description: null, loading: true });
 
-    void getCourseLessonDescriptionClient(course.slug, lessonId).then((data) => {
+    const loader = isTeacherFoundation
+      ? getFoundationLessonDescriptionClient(course.slug, lessonId)
+      : getCourseLessonDescriptionClient(course.slug, lessonId);
+
+    void loader.then((data) => {
       if (cancelled) return;
       setDescriptionState({
         lessonId,
@@ -107,7 +134,7 @@ export default function StudentCourseLessonPage({
     return () => {
       cancelled = true;
     };
-  }, [course.slug, lesson.id, lesson.isLocked, lesson.type, lessonId]);
+  }, [course.slug, isTeacherFoundation, lesson.id, lesson.isLocked, lesson.type, lessonId]);
 
   const description =
     descriptionState.lessonId === lessonId ? descriptionState.description : null;
@@ -119,7 +146,9 @@ export default function StudentCourseLessonPage({
 
     setIsCompleting(true);
     setCompletionError("");
-    const success = await completeStudentCourseLessonClient(course.slug, lesson.id);
+    const success = isTeacherFoundation
+      ? (await completeFoundationLessonClient(course.slug, lesson.id)).success
+      : await completeStudentCourseLessonClient(course.slug, lesson.id);
     setIsCompleting(false);
 
     if (success) {
@@ -136,9 +165,20 @@ export default function StudentCourseLessonPage({
           aria-label="مسار التنقل"
           className="mb-4 flex flex-wrap items-center gap-2 text-[11px] text-[#69726f] sm:text-xs"
         >
-          <Link href={preview === "teacher" ? "/teacher" : "/profile?tab=programs"} className="hover:text-[#00655c]">برامجي</Link>
+          <Link
+            href={
+              isTeacherFoundation
+                ? "/teacher/qualification?step=2"
+                : preview === "teacher"
+                  ? "/teacher"
+                  : "/profile?tab=programs"
+            }
+            className="hover:text-[#00655c]"
+          >
+            {isTeacherFoundation ? "مسار التأسيس" : "برامجي"}
+          </Link>
           <span aria-hidden="true">‹</span>
-          <Link href={`/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}`} className="max-w-[28vw] truncate hover:text-[#00655c]">
+          <Link href={courseHref} className="max-w-[28vw] truncate hover:text-[#00655c]">
             {course.title}
           </Link>
           <span aria-hidden="true">‹</span>
@@ -178,8 +218,8 @@ export default function StudentCourseLessonPage({
             ) : null}
 
             <LessonPagination
-              previousHref={previousLesson ? lessonHref(preview, course.slug, stage, previousLesson) : null}
-              nextHref={nextLesson ? lessonHref(preview, course.slug, stage, nextLesson) : null}
+              previousHref={previousLesson ? lessonHref(preview, course.slug, stage, previousLesson, mode) : null}
+              nextHref={nextLesson ? lessonHref(preview, course.slug, stage, nextLesson, mode) : null}
             />
           </main>
 
@@ -189,6 +229,7 @@ export default function StudentCourseLessonPage({
             activeLessonId={lesson.id}
             courseSlug={course.slug}
             isCurrentCompleted={isCompleted}
+            mode={mode}
           />
         </div>
       </div>
@@ -202,12 +243,14 @@ function LessonSidebar({
   activeLessonId,
   courseSlug,
   isCurrentCompleted,
+  mode = "student",
 }: {
   stage: CourseStage;
   lessons: CourseLesson[];
   activeLessonId: number;
   courseSlug: string;
   isCurrentCompleted: boolean;
+  mode?: LessonPageMode;
 }) {
   const preview = useCoursePreview();
   const completedCount = lessons.filter(
@@ -230,7 +273,7 @@ function LessonSidebar({
           return (
             <li key={item.id}>
               <Link
-                href={lessonHref(preview, courseSlug, stage, item)}
+                href={lessonHref(preview, courseSlug, stage, item, mode)}
                 aria-current={active ? "step" : undefined}
                 className={`grid min-h-[64px] grid-cols-[20px_minmax(0,1fr)_20px] items-center gap-2 rounded-xl border px-2.5 py-2 transition-colors ${
                   active

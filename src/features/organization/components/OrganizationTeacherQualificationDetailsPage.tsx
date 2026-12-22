@@ -1,17 +1,20 @@
 "use client";
 
 import axios from "axios";
-import { ArrowRight, Check, CircleAlert, Download, FileText, RotateCcw, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, CircleAlert, ClipboardCheck, Download, FileText, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { getOrganizationTeacherFoundationProgress } from "@/src/features/organization/api/teacherFoundationClient";
 import { approveOrganizationTeacherQualification, getOrganizationTeacherQualification, getOrganizationTeacherQualificationFile, reviewOrganizationTeacherQualificationStep } from "@/src/features/organization/api/teacherQualificationsClient";
 import { getOrganizationCourses, getOrganizationTeacher, getOrganizationTeacherError, toggleOrganizationTeacherStatus } from "@/src/features/organization/api/teachersClient";
+import type { OrganizationTeacherFoundationProgress } from "@/src/features/organization/types/teacherFoundation";
 import type { OrganizationCourse, OrganizationTeacher } from "@/src/features/organization/types/teachers";
 import type { OrganizationTeacherQualification } from "@/src/features/organization/types/teacherQualifications";
 import { getQualificationApprovalLabel, getQualificationStepLabel } from "../utils/teacherQualification";
 import OrganizationStatCard from "./OrganizationStatCard";
+import OrganizationTeacherFoundationStagesModal from "./OrganizationTeacherFoundationStagesModal";
 import { ConfirmStatusModal, TeacherModal } from "./OrganizationTeachersPage";
 import QualificationApprovalModal from "./QualificationApprovalModal";
 import QualificationStepReviewModal from "./QualificationStepReviewModal";
@@ -19,7 +22,7 @@ import TeacherQualificationActions from "./TeacherQualificationActions";
 
 type LoadState =
   | { key: string; status: "loading" }
-  | { key: string; status: "success"; qualification: OrganizationTeacherQualification; account: OrganizationTeacher }
+  | { key: string; status: "success"; qualification: OrganizationTeacherQualification; account: OrganizationTeacher; foundation: OrganizationTeacherFoundationProgress | null }
   | { key: string; status: "error"; message: string; kind: "unauthorized" | "forbidden" | "not-found" | "error" };
 
 function formatDate(value: string | null | undefined) {
@@ -70,6 +73,9 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
   const [errorBanner, setErrorBanner] = useState("");
   const [loadingFileSlug, setLoadingFileSlug] = useState("");
   const [filePreview, setFilePreview] = useState<{ url: string; mimeType: string; title: string } | null>(null);
+  const [qualificationOpen, setQualificationOpen] = useState(false);
+  const [foundationOpen, setFoundationOpen] = useState(false);
+  const [stagesModalOpen, setStagesModalOpen] = useState(false);
   const requestKey = `${teacherSlug}:${retry}`;
 
   useEffect(() => {
@@ -77,8 +83,9 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
     void Promise.all([
       getOrganizationTeacherQualification(teacherSlug, controller.signal),
       getOrganizationTeacher(teacherSlug),
-    ]).then(([qualification, account]) => {
-      if (!controller.signal.aborted) setState({ key: requestKey, status: "success", qualification: qualification.data, account });
+      getOrganizationTeacherFoundationProgress(teacherSlug, controller.signal).catch(() => null),
+    ]).then(([qualification, account, foundation]) => {
+      if (!controller.signal.aborted) setState({ key: requestKey, status: "success", qualification: qualification.data, account, foundation });
     }).catch((error: unknown) => {
       if (!controller.signal.aborted) setState({ ...errorState(error), key: requestKey });
     });
@@ -238,7 +245,7 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
     try {
       const response = await reviewOrganizationTeacherQualificationStep(teacherSlug, reviewStep.slug, status, rejectionReason);
       const latest = await getOrganizationTeacherQualification(teacherSlug);
-      setState({ key: requestKey, status: "success", qualification: latest.data, account: current.account });
+      setState({ key: requestKey, status: "success", qualification: latest.data, account: current.account, foundation: current.foundation });
       setReviewStep(null);
       toast.success(response.message || "تم تحديث حالة خطوة التأهيل.");
     } catch (error) {
@@ -246,7 +253,7 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
       // refresh failed. Re-read the server state before offering a retry.
       try {
         const latest = await getOrganizationTeacherQualification(teacherSlug);
-        setState({ key: requestKey, status: "success", qualification: latest.data, account: current.account });
+        setState({ key: requestKey, status: "success", qualification: latest.data, account: current.account, foundation: current.foundation });
         const reviewedStep = latest.data.steps.find((step) => step.slug === reviewStep.slug);
         if (reviewedStep?.status === status && (status !== "rejected" || reviewedStep.rejection_reason === rejectionReason)) {
           setReviewStep(null);
@@ -288,7 +295,7 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
   if (current.status === "loading") return <div className="min-w-0" aria-busy="true"><div className="h-36 animate-pulse rounded-xl border border-[#d7e1de] bg-white" /><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{[0, 1, 2].map((item) => <div key={item} className="h-24 animate-pulse rounded-xl border border-[#d7e1de] bg-white" />)}</div><div className="mt-5 h-72 animate-pulse rounded-xl border border-[#d7e1de] bg-white" /></div>;
   if (current.status === "error") return <div className="min-w-0"><nav className="flex flex-wrap items-center gap-2 text-sm text-[#687371]"><Link href="/organization/dashboard">لوحة الجهة</Link><span aria-hidden>/</span><Link href={listHref}>متابعة تأهيل المعلمين</Link></nav><section className="mt-5 rounded-xl border border-[#d7e1de] bg-white p-8 text-center" role="alert"><CircleAlert className="mx-auto size-9 text-[#a23e36]" aria-hidden /><h1 className="mt-3 text-xl font-bold">{current.kind === "forbidden" ? "لا تملك صلاحية عرض التأهيل" : current.kind === "not-found" ? "لم يتم العثور على التأهيل" : "تعذر تحميل تفاصيل التأهيل"}</h1><p className="mt-2 text-sm text-[#687371]">{current.message}</p>{current.kind === "error" || current.kind === "unauthorized" ? <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-5 rounded-lg bg-[#00655c] px-5 py-2.5 text-sm font-semibold text-white">إعادة المحاولة</button> : null}</section></div>;
 
-  const { qualification, account } = current;
+  const { qualification, account, foundation } = current;
   const approvalLabel = getQualificationApprovalLabel(qualification);
   const progressAvailable = Number.isFinite(qualification.progress_percentage) && qualification.progress_percentage >= 0 && qualification.progress_percentage <= 100;
   const detailHref = `/organization/teacher-qualifications/${encodeURIComponent(teacherSlug)}`;
@@ -315,15 +322,141 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
       </section>
 
       <section className="mt-5 overflow-hidden rounded-xl border border-[#d7e1de] bg-white">
-        <header className="flex flex-col justify-between gap-1 border-b border-[#e5ebe9] p-5 sm:flex-row sm:items-end"><div><h2 className="text-lg font-bold text-[#181d1c]">مسار التأهيل</h2><p className="mt-1 text-sm text-[#687371]">العناصر وحالاتها كما أعادها الخادم.</p></div><span className="text-sm text-[#687371]">{qualification.completed_steps} / {qualification.total_steps} مكتمل</span></header>
-        {qualification.steps.length ? <ol className="divide-y divide-[#e5ebe9]">{qualification.steps.map((step, index) => {
-          const presentation = stepPresentation(step.status);
-          const isSubmitted = step.is_completed || Boolean(step.submitted_at);
-          return <li key={step.slug} className="flex gap-4 p-5"><div className="flex shrink-0 flex-col items-center"><span className={`flex size-8 items-center justify-center rounded-full ${presentation.className}`}>{presentation.icon}</span>{index < qualification.steps.length - 1 ? <span className="mt-2 min-h-5 w-px flex-1 bg-[#dfe8e4]" /> : null}</div><article className="min-w-0 flex-1"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div className="min-w-0"><h3 className="break-words font-semibold text-[#181d1c]">{step.title}</h3></div><span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${presentation.className}`}>{step.status_label || (step.is_completed ? "الحالة غير متاحة" : "غير مكتمل")}</span></div>{step.value ? <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-[#f7faf8] p-3 text-sm leading-6 text-[#3e4947]">{step.value}</p> : null}{step.rejection_reason ? <p className="mt-3 rounded-lg border border-[#f0d6d1] bg-[#fff7f5] p-3 text-sm leading-6 text-[#8b3830]">ملاحظة المراجعة: {step.rejection_reason}</p> : null}<div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#687371]">{step.submitted_at ? <span>تاريخ التسليم: {formatDate(step.submitted_at)}</span> : null}{step.file_url ? <button type="button" disabled={loadingFileSlug === step.slug} onClick={() => void openQualificationFile(step.slug, step.title)} className="inline-flex items-center gap-1 rounded-lg border border-[#d7e1de] px-3 py-2 font-medium text-[#006b62] hover:bg-[#f3f8f6] disabled:cursor-wait disabled:opacity-60">{loadingFileSlug === step.slug ? <RotateCcw size={14} className="animate-spin" aria-hidden /> : <FileText size={14} aria-hidden />}{loadingFileSlug === step.slug ? "جارٍ تحميل الوثيقة" : "عرض الوثيقة"}</button> : null}{isSubmitted ? <button type="button" onClick={() => setReviewStep(step)} className="inline-flex items-center gap-1 rounded-lg bg-[#006b62] px-3 py-2 font-semibold text-white hover:bg-[#00574f]">{step.status === "accepted" || step.status === "rejected" ? "تعديل مراجعة الخطوة" : "مراجعة الخطوة"}</button> : <span className="rounded-lg bg-[#f0f5f2] px-3 py-2 text-[#687371]">بانتظار تسليم المعلم</span>}</div></article></li>;
-        })}</ol> : <div className="p-8 text-center text-sm text-[#687371]">لا توجد عناصر تأهيل في الاستجابة الحالية.</div>}
+        <button
+          type="button"
+          onClick={() => setQualificationOpen((prev) => !prev)}
+          aria-expanded={qualificationOpen}
+          className="flex w-full flex-col justify-between gap-2 border-b border-[#e5ebe9] p-5 text-right transition hover:bg-[#f9fcfb] sm:flex-row sm:items-center"
+        >
+          <div>
+            <h2 className="text-lg font-bold text-[#181d1c]">الخطوة الأولى: مسار التأهيل</h2>
+            <p className="mt-1 text-sm text-[#687371]">متطلبات ووثائق التأهيل المقدمة من المعلم وحالة مراجعتها.</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-[#687371]">{qualification.completed_steps} / {qualification.total_steps} مكتمل</span>
+            {qualificationOpen ? <ChevronUp size={18} className="text-[#53605d]" aria-hidden /> : <ChevronDown size={18} className="text-[#53605d]" aria-hidden />}
+          </div>
+        </button>
+        {qualificationOpen ? (
+          qualification.steps.length ? <ol className="divide-y divide-[#e5ebe9]">{qualification.steps.map((step, index) => {
+            const presentation = stepPresentation(step.status);
+            const isSubmitted = step.is_completed || Boolean(step.submitted_at);
+            return <li key={step.slug} className="flex gap-4 p-5"><div className="flex shrink-0 flex-col items-center"><span className={`flex size-8 items-center justify-center rounded-full ${presentation.className}`}>{presentation.icon}</span>{index < qualification.steps.length - 1 ? <span className="mt-2 min-h-5 w-px flex-1 bg-[#dfe8e4]" /> : null}</div><article className="min-w-0 flex-1"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div className="min-w-0"><h3 className="break-words font-semibold text-[#181d1c]">{step.title}</h3></div><span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${presentation.className}`}>{step.status_label || (step.is_completed ? "الحالة غير متاحة" : "غير مكتمل")}</span></div>{step.value ? <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-[#f7faf8] p-3 text-sm leading-6 text-[#3e4947]">{step.value}</p> : null}{step.rejection_reason ? <p className="mt-3 rounded-lg border border-[#f0d6d1] bg-[#fff7f5] p-3 text-sm leading-6 text-[#8b3830]">ملاحظة المراجعة: {step.rejection_reason}</p> : null}<div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#687371]">{step.submitted_at ? <span>تاريخ التسليم: {formatDate(step.submitted_at)}</span> : null}{step.file_url ? <button type="button" disabled={loadingFileSlug === step.slug} onClick={() => void openQualificationFile(step.slug, step.title)} className="inline-flex items-center gap-1 rounded-lg border border-[#d7e1de] px-3 py-2 font-medium text-[#006b62] hover:bg-[#f3f8f6] disabled:cursor-wait disabled:opacity-60">{loadingFileSlug === step.slug ? <RotateCcw size={14} className="animate-spin" aria-hidden /> : <FileText size={14} aria-hidden />}{loadingFileSlug === step.slug ? "جارٍ تحميل الوثيقة" : "عرض الوثيقة"}</button> : null}{isSubmitted ? <button type="button" onClick={() => setReviewStep(step)} className="inline-flex items-center gap-1 rounded-lg bg-[#006b62] px-3 py-2 font-semibold text-white hover:bg-[#00574f]">{step.status === "accepted" || step.status === "rejected" ? "تعديل مراجعة الخطوة" : "مراجعة الخطوة"}</button> : <span className="rounded-lg bg-[#f0f5f2] px-3 py-2 text-[#687371]">بانتظار تسليم المعلم</span>}</div></article></li>;
+          })}</ol> : <div className="p-8 text-center text-sm text-[#687371]">لا توجد عناصر تأهيل في الاستجابة الحالية.</div>
+        ) : null}
       </section>
 
       {qualification.rejection_reason ? <section className="mt-5 rounded-xl border border-[#f0d6d1] bg-[#fff7f5] p-5"><h2 className="font-semibold text-[#8b3830]">ملاحظة المراجعة</h2><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#6f403a]">{qualification.rejection_reason}</p></section> : null}
+
+      <section className="mt-5 overflow-hidden rounded-xl border border-[#d7e1de] bg-white">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#e5ebe9] p-5 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            onClick={() => setFoundationOpen((prev) => !prev)}
+            aria-expanded={foundationOpen}
+            className="flex flex-1 items-center gap-2.5 text-right"
+          >
+            <BookOpen size={20} className="shrink-0 text-[#00655c]" aria-hidden />
+            <div className="flex-1">
+              <h2 className="text-lg font-bold text-[#181d1c]">الخطوة الثانية: مسار التأسيس للمعلم</h2>
+              <p className="mt-0.5 text-sm text-[#687371]">تقدم المعلم في البرامج التأسيسية والاختبارات المرتبطة بها.</p>
+            </div>
+          </button>
+          <div className="flex items-center gap-3 self-end sm:self-center">
+            {qualification.status === "accepted" ? (
+              <button
+                type="button"
+                onClick={() => setStagesModalOpen(true)}
+                className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg border border-[#bdc9c6] bg-[#f0f5f2] px-3.5 py-2 text-xs font-semibold text-[#00655c] hover:bg-[#e4efec]"
+              >
+                <BookOpen size={15} aria-hidden />
+                <span>عرض المراحل</span>
+              </button>
+            ) : null}
+            <Link
+              href={`/organization/teacher-foundation/corrections?teacher_slug=${encodeURIComponent(teacherSlug)}`}
+              className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg bg-[#00655c] px-4 py-2 text-xs font-semibold text-white hover:bg-[#00574f]"
+            >
+              <ClipboardCheck size={15} aria-hidden />
+              <span>تصحيح تسليمات التأسيس</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setFoundationOpen((prev) => !prev)}
+              aria-label={foundationOpen ? "طي مسار التأسيس" : "فتح مسار التأسيس"}
+              className="flex size-8 items-center justify-center rounded-lg text-[#53605d] transition hover:bg-[#f0f5f2]"
+            >
+              {foundationOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+            </button>
+          </div>
+        </div>
+
+        {foundationOpen ? (
+          foundation ? (
+          <div className="space-y-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5ebe9] bg-[#f7faf8] p-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-bold text-[#181d1c]">الحالة العامة: {foundation.status_label}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${foundation.is_fully_activated ? "bg-[#d1f6e7] text-[#006b4d]" : "bg-[#ffe8c2] text-[#8f5400]"}`}>
+                    {foundation.is_fully_activated ? "مفعّل بالكامل" : "قيد الاستكمال"}
+                  </span>
+                </div>
+                <p className="text-xs text-[#687371]">
+                  البرامج المكتملة: {foundation.completed_courses_count} من {foundation.total_courses_count}
+                  {foundation.pending_review_count ? ` · بانتظار التصحيح: ${foundation.pending_review_count}` : ""}
+                </p>
+              </div>
+              <div className="min-w-[180px]">
+                <div className="flex items-center justify-between text-xs font-bold text-[#00655c]">
+                  <span>نسبة الإنجاز</span>
+                  <span>{foundation.progress_percentage}%</span>
+                </div>
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#dce7e3]">
+                  <div className="h-full rounded-full bg-[#00655c]" style={{ width: `${Math.min(100, Math.max(0, foundation.progress_percentage))}%` }} />
+                </div>
+              </div>
+            </div>
+
+            {foundation.courses.length ? (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {foundation.courses.map((course) => {
+                  const pct = course.progress_percentage ?? 0;
+                  return (
+                    <div key={course.slug} className="rounded-xl border border-[#dfe8e4] bg-white p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-sm font-bold text-[#181d1c]">{course.title}</h3>
+                        {course.status_label ? (
+                          <span className="shrink-0 rounded-full bg-[#edf4f1] px-2.5 py-0.5 text-[11px] font-semibold text-[#00655c]">
+                            {course.status_label}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="mt-3">
+                        <div className="flex items-center justify-between text-xs text-[#53605d]">
+                          <span>التقدم</span>
+                          <span className="font-bold text-[#00655c]">{pct}%</span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#e8efec]">
+                          <div className="h-full rounded-full bg-[#00655c]" style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-[#687371]">لا توجد برامج تأسيس مسندة لهذا المعلم حالياً.</p>
+            )}
+          </div>
+        ) : (
+          <div className="p-6 text-sm text-[#687371]">
+            مسار التأسيس غير متاح بعد أو لم يبدأ المعلم في الخطوة الثانية.
+          </div>
+        )
+        ) : null}
+      </section>
+
       <div className="mt-3"><Link href={listHref} className="inline-flex items-center gap-2 rounded-lg border border-[#d7e1de] bg-white px-4 py-2.5 text-sm font-medium text-[#006b62] hover:bg-[#f3f8f6]"><ArrowRight size={16} aria-hidden />العودة إلى متابعة تأهيل المعلمين</Link></div>
 
       {filePreview ? <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setFilePreview(null); }}><section role="dialog" aria-modal="true" aria-label={`عرض وثيقة ${filePreview.title}`} className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#d7e1de] bg-white shadow-2xl"><header className="flex items-center justify-between gap-4 border-b border-[#e5ebe9] px-5 py-3"><h2 className="min-w-0 truncate font-semibold text-[#181d1c]">{filePreview.title}</h2><div className="flex shrink-0 items-center gap-2"><a href={filePreview.url} download className="inline-flex items-center gap-1 rounded-lg border border-[#d7e1de] px-3 py-2 text-sm font-medium text-[#006b62] hover:bg-[#f3f8f6]"><Download size={15} aria-hidden />تحميل</a><button type="button" onClick={() => setFilePreview(null)} aria-label="إغلاق عرض الوثيقة" className="rounded-lg p-2 text-[#53605d] hover:bg-[#f0f5f2]"><X size={18} aria-hidden /></button></div></header><div className="flex min-h-[50vh] flex-1 items-center justify-center overflow-auto bg-[#f7faf8] p-4">{filePreview.mimeType.startsWith("image/") ? <img src={filePreview.url} alt={filePreview.title} className="max-h-[75vh] max-w-full object-contain" /> : filePreview.mimeType.startsWith("video/") ? <video src={filePreview.url} controls className="max-h-[75vh] max-w-full" /> : filePreview.mimeType.startsWith("audio/") ? <audio src={filePreview.url} controls className="w-full max-w-xl" /> : filePreview.mimeType === "application/pdf" ? <iframe src={filePreview.url} title={filePreview.title} className="h-[75vh] w-full rounded-lg bg-white" /> : <p className="text-sm text-[#53605d]">نوع الملف لا يدعم العرض المباشر. استخدم زر التحميل لفتحه.</p>}</div></section></div> : null}
@@ -332,6 +465,7 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
       {confirmStatusTeacher ? <ConfirmStatusModal teacher={confirmStatusTeacher} isActive={confirmStatusTeacher.is_active} busy={busy} uncertain={uncertainStatus} onClose={() => setConfirmStatusTeacher(null)} onConfirm={() => void toggleStatus()} onRefresh={() => void refreshStatus()} /> : null}
       {confirmApproval ? <QualificationApprovalModal teacherName={qualification.name} busy={busy} uncertain={uncertainApproval} onRefresh={() => void refreshApprovalStatus()} onClose={() => { setConfirmApproval(false); setUncertainApproval(false); }} onConfirm={() => void approveQualification()} /> : null}
       {reviewStep ? <QualificationStepReviewModal stepTitle={reviewStep.title} currentStatus={reviewStep.status_label || "الحالة غير متاحة"} busy={busy} onClose={() => setReviewStep(null)} onConfirm={(status, reason) => void submitStepReview(status, reason)} /> : null}
+      {stagesModalOpen ? <OrganizationTeacherFoundationStagesModal teacherSlug={teacherSlug} teacherName={qualification.name} onClose={() => setStagesModalOpen(false)} /> : null}
     </div>
   );
 }

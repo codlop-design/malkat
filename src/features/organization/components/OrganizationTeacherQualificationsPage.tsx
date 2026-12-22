@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import BookLoader from "@/src/components/BookLoader";
+import { getOrganizationTeacherFoundationProgress } from "@/src/features/organization/api/teacherFoundationClient";
 import { getOrganizationCourses, getOrganizationTeacher, getOrganizationTeachers, getOrganizationTeacherError, toggleOrganizationTeacherStatus } from "@/src/features/organization/api/teachersClient";
 import {
   approveOrganizationTeacherQualification,
@@ -26,6 +27,7 @@ import {
   getTeacherQualificationsError,
   reviewOrganizationTeacherQualification,
 } from "@/src/features/organization/api/teacherQualificationsClient";
+import type { OrganizationTeacherFoundationProgress } from "@/src/features/organization/types/teacherFoundation";
 import type {
   OrganizationTeacherQualification,
   TeacherQualificationStatus,
@@ -34,6 +36,7 @@ import type {
 } from "@/src/features/organization/types/teacherQualifications";
 import type { OrganizationCourse, OrganizationTeacher } from "@/src/features/organization/types/teachers";
 import { ConfirmStatusModal, TeacherModal } from "./OrganizationTeachersPage";
+import OrganizationTeacherFoundationStagesModal from "./OrganizationTeacherFoundationStagesModal";
 import TeacherQualificationActions from "./TeacherQualificationActions";
 import QualificationApprovalModal from "./QualificationApprovalModal";
 import { getQualificationApprovalLabel } from "../utils/teacherQualification";
@@ -63,7 +66,10 @@ function getStepStatus(step: TeacherQualificationStep): string {
   return step.status;
 }
 
-function getCurrentQualificationPoint(teacher: OrganizationTeacherQualification): string {
+function getCurrentQualificationPoint(
+  teacher: OrganizationTeacherQualification,
+  foundation?: OrganizationTeacherFoundationProgress,
+): string {
   const rejectedStep = [...teacher.steps].reverse().find((step) => getStepStatus(step) === "rejected");
   if (rejectedStep) return `إعادة تسليم ${rejectedStep.title}`;
 
@@ -75,7 +81,18 @@ function getCurrentQualificationPoint(teacher: OrganizationTeacherQualification)
   const nextStep = teacher.steps.find((step) => !step.is_completed);
   if (nextStep) return nextStep.title;
 
-  if (teacher.status === "accepted") return "تم اجتياز جميع عناصر المسار";
+  if (teacher.status === "accepted") {
+    if (foundation?.is_fully_activated) {
+      return "تم اجتياز التأهيل ومسار التأسيس";
+    }
+    if (foundation && (foundation.pending_review_count ?? 0) > 0) {
+      return "مسار التأسيس: بانتظار التصحيح";
+    }
+    if (foundation) {
+      return `استكمال مسار التأسيس (${foundation.progress_percentage}%)`;
+    }
+    return "تم اعتماد المتطلبات · مسار التأسيس";
+  }
   return "لا تتوفر نقطة وصول حالية";
 }
 
@@ -176,33 +193,65 @@ function QualificationBadge({ teacher }: { teacher: OrganizationTeacherQualifica
   );
 }
 
-function ProgressCell({ teacher }: { teacher: OrganizationTeacherQualification }) {
-  const progress = teacher.progress_percentage;
-  const isValid = Number.isFinite(progress) && progress >= 0 && progress <= 100;
+function ProgressCell({
+  teacher,
+  foundation,
+}: {
+  teacher: OrganizationTeacherQualification;
+  foundation?: OrganizationTeacherFoundationProgress;
+}) {
+  const step1Raw = teacher.progress_percentage;
+  const isValid = Number.isFinite(step1Raw) && step1Raw >= 0 && step1Raw <= 100;
   if (!isValid) return <span className="text-sm text-[#687371]">غير متاح</span>;
 
+  const step1Pct = teacher.status === "accepted" ? 100 : step1Raw;
+  const step2Pct =
+    teacher.status === "accepted" ? (foundation?.progress_percentage ?? 0) : 0;
+  const progress = Math.round((step1Pct + step2Pct) / 2);
+  const isFullyPassed =
+    teacher.status === "accepted" &&
+    (Boolean(foundation?.is_fully_activated) || progress >= 100);
+
+  if (isFullyPassed) {
+    return (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#d1f6e7] px-3 py-1 text-xs font-bold text-[#006b4d]">
+        <Check size={13} aria-hidden />
+        <span>تم اعتماد الاجتياز</span>
+      </span>
+    );
+  }
+
   return (
-    <div className="flex min-w-[140px] items-center gap-2">
-      <bdi dir="ltr" className="w-10 shrink-0 text-xs font-semibold text-[#181d1c]">{progress}%</bdi>
-      <div className="h-2 min-w-14 flex-1 overflow-hidden rounded-full bg-[#e5e9e7]" role="progressbar" aria-label={`نسبة تأهيل ${teacher.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-        <div className="h-full rounded-full bg-[#00655c] transition-[width]" style={{ width: `${progress}%` }} />
+    <div className="min-w-[140px]">
+      <div className="flex items-center gap-2">
+        <bdi dir="ltr" className="w-10 shrink-0 text-xs font-semibold text-[#181d1c]">{progress}%</bdi>
+        <div className="h-2 min-w-14 flex-1 overflow-hidden rounded-full bg-[#e5e9e7]" role="progressbar" aria-label={`نسبة تأهيل ${teacher.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+          <div className="h-full rounded-full bg-[#00655c] transition-[width]" style={{ width: `${progress}%` }} />
+        </div>
       </div>
+      <p className="mt-1 text-[10px] text-[#687371]">
+        تأهيل {step1Pct}% · تأسيس {step2Pct}%
+      </p>
     </div>
   );
 }
 
 function QualificationRowView({
   row,
+  foundation,
   actions,
   busy,
   onApprove,
   onReject,
+  onViewStages,
 }: {
   row: QualificationRow;
+  foundation?: OrganizationTeacherFoundationProgress;
   actions: ReactNode;
   busy: boolean;
   onApprove: () => void;
   onReject: () => void;
+  onViewStages: () => void;
 }) {
   const approval = getQualificationApprovalLabel(row.teacher);
   const approvalIcon = row.teacher.status === "accepted"
@@ -222,11 +271,11 @@ function QualificationRowView({
   return (
     <tr className="align-middle transition-colors hover:bg-[#fbfdfc]">
       <th scope="row" className="max-w-[210px] px-4 py-4 text-right text-sm font-semibold text-[#181d1c] sm:px-5">{row.teacher.name}</th>
-      <td className="max-w-[270px] whitespace-normal px-3 py-4 text-sm leading-6 text-[#3e4947]">{getCurrentQualificationPoint(row.teacher)}</td>
+      <td className="max-w-[270px] whitespace-normal px-3 py-4 text-sm leading-6 text-[#3e4947]">{getCurrentQualificationPoint(row.teacher, foundation)}</td>
       <td className="max-w-[210px] whitespace-normal px-3 py-4 text-center text-sm leading-6 text-[#3e4947]">
         {row.programs === null ? <span className="text-[#687371]">غير متاح في بيانات البرامج</span> : row.programs.length ? row.programs.join("، ") : <span className="text-[#687371]">لا توجد برامج مسندة</span>}
       </td>
-      <td className="px-3 py-4"><ProgressCell teacher={row.teacher} /></td>
+      <td className="px-3 py-4"><ProgressCell teacher={row.teacher} foundation={foundation} /></td>
       <td className="px-3 py-4 text-center">
         {row.teacher.status === "pending" ? (
           <div className="inline-flex items-center justify-center gap-2">
@@ -255,11 +304,30 @@ function QualificationRowView({
           <QualificationBadge teacher={row.teacher} />
         )}
       </td>
-      <td className="max-w-[190px] whitespace-normal px-3 py-4 text-center text-sm leading-6">
-        <span className={`inline-flex items-center justify-center gap-1.5 ${approvalClass}`}>
-          {approvalIcon ? <Image src={approvalIcon.src} alt="" width={approvalIcon.width} height={approvalIcon.height} aria-hidden /> : null}
-          {approval}
-        </span>
+      <td className="px-3 py-4 text-center">
+        {row.teacher.status !== "accepted" ? (
+          <span className="inline-flex rounded-full bg-[#edf1ef] px-2.5 py-1 text-xs font-semibold text-[#53605d]">
+            مغلق
+          </span>
+        ) : (
+          <div className="flex flex-col items-center gap-1.5">
+            {foundation && (foundation.pending_review_count ?? 0) > 0 ? (
+              <Link
+                href={`/organization/teacher-foundation/corrections?teacher_slug=${encodeURIComponent(row.teacher.slug)}`}
+                className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 hover:bg-amber-200"
+              >
+                {foundation.pending_review_count} بانتظار التصحيح
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={onViewStages}
+              className="rounded-lg border border-[#bdc9c6] bg-[#f0f5f2] px-2.5 py-1 text-[11px] font-semibold text-[#00655c] hover:bg-[#e4efec]"
+            >
+              عرض المراحل
+            </button>
+          </div>
+        )}
       </td>
       <td className="px-3 py-3">{actions}</td>
     </tr>
@@ -280,12 +348,17 @@ function Pagination({ page, lastPage, onPageChange }: { page: number; lastPage: 
 export default function OrganizationTeacherQualificationsPage({ organizationName, initialSearch = "", initialFilter = "all", initialPage = 1 }: { organizationName: string; initialSearch?: string; initialFilter?: QualificationFilter; initialPage?: number }) {
   const router = useRouter();
   const [filter, setFilter] = useState<QualificationFilter>(initialFilter);
+  const [foundationFilter, setFoundationFilter] = useState<
+    "all" | "in_progress" | "pending_review" | "activated"
+  >("all");
   const [searchInput, setSearchInput] = useState(initialSearch);
   const [search, setSearch] = useState(initialSearch);
   const [page, setPage] = useState(initialPage);
   const [retry, setRetry] = useState(0);
   const [totalTeachersCount, setTotalTeachersCount] = useState<number | null>(null);
   const [state, setState] = useState<PageState>({ status: "loading" });
+  const [foundationMap, setFoundationMap] = useState<Record<string, OrganizationTeacherFoundationProgress>>({});
+  const [stagesTeacher, setStagesTeacher] = useState<{ slug: string; name: string } | null>(null);
   const [courses, setCourses] = useState<OrganizationCourse[]>([]);
   const [coursesLoading, setCoursesLoading] = useState(false);
   const [coursesError, setCoursesError] = useState("");
@@ -515,6 +588,28 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
           setTotalTeachersCount(result.total);
         }
         setState({ status: "success", key: requestKey, ...result });
+        const accepted = result.rows.filter((r) => r.teacher.status === "accepted");
+        if (accepted.length > 0) {
+          void Promise.all(
+            accepted.map(async (r) => {
+              try {
+                const data = await getOrganizationTeacherFoundationProgress(r.teacher.slug, controller.signal);
+                return [r.teacher.slug, data] as const;
+              } catch {
+                return null;
+              }
+            }),
+          ).then((entries) => {
+            if (!active) return;
+            const updates: Record<string, OrganizationTeacherFoundationProgress> = {};
+            for (const entry of entries) {
+              if (entry) updates[entry[0]] = entry[1];
+            }
+            if (Object.keys(updates).length > 0) {
+              setFoundationMap((prev) => ({ ...prev, ...updates }));
+            }
+          });
+        }
       })
       .catch((error: unknown) => {
         if (!active || (error instanceof DOMException && error.name === "AbortError")) return;
@@ -539,8 +634,45 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
     setSearchAndPage("");
     setSearch("");
     setFilter("all");
+    setFoundationFilter("all");
     replaceListQuery({});
   };
+
+  const visibleRows = useMemo(() => {
+    if (currentState?.status !== "success") return [];
+    if (foundationFilter === "all") return currentState.rows;
+    return currentState.rows.filter((row) => {
+      if (row.teacher.status !== "accepted") return false;
+      const f = foundationMap[row.teacher.slug];
+      if (!f) return false;
+      if (foundationFilter === "activated") return f.is_fully_activated;
+      if (foundationFilter === "pending_review") {
+        return (f.pending_review_count ?? 0) > 0;
+      }
+      return !f.is_fully_activated;
+    });
+  }, [currentState, foundationFilter, foundationMap]);
+
+  const summaryStats = useMemo(() => {
+    if (currentState?.status !== "success") {
+      return { total: totalTeachersCount ?? 0, pendingStep1: 0, inFoundation: 0, activated: 0 };
+    }
+    const pendingStep1 = currentState.rows.filter((r) => r.teacher.status === "pending").length;
+    let inFoundation = 0;
+    let activated = 0;
+    for (const r of currentState.rows) {
+      if (r.teacher.status !== "accepted") continue;
+      const f = foundationMap[r.teacher.slug];
+      if (f?.is_fully_activated) activated += 1;
+      else inFoundation += 1;
+    }
+    return {
+      total: totalTeachersCount ?? currentState.total,
+      pendingStep1,
+      inFoundation,
+      activated,
+    };
+  }, [currentState, foundationMap, totalTeachersCount]);
 
   return (
     <div className="min-h-[420px] min-w-0">
@@ -552,6 +684,27 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
         </ol>
       </nav>
       <PageHeading count={totalTeachersCount} />
+
+      {currentState?.status === "success" ? (
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-[#d7e1de] bg-white p-4 shadow-2xs">
+            <p className="text-xs font-medium text-[#687371]">إجمالي المعلمين</p>
+            <p className="mt-1 text-2xl font-bold text-[#181d1c]">{summaryStats.total}</p>
+          </div>
+          <div className="rounded-xl border border-[#d7e1de] bg-white p-4 shadow-2xs">
+            <p className="text-xs font-medium text-[#687371]">بانتظار مراجعة التأهيل</p>
+            <p className="mt-1 text-2xl font-bold text-[#8f5400]">{summaryStats.pendingStep1}</p>
+          </div>
+          <div className="rounded-xl border border-[#d7e1de] bg-white p-4 shadow-2xs">
+            <p className="text-xs font-medium text-[#687371]">قيد مسار التأسيس</p>
+            <p className="mt-1 text-2xl font-bold text-[#00655c]">{summaryStats.inFoundation}</p>
+          </div>
+          <div className="rounded-xl border border-[#d7e1de] bg-white p-4 shadow-2xs">
+            <p className="text-xs font-medium text-[#687371]">مفعّل بالكامل</p>
+            <p className="mt-1 text-2xl font-bold text-[#006b4d]">{summaryStats.activated}</p>
+          </div>
+        </div>
+      ) : null}
 
       {currentState?.status === "error" ? (
         <section role="alert" className="mt-6 flex flex-col items-center rounded-xl border border-[#d7e1de] bg-white px-6 py-12 text-center">
@@ -573,12 +726,25 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
               <Search size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#53605d]" aria-hidden />
               <input type="search" value={searchInput} onChange={(event) => setSearchAndPage(event.target.value)} placeholder="بحث باسم المعلم" aria-label="بحث باسم المعلم" className="h-10 w-full rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] py-2 pl-9 pr-9 text-sm text-[#181d1c] outline-none placeholder:text-[#7b8582] focus:border-[#007c70] focus:ring-2 focus:ring-[#007c70]/10" />
             </div>
-            <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] p-1" aria-label="تصفية حسب حالة التأهيل">
-              {filters.map((item) => (
-                <button key={item.key} type="button" onClick={() => { setFilter(item.key); setPage(1); replaceListQuery({ search, status: item.key, page: 1 }); }} aria-pressed={filter === item.key} className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#00655c] ${filter === item.key ? "bg-[#00655c] text-white" : "text-[#3e4947] hover:bg-white"}`}>
-                  {item.label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] p-1" aria-label="تصفية حسب حالة التأهيل">
+                {filters.map((item) => (
+                  <button key={item.key} type="button" onClick={() => { setFilter(item.key); setPage(1); replaceListQuery({ search, status: item.key, page: 1 }); }} aria-pressed={filter === item.key} className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#00655c] ${filter === item.key ? "bg-[#00655c] text-white" : "text-[#3e4947] hover:bg-white"}`}>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <select
+                value={foundationFilter}
+                onChange={(e) => setFoundationFilter(e.target.value as typeof foundationFilter)}
+                aria-label="تصفية حسب مسار التأسيس"
+                className="h-10 rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] px-3 text-xs font-medium text-[#181d1c] outline-none focus:border-[#007c70]"
+              >
+                <option value="all">كل حالات التأسيس</option>
+                <option value="in_progress">قيد التأسيس</option>
+                <option value="pending_review">بانتظار تصحيح التأسيس</option>
+                <option value="activated">مفعّل بالكامل</option>
+              </select>
             </div>
           </div>
 
@@ -586,27 +752,27 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
             <div className="flex min-h-[280px] items-center justify-center border-t border-[#e5ebe9] px-5 py-10">
               <BookLoader label="جارٍ تحميل بيانات التأهيل" />
             </div>
-          ) : currentState.rows.length === 0 ? (
+          ) : visibleRows.length === 0 ? (
             <NoResults onReset={resetFilters} />
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1060px] border-collapse text-right">
+                <table className="w-full min-w-[960px] border-collapse text-right">
                   <thead className="bg-[#f0f5f2] text-xs font-semibold text-[#3e4947]">
                     <tr>
                       <th scope="col" className="px-4 py-3 text-right sm:px-5">المعلم</th>
                       <th scope="col" className="px-3 py-3 text-right">نقطة الوصول في التأهيل</th>
                       <th scope="col" className="px-3 py-3 text-center">البرنامج</th>
                       <th scope="col" className="px-3 py-3 text-right">نسبة التأهيل</th>
-                      <th scope="col" className="px-3 py-3 text-center">الحالة</th>
-                      <th scope="col" className="px-3 py-3 text-center">اعتماد الإدارة</th>
+                      <th scope="col" className="px-3 py-3 text-center">التأهيل والاعتماد</th>
+                      <th scope="col" className="px-3 py-3 text-center">مسار التأسيس</th>
                       <th scope="col" className="min-w-[190px] px-3 py-3 text-right">الإجراءات</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#e5ebe9]">
-                    {currentState.rows.map((row) => {
+                    {visibleRows.map((row) => {
                       const returnQuery = new URLSearchParams({ returnFilter: filter, returnPage: String(page), ...(search ? { returnSearch: search } : {}) });
-                      return <QualificationRowView key={row.teacher.slug} row={row} busy={busySlug === row.teacher.slug} onApprove={() => setConfirmApprovalTeacher(row.teacher)} onReject={() => setRejectTeacher(row.teacher)} actions={<TeacherQualificationActions
+                      return <QualificationRowView key={row.teacher.slug} row={row} foundation={foundationMap[row.teacher.slug]} busy={busySlug === row.teacher.slug} onApprove={() => setConfirmApprovalTeacher(row.teacher)} onReject={() => setRejectTeacher(row.teacher)} onViewStages={() => setStagesTeacher({ slug: row.teacher.slug, name: row.teacher.name })} actions={<TeacherQualificationActions
                         qualification={row.teacher}
                         account={row.account}
                         detailsHref={`/organization/teacher-qualifications/${encodeURIComponent(row.teacher.slug)}?${returnQuery.toString()}`}
@@ -650,6 +816,7 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
           </section>
         </div>
       ) : null}
+      {stagesTeacher ? <OrganizationTeacherFoundationStagesModal teacherSlug={stagesTeacher.slug} teacherName={stagesTeacher.name} onClose={() => setStagesTeacher(null)} /> : null}
     </div>
   );
 }

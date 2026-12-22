@@ -174,12 +174,49 @@ export type TeacherReportData = {
   late_submissions: TeacherReportLateSubmission[];
 };
 
+export type TeacherFoundationStatus =
+  | "locked"
+  | "in_progress"
+  | "pending"
+  | "pending_review"
+  | "accepted"
+  | "completed"
+  | "rejected"
+  | string;
+
+export type TeacherFoundationSummary = {
+  status: TeacherFoundationStatus;
+  status_label: string;
+  progress_percentage: number;
+  completed_courses_count: number;
+  total_courses_count: number;
+  pending_review_count: number;
+  is_fully_activated: boolean;
+};
+
+export type TeacherFoundationCourse = {
+  slug: string;
+  title: string;
+  image?: string | null;
+  status?: string | null;
+  status_label?: string | null;
+  progress_percentage?: number;
+  completed_stages?: number;
+  total_stages?: number;
+};
+
+export type TeacherFoundationData = TeacherFoundationSummary & {
+  courses: TeacherFoundationCourse[];
+};
+
 export type TeacherDashboardSummary = {
   qualification_status: TeacherQualificationStatus | null;
   qualification_status_label: string | null;
+  foundation?: TeacherFoundationSummary | null;
   courses: TeacherCourseSummary[];
   students_count: number;
   max_students: number;
   overall_progress_percentage: number;
   pending_corrections_count: number;
+  late_submissions_count?: number;
 };

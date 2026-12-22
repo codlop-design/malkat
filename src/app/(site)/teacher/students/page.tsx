@@ -21,6 +21,7 @@ export default async function TeacherStudentsPage() {
       initialData={studentsData}
       availableCourses={dashboard?.courses ?? []}
       qualificationStatus={dashboard?.qualification_status ?? null}
+      foundationSummary={dashboard?.foundation ?? null}
     />
   );
 }

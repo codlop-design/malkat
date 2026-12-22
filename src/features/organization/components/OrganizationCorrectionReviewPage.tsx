@@ -148,9 +148,13 @@ function QuestionGrading({ question, index, draft, disabled, onUpdate }: { quest
           <input type="radio" name={`decision-${question.question_id}`} checked={draft.isCorrect === false} onChange={() => onUpdate({ isCorrect: false })} className="accent-rose-700" /> الإجابة غير صحيحة
         </label>
       </div>
-      <label className="mt-4 block text-sm font-semibold text-[#181d1c]" htmlFor={`comment-${question.question_id}`}>ملاحظة للطالب{draft.isCorrect === false ? " (مطلوبة عند عدم القبول)" : " (اختيارية)"}</label>
-      <textarea id={`comment-${question.question_id}`} value={draft.comment} maxLength={1000} rows={3} onChange={(event) => onUpdate({ comment: event.target.value })} placeholder="اكتب توضيحًا للطالب..." className="mt-2 w-full resize-y rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] px-4 py-3 text-sm leading-6 outline-none focus:border-[#00655c] focus:ring-2 focus:ring-[#00655c]/15" />
-      <div className="mt-1 flex justify-between gap-2 text-xs text-[#687371]"><span>{draft.isCorrect === false && !draft.comment.trim() ? <span className="text-[#a23e36]">اكتب سبب عدم القبول.</span> : "الحد الأقصى 1000 حرف"}</span><span>{draft.comment.length}/1000</span></div>
+      {draft.isCorrect === false ? (
+        <>
+          <label className="mt-4 block text-sm font-semibold text-[#181d1c]" htmlFor={`comment-${question.question_id}`}>سبب الرفض / ملاحظة للطالب (مطلوبة عند عدم القبول)</label>
+          <textarea id={`comment-${question.question_id}`} value={draft.comment} maxLength={1000} rows={3} onChange={(event) => onUpdate({ comment: event.target.value })} placeholder="اكتب سبب عدم القبول أو توضيحًا للطالب..." className="mt-2 w-full resize-y rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] px-4 py-3 text-sm leading-6 outline-none focus:border-[#00655c] focus:ring-2 focus:ring-[#00655c]/15" />
+          <div className="mt-1 flex justify-between gap-2 text-xs text-[#687371]"><span>{!draft.comment.trim() ? <span className="text-[#a23e36]">اكتب سبب عدم القبول.</span> : "الحد الأقصى 1000 حرف"}</span><span>{draft.comment.length}/1000</span></div>
+        </>
+      ) : null}
     </fieldset>
   </section>;
 }
@@ -212,7 +216,7 @@ export default function OrganizationCorrectionReviewPage({ correctionSlug, organ
       return {
         question_id: question.question_id,
         is_correct: question.needs_review ? Boolean(draft?.isCorrect) : question.is_correct,
-        admin_comment: draft?.comment.trim() || null,
+        admin_comment: draft?.isCorrect === false ? draft.comment.trim() || null : null,
       };
     });
 
