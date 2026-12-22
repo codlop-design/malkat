@@ -368,6 +368,8 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
   const [confirmApprovalTeacher, setConfirmApprovalTeacher] = useState<OrganizationTeacherQualification | null>(null);
   const [uncertainApprovalSlug, setUncertainApprovalSlug] = useState("");
   const [rejectTeacher, setRejectTeacher] = useState<OrganizationTeacherQualification | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [rejectionReasonError, setRejectionReasonError] = useState("");
   const [busySlug, setBusySlug] = useState("");
   const [loadingTeacherSlug, setLoadingTeacherSlug] = useState("");
   const requestKey = `${filter}:${search}:${page}:${retry}`;
@@ -500,11 +502,18 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
 
   async function submitRejectQualification() {
     if (!rejectTeacher) return;
+    const trimmedReason = rejectionReason.trim();
+    if (!trimmedReason) {
+      setRejectionReasonError("يرجى كتابة سبب الرفض.");
+      return;
+    }
     const target = rejectTeacher;
     setBusySlug(target.slug);
+    setRejectionReasonError("");
     try {
-      const response = await reviewOrganizationTeacherQualification(target.slug, "rejected", null);
+      const response = await reviewOrganizationTeacherQualification(target.slug, "rejected", trimmedReason);
       setRejectTeacher(null);
+      setRejectionReason("");
       toast.success(response.message || "تم رفض تأهيل المعلم.");
       setRetry((value) => value + 1);
       router.refresh();
@@ -772,7 +781,7 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
                   <tbody className="divide-y divide-[#e5ebe9]">
                     {visibleRows.map((row) => {
                       const returnQuery = new URLSearchParams({ returnFilter: filter, returnPage: String(page), ...(search ? { returnSearch: search } : {}) });
-                      return <QualificationRowView key={row.teacher.slug} row={row} foundation={foundationMap[row.teacher.slug]} busy={busySlug === row.teacher.slug} onApprove={() => setConfirmApprovalTeacher(row.teacher)} onReject={() => setRejectTeacher(row.teacher)} onViewStages={() => setStagesTeacher({ slug: row.teacher.slug, name: row.teacher.name })} actions={<TeacherQualificationActions
+                      return <QualificationRowView key={row.teacher.slug} row={row} foundation={foundationMap[row.teacher.slug]} busy={busySlug === row.teacher.slug} onApprove={() => setConfirmApprovalTeacher(row.teacher)} onReject={() => { setRejectionReason(""); setRejectionReasonError(""); setRejectTeacher(row.teacher); }} onViewStages={() => setStagesTeacher({ slug: row.teacher.slug, name: row.teacher.name })} actions={<TeacherQualificationActions
                         qualification={row.teacher}
                         account={row.account}
                         detailsHref={`/organization/teacher-qualifications/${encodeURIComponent(row.teacher.slug)}?${returnQuery.toString()}`}
@@ -806,8 +815,28 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
             </header>
             <div className="space-y-4 p-5">
               <p className="text-sm leading-6 text-[#3e4947]">هل أنت متأكد من رفض تأهيل <strong>{rejectTeacher.name}</strong>؟</p>
+              <div>
+                <label htmlFor="reject-qualification-reason" className="mb-1.5 block text-sm font-semibold text-[#181d1c]">
+                  سبب الرفض <span className="text-rose-600">*</span>
+                </label>
+                <textarea
+                  id="reject-qualification-reason"
+                  rows={3}
+                  disabled={busySlug === rejectTeacher.slug}
+                  value={rejectionReason}
+                  onChange={(e) => {
+                    setRejectionReason(e.target.value);
+                    if (rejectionReasonError) setRejectionReasonError("");
+                  }}
+                  placeholder="اكتب سبب رفض تأهيل المعلم..."
+                  className="w-full rounded-xl border border-[#bdc9c6] bg-[#fafcfb] p-3 text-sm text-[#181d1c] outline-none focus:border-[#00655c]"
+                />
+                {rejectionReasonError ? (
+                  <p className="mt-1 text-xs font-medium text-rose-600">{rejectionReasonError}</p>
+                ) : null}
+              </div>
               <div className="flex justify-end gap-2">
-                <button type="button" disabled={busySlug === rejectTeacher.slug} onClick={() => setRejectTeacher(null)} className="rounded-xl border border-[#d4dfdc] px-4 py-2 text-sm font-semibold hover:bg-[#f4f8f7]">إلغاء</button>
+                <button type="button" disabled={busySlug === rejectTeacher.slug} onClick={() => { setRejectTeacher(null); setRejectionReason(""); setRejectionReasonError(""); }} className="rounded-xl border border-[#d4dfdc] px-4 py-2 text-sm font-semibold hover:bg-[#f4f8f7]">إلغاء</button>
                 <button type="button" disabled={busySlug === rejectTeacher.slug} onClick={() => void submitRejectQualification()} className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">
                   {busySlug === rejectTeacher.slug ? "جارٍ الحفظ…" : "تأكيد الرفض"}
                 </button>
