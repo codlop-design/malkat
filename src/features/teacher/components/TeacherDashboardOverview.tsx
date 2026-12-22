@@ -99,13 +99,13 @@ export default function TeacherDashboardOverview({
 
           <div className="flex flex-wrap gap-2.5 justify-end">
             <Link
-              href="/teacher/qualification"
+              href={isApproved ? "/teacher/qualification?step=2" : "/teacher/qualification?step=1"}
               className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#0F4C46] transition hover:bg-white/90"
             >
               <Award className="size-4" aria-hidden />
-              <span>استكمال التأهيل</span>
+              <span>مسار التأهيل</span>
             </Link>
-            {isApproved ? (
+            {isApproved && (!summary.foundation || summary.foundation.is_fully_activated) ? (
               <Link
                 href="/teacher/students"
                 className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
@@ -117,6 +117,49 @@ export default function TeacherDashboardOverview({
           </div>
         </div>
       </div>
+
+      {summary.foundation ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#D8E7E4] bg-white p-5 shadow-xs sm:p-6">
+          <div className="flex items-center gap-3.5">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#E8F6F4] text-[#0F4C46]">
+              <BookOpen className="size-6" aria-hidden />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-bold text-[#171717]">
+                  الخطوة الثانية: مسار التأسيس
+                </h2>
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 text-xs font-bold",
+                    summary.foundation.is_fully_activated
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-amber-100 text-amber-800",
+                  )}
+                >
+                  {summary.foundation.status_label}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#53605d]">
+                البرامج المكتملة: {summary.foundation.completed_courses_count} /{" "}
+                {summary.foundation.total_courses_count} • نسبة الإنجاز:{" "}
+                {summary.foundation.progress_percentage}%
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/teacher/qualification?step=2"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0F4C46] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#0c3c37]"
+          >
+            <span>
+              {summary.foundation.is_fully_activated
+                ? "عرض مسار التأسيس"
+                : "استكمال مسار التأسيس"}
+            </span>
+            <ArrowLeft className="size-4" aria-hidden />
+          </Link>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-3xl border border-[#E5EFED] bg-white p-5 shadow-xs">

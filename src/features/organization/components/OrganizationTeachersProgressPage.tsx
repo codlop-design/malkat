@@ -17,8 +17,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { getOrganizationDashboard } from "@/src/features/organization/api/getOrganizationDashboard";
+import { getOrganizationTeacherFoundationProgress } from "@/src/features/organization/api/teacherFoundationClient";
 import { getOrganizationTeachers } from "@/src/features/organization/api/teachersClient";
 import type { OrganizationDashboardSummary } from "@/src/features/organization/types";
+import type { OrganizationTeacherFoundationProgress } from "@/src/features/organization/types/teacherFoundation";
 import type { OrganizationTeachersListResponse } from "@/src/features/organization/types/teachers";
 import OrganizationStatCard from "./OrganizationStatCard";
 
@@ -55,6 +57,7 @@ export default function OrganizationTeachersProgressPage() {
   const page = Math.max(1, Number(searchParams.get("page") ?? 1) || 1);
   const [summary, setSummary] = useState<Result<OrganizationDashboardSummary>>({ status: "loading" });
   const [teachers, setTeachers] = useState<TeacherResult>({ key: "", status: "loading" });
+  const [foundationMap, setFoundationMap] = useState<Record<string, OrganizationTeacherFoundationProgress>>({});
   const [retry, setRetry] = useState(0);
   const teacherRequestKey = JSON.stringify([page, search, isActive, retry]);
 
@@ -71,7 +74,31 @@ export default function OrganizationTeachersProgressPage() {
   useEffect(() => {
     const controller = new AbortController();
     void getOrganizationTeachers({ page, per_page: 10, search, is_active: isActive }, controller.signal)
-      .then((data) => setTeachers({ key: teacherRequestKey, status: "success", data }))
+      .then((data) => {
+        setTeachers({ key: teacherRequestKey, status: "success", data });
+        const accepted = data.data.filter((t) => t.status === "accepted" && !t.foundation);
+        if (accepted.length > 0) {
+          void Promise.all(
+            accepted.map(async (t) => {
+              try {
+                const res = await getOrganizationTeacherFoundationProgress(t.slug, controller.signal);
+                return [t.slug, res] as const;
+              } catch {
+                return null;
+              }
+            }),
+          ).then((entries) => {
+            if (controller.signal.aborted) return;
+            const updates: Record<string, OrganizationTeacherFoundationProgress> = {};
+            for (const entry of entries) {
+              if (entry) updates[entry[0]] = entry[1];
+            }
+            if (Object.keys(updates).length > 0) {
+              setFoundationMap((prev) => ({ ...prev, ...updates }));
+            }
+          });
+        }
+      })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) setTeachers({ key: teacherRequestKey, status: "error", message: errorMessage(error, "تعذر تحميل قائمة المعلمين.") });
       });
@@ -136,7 +163,13 @@ export default function OrganizationTeachersProgressPage() {
               <table className="w-full min-w-[880px] text-right text-sm">
                 <thead className="bg-[#f3f8f6] text-xs text-[#596461]"><tr><th className="px-4 py-3 font-medium">اسم المعلم</th><th className="px-4 py-3 text-center font-medium">عدد الطلاب</th><th className="px-4 py-3 text-center font-medium">مهام بانتظار التصحيح</th><th className="px-4 py-3 text-center font-medium">نسبة إنجاز الطلاب</th><th className="px-4 py-3 font-medium">التفاصيل</th></tr></thead>
                 <tbody className="divide-y divide-[#e4ebe8]">
-                  {currentTeachers.data.data.map((teacher) => <tr key={teacher.slug} className="hover:bg-[#fafcfb]"><td className="px-4 py-4"><div className="flex items-center gap-3"><span className={`flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${teacherAvatarColor(teacher.name)}`} aria-hidden>{teacher.name.trim().slice(0, 1)}</span><div className="min-w-0"><p className="font-semibold text-[#181d1c]">{teacher.name}</p><p className="mt-1 truncate text-xs text-[#687371]">{teacher.courses.map((course) => course.title).join("، ")}</p></div></div></td><td className="px-4 py-4 text-center">{teacher.students_count} طالب</td><td className="px-4 py-4 text-center"><span className={`inline-flex whitespace-nowrap rounded-full px-4 py-1 text-xs font-medium ${teacher.pending_corrections_count > 0 ? "bg-[#fde68a] text-[#78350f]" : "bg-[#dcfce7] text-[#166534]"}`}>{teacher.pending_corrections_count > 0 ? `${teacher.pending_corrections_count} ${teacher.pending_corrections_count === 1 ? "مهمة" : "مهام"}` : "لا توجد مهام"}</span></td><td className="px-4 py-4"><div className="flex min-w-36 items-center gap-3"><span className="w-10 text-xs tabular-nums">{teacher.students_progress_percentage}%</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-[#eef1f0]" role="progressbar" aria-label={`إنجاز طلاب ${teacher.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={teacher.students_progress_percentage}><div className="h-full rounded-full bg-[#0d7a78]" style={{ width: `${teacher.students_progress_percentage}%` }} /></div></div></td><td className="px-4 py-4"><Link href={`/organization/teachers-progress/${encodeURIComponent(teacher.slug)}?${new URLSearchParams({ ...(search ? { fromSearch: search } : {}), ...(isActiveParam !== null ? { fromActive: isActiveParam } : {}), fromPage: String(page) }).toString()}`} className="inline-flex items-center gap-2 rounded-lg border border-[#d7e1de] px-3 py-2 text-xs font-medium text-[#006b62] hover:bg-[#f0f5f2]">عرض الطلاب <Image src="/organization-students-arrow.svg" width={5} height={7} alt="" aria-hidden /></Link></td></tr>)}
+                  {currentTeachers.data.data.map((teacher) => {
+                    const foundation = teacher.foundation ?? foundationMap[teacher.slug];
+                    const isFullyQualified = teacher.status === "accepted" && Boolean(foundation?.is_fully_activated);
+                    return (
+                      <tr key={teacher.slug} className="hover:bg-[#fafcfb]"><td className="px-4 py-4"><div className="flex items-center gap-3"><span className={`flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${teacherAvatarColor(teacher.name)}`} aria-hidden>{teacher.name.trim().slice(0, 1)}</span><div className="min-w-0"><p className="font-semibold text-[#181d1c]">{teacher.name}</p><p className="mt-1 truncate text-xs text-[#687371]">{teacher.courses.map((course) => course.title).join("، ")}</p></div></div></td><td className="px-4 py-4 text-center">{teacher.students_count} طالب</td><td className="px-4 py-4 text-center"><span className={`inline-flex whitespace-nowrap rounded-full px-4 py-1 text-xs font-medium ${teacher.pending_corrections_count > 0 ? "bg-[#fde68a] text-[#78350f]" : "bg-[#dcfce7] text-[#166534]"}`}>{teacher.pending_corrections_count > 0 ? `${teacher.pending_corrections_count} ${teacher.pending_corrections_count === 1 ? "مهمة" : "مهام"}` : "لا توجد مهام"}</span></td><td className="px-4 py-4"><div className="flex min-w-36 items-center gap-3"><span className="w-10 text-xs tabular-nums">{teacher.students_progress_percentage}%</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-[#eef1f0]" role="progressbar" aria-label={`إنجاز طلاب ${teacher.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={teacher.students_progress_percentage}><div className="h-full rounded-full bg-[#0d7a78]" style={{ width: `${teacher.students_progress_percentage}%` }} /></div></div></td><td className="px-4 py-4">{isFullyQualified ? <Link href={`/organization/teachers-progress/${encodeURIComponent(teacher.slug)}?${new URLSearchParams({ ...(search ? { fromSearch: search } : {}), ...(isActiveParam !== null ? { fromActive: isActiveParam } : {}), fromPage: String(page) }).toString()}`} className="inline-flex items-center gap-2 rounded-lg border border-[#d7e1de] px-3 py-2 text-xs font-medium text-[#006b62] hover:bg-[#f0f5f2]">عرض الطلاب <Image src="/organization-students-arrow.svg" width={5} height={7} alt="" aria-hidden /></Link> : <Link href={`/organization/teacher-qualifications/${encodeURIComponent(teacher.slug)}`} className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100">متابعة التأهيل</Link>}</td></tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

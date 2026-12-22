@@ -11,7 +11,7 @@ export function canApproveOrganizationTeacherQualification(
 export function getQualificationApprovalLabel(
   qualification: OrganizationTeacherQualification,
 ): string {
-  if (qualification.status === "accepted") return "تم اعتماد الاجتياز";
+  if (qualification.status === "accepted") return "تم اعتماد المتطلبات";
   if (qualification.status === "rejected") return "مطلوب إعادة التسليم";
   if (qualification.steps.some((step) => step.is_completed && step.status === "pending" && step.submitted_at !== null)) return "قيد المراجعة";
   if (qualification.status === "pending") return "لم يُطلب الاعتماد بعد";

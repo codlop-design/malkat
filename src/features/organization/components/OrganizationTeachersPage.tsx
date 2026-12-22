@@ -13,12 +13,15 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import BookLoader from "@/src/components/BookLoader";
+import { getOrganizationTeacherFoundationProgress } from "@/src/features/organization/api/teacherFoundationClient";
 import {
   createOrganizationTeacher, getOrganizationCourses, getOrganizationTeacher,
   getOrganizationTeacherError, getOrganizationTeachers,
   toggleOrganizationTeacherStatus, updateOrganizationTeacher,
 } from "@/src/features/organization/api/teachersClient";
 import { reviewOrganizationTeacherQualification } from "@/src/features/organization/api/teacherQualificationsClient";
+import type { OrganizationTeacherFoundationProgress } from "@/src/features/organization/types/teacherFoundation";
+import OrganizationTeacherFoundationStagesModal from "./OrganizationTeacherFoundationStagesModal";
 import type {
   OrganizationCourse, OrganizationTeacher, OrganizationTeachersPagination,
 } from "@/src/features/organization/types/teachers";
@@ -49,6 +52,17 @@ function getQualificationStatusClass(status: string) {
     default:
       return "bg-slate-100 text-slate-600";
   }
+}
+
+function getFoundationStatusClass(status: string, isActivated?: boolean) {
+  if (isActivated || status === "completed" || status === "accepted") {
+    return "bg-emerald-50 text-emerald-700";
+  }
+  if (status === "rejected") return "bg-rose-50 text-rose-700";
+  if (status === "in_progress" || status === "pending") {
+    return "bg-amber-50 text-amber-800";
+  }
+  return "bg-slate-100 text-slate-600";
 }
 
 export function TeacherModal({
@@ -223,6 +237,8 @@ export default function OrganizationTeachersPage({ organizationName, initialSucc
   const [modalOpen, setModalOpen] = useState(false);
   const [loadingTeacherSlug, setLoadingTeacherSlug] = useState("");
   const [detail, setDetail] = useState<OrganizationTeacher | null>(null);
+  const [foundationMap, setFoundationMap] = useState<Record<string, OrganizationTeacherFoundationProgress>>({});
+  const [stagesTeacher, setStagesTeacher] = useState<{ slug: string; name: string } | null>(null);
   const [confirmTeacher, setConfirmTeacher] = useState<OrganizationTeacher | null>(null);
   const [busySlug, setBusySlug] = useState("");
   const [uncertainStatusSlug, setUncertainStatusSlug] = useState("");
@@ -270,6 +286,35 @@ export default function OrganizationTeachersPage({ organizationName, initialSucc
     }
   }, []);
   useEffect(() => { const signal = { cancelled: false }; void Promise.resolve().then(() => loadCourses()).finally(() => { signal.cancelled = true; }); return () => { signal.cancelled = true; }; }, [loadCourses]);
+  useEffect(() => {
+    const missing = teachers.filter(
+      (t) => t.status === "accepted" && !t.foundation && !foundationMap[t.slug],
+    );
+    if (missing.length === 0) return;
+
+    const controller = new AbortController();
+    void Promise.all(
+      missing.map(async (t) => {
+        try {
+          const data = await getOrganizationTeacherFoundationProgress(t.slug, controller.signal);
+          return [t.slug, data] as const;
+        } catch {
+          return null;
+        }
+      }),
+    ).then((results) => {
+      if (controller.signal.aborted) return;
+      const updates: Record<string, OrganizationTeacherFoundationProgress> = {};
+      for (const entry of results) {
+        if (entry) updates[entry[0]] = entry[1];
+      }
+      if (Object.keys(updates).length > 0) {
+        setFoundationMap((prev) => ({ ...prev, ...updates }));
+      }
+    });
+
+    return () => controller.abort();
+  }, [foundationMap, teachers]);
   function closeModal() {
     setModalOpen(false);
     setModalTeacher(null);
@@ -363,7 +408,7 @@ export default function OrganizationTeachersPage({ organizationName, initialSucc
         <form className="flex w-full max-w-lg gap-2" onSubmit={(event) => { event.preventDefault(); setPage(1); setSubmittedSearch(search.trim()); }}><label className="relative flex-1"><span className="sr-only">البحث عن معلم</span><Search className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[#75817e]" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث بالاسم أو البريد أو الجوال" className={`${inputClass} py-2.5 pr-10`} /></label><button className="rounded-xl border border-[#d4dfdc] px-4 text-sm font-semibold hover:bg-[#f4f8f7]">بحث</button></form>
         <div role="group" aria-label="فلترة حالة الحساب" className="inline-flex shrink-0 items-center gap-1 rounded-2xl border border-[#bdc9c6] bg-[#f0f5f2] p-1.5">{([ ["all", "الكل"], ["active", "نشط"], ["inactive", "موقوف"] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setPage(1); }} className={`min-w-[68px] rounded-full px-4 py-2 text-sm font-semibold transition ${filter === value ? "bg-[#00655c] text-white" : "text-[#454f4d] hover:bg-white/70"}`}>{label}</button>)}</div>
       </div>
-      {loadError ? <div role="alert" className="m-5 flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><AlertCircle size={19} />{loadError}<button type="button" onClick={() => void fetchList()} className="mr-auto underline">إعادة المحاولة</button></div> : loading ? <div className="flex justify-center py-14"><BookLoader label="جارٍ تحميل المعلمين" /></div> : teachers.length === 0 ? <div className="flex flex-col items-center px-5 py-12 text-center"><Image src="/graduate-male.svg" alt="" width={64} height={64} className="size-16" aria-hidden /><h2 className="mt-4 font-bold">{count === 0 && !submittedSearch && filter === "all" ? "لا يوجد معلمون مسجلون بعد" : "لا توجد نتائج مطابقة"}</h2><p className="mt-2 text-sm text-[#687371]">{count === 0 && !submittedSearch && filter === "all" ? <>أضف أول معلم إلى <strong>{organizationName}</strong> لبدء تأهيله وتمكينه من إضافة الطلاب.</> : "جرّب تغيير كلمات البحث أو حالة الحساب."}</p>{count === 0 && !submittedSearch && filter === "all" ? <button type="button" onClick={() => { setModalTeacher(null); setModalOpen(true); }} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#007c70] px-5 py-3 text-sm font-semibold text-white"><Image src="/user-add-01-white.svg" alt="" width={18} height={18} aria-hidden />إضافة معلم</button> : null}</div> : <div className="max-w-full overflow-x-auto overscroll-x-contain"><table className="w-full min-w-[980px] text-right"><thead className="bg-[#f1f6f5] text-xs text-[#53605d]"><tr><th className="px-5 py-4 font-semibold">اسم المعلم</th><th className="px-4 py-4 font-semibold">البريد الإلكتروني</th><th className="px-4 py-4 font-semibold">رقم الجوال</th><th className="px-4 py-4 font-semibold">حالة الحساب</th><th className="px-4 py-4 font-semibold">حالة التأهيل</th><th className="px-5 py-4 text-left font-semibold">الإجراءات</th></tr></thead><tbody className="divide-y divide-[#edf2f1] text-sm">{teachers.map((teacher) => <tr key={teacher.slug} className="hover:bg-[#fbfdfc]"><td className="px-5 py-4"><button type="button" onClick={() => void openTeacherDetails(teacher)} className="font-semibold hover:text-[#007c70] hover:underline">{teacher.name}</button></td><td dir="ltr" className="px-4 py-4 text-right text-xs">{teacher.email}</td><td dir="ltr" className="px-4 py-4 text-right text-xs">{teacher.full_phone || "—"}</td><td className="px-4 py-4"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${teacher.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{teacher.is_active ? "نشط" : "موقوف"}</span></td><td className="px-4 py-4"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getQualificationStatusClass(teacher.status)}`}>{teacher.status_label || teacher.status || "—"}</span></td><td className="px-5 py-4"><div className="flex justify-end gap-2"><button type="button" disabled={loadingTeacherSlug === teacher.slug} onClick={() => void openEdit(teacher)} className="rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] px-4 py-2 text-xs font-semibold text-[#00655c] hover:bg-[#e4efec] disabled:opacity-50">{loadingTeacherSlug === teacher.slug ? "جارٍ التحميل…" : "تعديل"}</button><button type="button" disabled={busySlug === teacher.slug} onClick={() => setConfirmTeacher(teacher)} className={`rounded-xl border px-4 py-2 text-xs font-semibold disabled:opacity-50 ${teacher.is_active ? "border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100" : "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`}>{busySlug === teacher.slug ? "جارٍ التحديث…" : teacher.is_active ? "إيقاف" : "تفعيل"}</button></div></td></tr>)}</tbody></table></div>}
+      {loadError ? <div role="alert" className="m-5 flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><AlertCircle size={19} />{loadError}<button type="button" onClick={() => void fetchList()} className="mr-auto underline">إعادة المحاولة</button></div> : loading ? <div className="flex justify-center py-14"><BookLoader label="جارٍ تحميل المعلمين" /></div> : teachers.length === 0 ? <div className="flex flex-col items-center px-5 py-12 text-center"><Image src="/graduate-male.svg" alt="" width={64} height={64} className="size-16" aria-hidden /><h2 className="mt-4 font-bold">{count === 0 && !submittedSearch && filter === "all" ? "لا يوجد معلمون مسجلون بعد" : "لا توجد نتائج مطابقة"}</h2><p className="mt-2 text-sm text-[#687371]">{count === 0 && !submittedSearch && filter === "all" ? <>أضف أول معلم إلى <strong>{organizationName}</strong> لبدء تأهيله وتمكينه من إضافة الطلاب.</> : "جرّب تغيير كلمات البحث أو حالة الحساب."}</p>{count === 0 && !submittedSearch && filter === "all" ? <button type="button" onClick={() => { setModalTeacher(null); setModalOpen(true); }} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#007c70] px-5 py-3 text-sm font-semibold text-white"><Image src="/user-add-01-white.svg" alt="" width={18} height={18} aria-hidden />إضافة معلم</button> : null}</div> : <div className="max-w-full overflow-x-auto overscroll-x-contain"><table className="w-full min-w-[980px] text-right"><thead className="bg-[#f1f6f5] text-xs text-[#53605d]"><tr><th className="px-5 py-4 font-semibold">اسم المعلم</th><th className="px-4 py-4 font-semibold">البريد الإلكتروني</th><th className="px-4 py-4 font-semibold">رقم الجوال</th><th className="px-4 py-4 font-semibold">حالة الحساب</th><th className="px-4 py-4 font-semibold">حالة التأهيل</th><th className="px-4 py-4 font-semibold">مسار التأسيس</th><th className="px-5 py-4 text-left font-semibold">الإجراءات</th></tr></thead><tbody className="divide-y divide-[#edf2f1] text-sm">{teachers.map((teacher) => { const foundation = teacher.foundation ?? foundationMap[teacher.slug]; return <tr key={teacher.slug} className="hover:bg-[#fbfdfc]"><td className="px-5 py-4"><button type="button" onClick={() => void openTeacherDetails(teacher)} className="font-semibold hover:text-[#007c70] hover:underline">{teacher.name}</button></td><td dir="ltr" className="px-4 py-4 text-right text-xs">{teacher.email}</td><td dir="ltr" className="px-4 py-4 text-right text-xs">{teacher.full_phone || "—"}</td><td className="px-4 py-4"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${teacher.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{teacher.is_active ? "نشط" : "موقوف"}</span></td><td className="px-4 py-4"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getQualificationStatusClass(teacher.status)}`}>{teacher.status_label || teacher.status || "—"}</span></td><td className="px-4 py-4">{teacher.status !== "accepted" ? <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">مغلق (بانتظار التأهيل)</span> : <button type="button" onClick={() => setStagesTeacher({ slug: teacher.slug, name: teacher.name })} className="rounded-lg border border-[#bdc9c6] bg-[#f0f5f2] px-3 py-1.5 text-xs font-semibold text-[#00655c] hover:bg-[#e4efec]">عرض المراحل</button>}</td><td className="px-5 py-4"><div className="flex justify-end gap-2"><button type="button" disabled={loadingTeacherSlug === teacher.slug} onClick={() => void openEdit(teacher)} className="rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] px-4 py-2 text-xs font-semibold text-[#00655c] hover:bg-[#e4efec] disabled:opacity-50">{loadingTeacherSlug === teacher.slug ? "جارٍ التحميل…" : "تعديل"}</button><button type="button" disabled={busySlug === teacher.slug} onClick={() => setConfirmTeacher(teacher)} className={`rounded-xl border px-4 py-2 text-xs font-semibold disabled:opacity-50 ${teacher.is_active ? "border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100" : "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`}>{busySlug === teacher.slug ? "جارٍ التحديث…" : teacher.is_active ? "إيقاف" : "تفعيل"}</button></div></td></tr>; })}</tbody></table></div>}
       {!loading && !loadError && teachers.length > 0 ? <footer className="flex flex-col items-center justify-between gap-3 border-t border-[#e7eeec] px-5 py-4 text-xs text-[#687371] sm:flex-row"><span>عرض {pagination?.from ?? 0}–{pagination?.to ?? 0} من {count} معلم</span><nav aria-label="صفحات المعلمين" className="flex items-center gap-1"><button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)} className="rounded-lg border p-2 disabled:opacity-40"><ChevronRight size={16} /></button>{pageNumbers.map((number) => <button key={number} type="button" onClick={() => setPage(number)} aria-current={page === number ? "page" : undefined} className={`size-9 rounded-lg text-sm ${page === number ? "bg-[#007c70] text-white" : "hover:bg-[#eef4f2]"}`}>{number}</button>)}<button type="button" disabled={page >= (pagination?.last_page ?? 1)} onClick={() => setPage((current) => current + 1)} className="rounded-lg border p-2 disabled:opacity-40"><ChevronLeft size={16} /></button></nav></footer> : null}
     </section>
     {modalOpen || queryWantsAdd ? <TeacherModal key={modalTeacher?.slug ?? "new"} teacher={modalTeacher} courses={courses} coursesLoading={coursesLoading} coursesError={coursesError} onRetryCourses={() => void loadCourses()} onClose={closeModal} onSaved={saved} /> : null}
@@ -373,7 +418,7 @@ export default function OrganizationTeachersPage({ organizationName, initialSucc
         <header className="flex items-start justify-between border-b border-[#e8efed] bg-gradient-to-l from-[#f0f8f6] via-white to-white px-5 py-5 sm:px-7">
           <div className="flex min-w-0 items-center gap-4">
             <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#d9f1ed] text-xl font-bold text-[#007c70]">{detail.name.trim().charAt(0) || "م"}</span>
-            <div className="min-w-0"><p className="text-xs font-semibold text-[#007c70]">إدارة المعلمين</p><h2 id="teacher-details-title" className="mt-1 truncate text-xl font-bold text-[#17211f]">{detail.name}</h2><div className="mt-2 flex flex-wrap gap-2"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${detail.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{detail.is_active ? "حساب نشط" : "حساب موقوف"}</span><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getQualificationStatusClass(detail.status)}`}>{detail.status_label || detail.status || "—"}</span></div></div>
+            <div className="min-w-0"><p className="text-xs font-semibold text-[#007c70]">إدارة المعلمين</p><h2 id="teacher-details-title" className="mt-1 truncate text-xl font-bold text-[#17211f]">{detail.name}</h2><div className="mt-2 flex flex-wrap gap-2"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${detail.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{detail.is_active ? "حساب نشط" : "حساب موقوف"}</span><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getQualificationStatusClass(detail.status)}`}>التأهيل: {detail.status_label || detail.status || "—"}</span>{detail.status !== "accepted" ? <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">التأسيس: مغلق</span> : (detail.foundation ?? foundationMap[detail.slug]) ? (() => { const f = (detail.foundation ?? foundationMap[detail.slug])!; return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getFoundationStatusClass(f.status, f.is_fully_activated)}`}>التأسيس: {f.status_label} ({f.progress_percentage}%)</span>; })() : null}</div></div>
           </div>
           <button type="button" onClick={() => setDetail(null)} aria-label="إغلاق" className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#687371] transition hover:bg-[#e8f1ee] hover:text-[#00655c]"><X size={18} aria-hidden /></button>
         </header>
@@ -388,5 +433,6 @@ export default function OrganizationTeachersPage({ organizationName, initialSucc
         <footer className="flex justify-end border-t border-[#e8efed] bg-[#fbfdfc] px-5 py-4 sm:px-7"><button type="button" onClick={() => setDetail(null)} className="min-h-10 rounded-xl border border-[#cbd9d5] bg-white px-5 text-sm font-semibold text-[#00655c] transition hover:bg-[#f0f7f5]">إغلاق</button></footer>
       </section>
     </div> : null}
+    {stagesTeacher ? <OrganizationTeacherFoundationStagesModal teacherSlug={stagesTeacher.slug} teacherName={stagesTeacher.name} onClose={() => setStagesTeacher(null)} /> : null}
   </div>;
 }

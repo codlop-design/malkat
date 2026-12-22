@@ -21,9 +21,11 @@ import {
   SUBMISSION_TYPE_LABELS,
   TEMPLATE_TYPE_LABELS,
 } from "@/src/features/teacher/components/correctionLabels";
+import TeacherFoundationLockedState from "@/src/features/teacher/components/TeacherFoundationLockedState";
 import TeacherUnqualifiedState from "@/src/features/teacher/components/TeacherUnqualifiedState";
 import type {
   TeacherCorrectionsListData,
+  TeacherFoundationSummary,
   TeacherQualificationStatus,
 } from "@/src/features/teacher/types";
 import { cn } from "@/src/lib/utils";
@@ -31,11 +33,13 @@ import { cn } from "@/src/lib/utils";
 type TeacherCorrectionsViewProps = {
   initialData: TeacherCorrectionsListData | null;
   qualificationStatus: TeacherQualificationStatus | null;
+  foundationSummary?: TeacherFoundationSummary | null;
 };
 
 export default function TeacherCorrectionsView({
   initialData,
   qualificationStatus,
+  foundationSummary,
 }: TeacherCorrectionsViewProps) {
   const [data, setData] = useState<TeacherCorrectionsListData | null>(
     initialData,
@@ -50,6 +54,15 @@ export default function TeacherCorrectionsView({
 
   if (!isQualified) {
     return <TeacherUnqualifiedState sectionTitle="مراجعة التسليمات" />;
+  }
+
+  if (!data && foundationSummary && !foundationSummary.is_fully_activated) {
+    return (
+      <TeacherFoundationLockedState
+        sectionTitle="مراجعة التسليمات"
+        foundationSummary={foundationSummary}
+      />
+    );
   }
 
   if (!data) {

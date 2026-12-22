@@ -40,6 +40,8 @@ import { cn } from "@/src/lib/utils";
 
 type TeacherQualificationViewProps = {
   initialData: TeacherQualificationData | null;
+  isFoundationCompleted?: boolean;
+  onGoToStep2?: () => void;
 };
 
 type FileTypeKey = "video" | "personal_photo" | "id_document";
@@ -384,6 +386,8 @@ function QualificationItemPreview({
 
 export default function TeacherQualificationView({
   initialData,
+  isFoundationCompleted = false,
+  onGoToStep2,
 }: TeacherQualificationViewProps) {
   const router = useRouter();
   const [data, setData] = useState<TeacherQualificationData | null>(initialData);
@@ -726,7 +730,9 @@ export default function TeacherQualificationView({
                 </div>
                 <p className="mt-1 text-xs text-[#4B5563]">
                   {isAccepted
-                    ? "تم اعتماد تأهيلك من الإدارة بنجاح، ويمكنك الآن إضافة الطلاب ومتابعتهم."
+                    ? isFoundationCompleted
+                      ? "تم اعتماد تأهيلك واجتياز مسار التأسيس بنجاح، ويمكنك الآن إضافة الطلاب ومتابعتهم."
+                      : "تم اعتماد بيانات التأهيل بنجاح، استكمل الخطوة الثانية (مسار التأسيس) لتفعيل إضافة الطلاب ومتابعتهم."
                     : data.status === "rejected"
                       ? "يرجى مراجعة سبب الرفض في العناصر المرفوضة وتحديثها."
                       : "ارفع جميع المتطلبات أدناه، ويمكنك تعديل أي عنصر طالما لم يتم اعتماده نهائياً."}
@@ -734,7 +740,7 @@ export default function TeacherQualificationView({
               </div>
             </div>
 
-            {isAccepted ? (
+            {isAccepted && isFoundationCompleted ? (
               <Link
                 href="/teacher/students"
                 className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-primary/90 sm:self-center"
@@ -742,6 +748,25 @@ export default function TeacherQualificationView({
                 <UserPlus className="size-4" aria-hidden />
                 <span>إضافة طلاب</span>
               </Link>
+            ) : isAccepted ? (
+              onGoToStep2 ? (
+                <button
+                  type="button"
+                  onClick={onGoToStep2}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-primary/90 sm:self-center"
+                >
+                  <Award className="size-4" aria-hidden />
+                  <span>الانتقال لمسار التأسيس</span>
+                </button>
+              ) : (
+                <Link
+                  href="/teacher/qualification?step=2"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-primary/90 sm:self-center"
+                >
+                  <Award className="size-4" aria-hidden />
+                  <span>الانتقال لمسار التأسيس</span>
+                </Link>
+              )
             ) : null}
           </div>
         </div>

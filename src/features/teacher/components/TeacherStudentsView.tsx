@@ -22,10 +22,12 @@ import {
   fetchTeacherStudents,
   toggleTeacherStudentStatus,
 } from "@/src/features/teacher/api/studentsClient";
+import TeacherFoundationLockedState from "@/src/features/teacher/components/TeacherFoundationLockedState";
 import TeacherStudentFormModal from "@/src/features/teacher/components/TeacherStudentFormModal";
 import TeacherUnqualifiedState from "@/src/features/teacher/components/TeacherUnqualifiedState";
 import type {
   TeacherCourseSummary,
+  TeacherFoundationSummary,
   TeacherQualificationStatus,
   TeacherStudentItem,
   TeacherStudentsListData,
@@ -36,12 +38,14 @@ type TeacherStudentsViewProps = {
   initialData: TeacherStudentsListData | null;
   availableCourses: TeacherCourseSummary[];
   qualificationStatus: TeacherQualificationStatus | null;
+  foundationSummary?: TeacherFoundationSummary | null;
 };
 
 export default function TeacherStudentsView({
   initialData,
   availableCourses,
   qualificationStatus,
+  foundationSummary,
 }: TeacherStudentsViewProps) {
   const [data, setData] = useState<TeacherStudentsListData | null>(initialData);
   const [search, setSearch] = useState("");
@@ -57,6 +61,15 @@ export default function TeacherStudentsView({
 
   if (!isQualified) {
     return <TeacherUnqualifiedState sectionTitle="إدارة الطلاب" />;
+  }
+
+  if (!data && foundationSummary && !foundationSummary.is_fully_activated) {
+    return (
+      <TeacherFoundationLockedState
+        sectionTitle="إدارة الطلاب"
+        foundationSummary={foundationSummary}
+      />
+    );
   }
 
   if (!data) {

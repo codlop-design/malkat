@@ -20,6 +20,7 @@ export default async function TeacherCorrectionsPage() {
     <TeacherCorrectionsView
       initialData={correctionsData}
       qualificationStatus={dashboard?.qualification_status ?? null}
+      foundationSummary={dashboard?.foundation ?? null}
     />
   );
 }

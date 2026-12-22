@@ -18,6 +18,13 @@ export const ORGANIZATION_API_ENDPOINTS = {
     `${VERSION}/organization/teachers/${encodeURIComponent(teacherSlug)}/qualifications/review`,
   teacherQualificationStepReview: (teacherSlug: string, stepSlug: string) =>
     `${VERSION}/organization/teachers/${encodeURIComponent(teacherSlug)}/qualifications/${encodeURIComponent(stepSlug)}/review`,
+  teacherFoundationByTeacher: (teacherSlug: string) =>
+    `${VERSION}/organization/teacher-foundation/teachers/${encodeURIComponent(teacherSlug)}`,
+  teacherFoundationStages: (teacherSlug: string) =>
+    `${VERSION}/organization/teacher-foundation/teachers/${encodeURIComponent(teacherSlug)}/stages`,
+  teacherFoundationCorrections: `${VERSION}/organization/teacher-foundation/corrections`,
+  teacherFoundationCorrectionBySlug: (correctionSlug: string) =>
+    `${VERSION}/organization/teacher-foundation/corrections/${encodeURIComponent(correctionSlug)}`,
   teacherStudentsProgress: (teacherSlug: string) =>
     `${VERSION}/organization/teachers/${encodeURIComponent(teacherSlug)}/students`,
   students: `${VERSION}/organization/students`,

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
+import { getTeacherFoundation } from "@/src/features/teacher/api/foundationServer";
 import { getTeacherQualification } from "@/src/features/teacher/api/qualificationServer";
-import TeacherQualificationView from "@/src/features/teacher/components/TeacherQualificationView";
+import TeacherQualificationStepper from "@/src/features/teacher/components/TeacherQualificationStepper";
 
 export const metadata: Metadata = {
   title: "مسار تأهيل المعلم",
@@ -9,8 +10,32 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function TeacherQualificationPage() {
-  const qualification = await getTeacherQualification();
+type PageProps = {
+  searchParams: Promise<{ step?: string }>;
+};
 
-  return <TeacherQualificationView initialData={qualification} />;
+export default async function TeacherQualificationPage({
+  searchParams,
+}: PageProps) {
+  const query = await searchParams;
+  const [qualification, foundation] = await Promise.all([
+    getTeacherQualification(),
+    getTeacherFoundation(),
+  ]);
+
+  const isStep1Accepted =
+    qualification?.status === "accepted" ||
+    qualification?.status === "approved";
+
+  let initialStep: 1 | 2 = isStep1Accepted && !foundation.data?.is_fully_activated ? 2 : 1;
+  if (query.step === "1") initialStep = 1;
+  if (query.step === "2") initialStep = 2;
+
+  return (
+    <TeacherQualificationStepper
+      initialStep={initialStep}
+      qualification={qualification}
+      foundation={foundation}
+    />
+  );
 }

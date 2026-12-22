@@ -18,6 +18,12 @@ export type OrganizationTeacher = {
     total_steps: number;
     progress_percentage: number;
   };
+  foundation?: {
+    status: string;
+    status_label: string;
+    progress_percentage: number;
+    is_fully_activated?: boolean;
+  } | null;
   students_count: number;
   students_progress_percentage: number;
   pending_corrections_count: number;

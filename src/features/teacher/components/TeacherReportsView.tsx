@@ -22,9 +22,11 @@ import {
   formatTeacherDateTime,
   SUBMISSION_TYPE_LABELS,
 } from "@/src/features/teacher/components/correctionLabels";
+import TeacherFoundationLockedState from "@/src/features/teacher/components/TeacherFoundationLockedState";
 import TeacherUnqualifiedState from "@/src/features/teacher/components/TeacherUnqualifiedState";
 import type {
   TeacherCourseSummary,
+  TeacherFoundationSummary,
   TeacherQualificationStatus,
   TeacherReportData,
 } from "@/src/features/teacher/types";
@@ -33,12 +35,14 @@ type TeacherReportsViewProps = {
   initialData: TeacherReportData | null;
   availableCourses: TeacherCourseSummary[];
   qualificationStatus: TeacherQualificationStatus | null;
+  foundationSummary?: TeacherFoundationSummary | null;
 };
 
 export default function TeacherReportsView({
   initialData,
   availableCourses,
   qualificationStatus,
+  foundationSummary,
 }: TeacherReportsViewProps) {
   const [data, setData] = useState<TeacherReportData | null>(initialData);
   const [courseSlug, setCourseSlug] = useState("");
@@ -51,6 +55,15 @@ export default function TeacherReportsView({
 
   if (!isQualified) {
     return <TeacherUnqualifiedState sectionTitle="تقارير المعلم" />;
+  }
+
+  if (!data && foundationSummary && !foundationSummary.is_fully_activated) {
+    return (
+      <TeacherFoundationLockedState
+        sectionTitle="تقارير المعلم"
+        foundationSummary={foundationSummary}
+      />
+    );
   }
 
   if (!data) {
