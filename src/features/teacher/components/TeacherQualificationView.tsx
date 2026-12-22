@@ -776,10 +776,24 @@ export default function TeacherQualificationView({
         {QUALIFICATION_REQUIREMENTS.map((spec) => {
           const Icon = spec.icon;
           const existing = itemsByType.get(spec.type);
+          const effectiveItemStatus =
+            existing?.status === "pending" && data.status === "rejected"
+              ? "rejected"
+              : existing?.status === "pending" && isAccepted
+                ? "accepted"
+                : existing?.status;
           const itemAccepted =
-            existing?.status === "accepted" || existing?.status === "approved";
-          const itemRejected = existing?.status === "rejected";
-          const badge = existing ? getStatusBadge(existing.status) : null;
+            effectiveItemStatus === "accepted" || effectiveItemStatus === "approved";
+          const itemRejected = effectiveItemStatus === "rejected";
+          const badge = effectiveItemStatus
+            ? getStatusBadge(effectiveItemStatus)
+            : null;
+          const itemStatusLabel =
+            existing?.status === "pending" && data.status === "rejected"
+              ? "مرفوض"
+              : existing?.status === "pending" && isAccepted
+                ? "معتمد"
+                : existing?.status_label;
           const submittedLabel = existing
             ? formatDate(existing.submitted_at)
             : null;
@@ -828,7 +842,7 @@ export default function TeacherQualificationView({
                     badge ? badge.pill : "bg-[#F3F6F5] text-[#6B7280]",
                   )}
                 >
-                  {existing ? existing.status_label : "لم يُرسل بعد"}
+                  {existing ? itemStatusLabel : "لم يُرسل بعد"}
                 </span>
               </div>
 

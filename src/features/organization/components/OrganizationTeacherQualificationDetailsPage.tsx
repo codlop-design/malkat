@@ -76,6 +76,7 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
   const [qualificationOpen, setQualificationOpen] = useState(false);
   const [foundationOpen, setFoundationOpen] = useState(false);
   const [stagesModalOpen, setStagesModalOpen] = useState(false);
+  const [rejectionModalOpen, setRejectionModalOpen] = useState(false);
   const requestKey = `${teacherSlug}:${retry}`;
 
   useEffect(() => {
@@ -299,6 +300,15 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
   const approvalLabel = getQualificationApprovalLabel(qualification);
   const progressAvailable = Number.isFinite(qualification.progress_percentage) && qualification.progress_percentage >= 0 && qualification.progress_percentage <= 100;
   const detailHref = `/organization/teacher-qualifications/${encodeURIComponent(teacherSlug)}`;
+  const generalRejectionReason = qualification.rejection_reason?.trim() || "";
+  const stepRejectionReasons = qualification.steps
+    .filter((step) => step.status === "rejected" && Boolean(step.rejection_reason?.trim()))
+    .map((step) => ({
+      slug: step.slug,
+      title: step.title,
+      reason: step.rejection_reason!.trim(),
+    }));
+  const hasRejectionReasons = Boolean(generalRejectionReason) || stepRejectionReasons.length > 0;
 
   return (
     <div className="min-w-0">
@@ -322,31 +332,50 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
       </section>
 
       <section className="mt-5 overflow-hidden rounded-xl border border-[#d7e1de] bg-white">
-        <button
-          type="button"
-          onClick={() => setQualificationOpen((prev) => !prev)}
-          aria-expanded={qualificationOpen}
-          className="flex w-full flex-col justify-between gap-2 border-b border-[#e5ebe9] p-5 text-right transition hover:bg-[#f9fcfb] sm:flex-row sm:items-center"
-        >
-          <div>
-            <h2 className="text-lg font-bold text-[#181d1c]">الخطوة الأولى: مسار التأهيل</h2>
-            <p className="mt-1 text-sm text-[#687371]">متطلبات ووثائق التأهيل المقدمة من المعلم وحالة مراجعتها.</p>
-          </div>
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col justify-between gap-2 border-b border-[#e5ebe9] p-5 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            onClick={() => setQualificationOpen((prev) => !prev)}
+            aria-expanded={qualificationOpen}
+            className="flex flex-1 items-center justify-between gap-2 text-right"
+          >
+            <div>
+              <h2 className="text-lg font-bold text-[#181d1c]">الخطوة الأولى: مسار التأهيل</h2>
+              <p className="mt-1 text-sm text-[#687371]">متطلبات ووثائق التأهيل المقدمة من المعلم وحالة مراجعتها.</p>
+            </div>
+          </button>
+          <div className="flex items-center gap-3 self-end sm:self-center">
             <span className="text-sm text-[#687371]">{qualification.completed_steps} / {qualification.total_steps} مكتمل</span>
-            {qualificationOpen ? <ChevronUp size={18} className="text-[#53605d]" aria-hidden /> : <ChevronDown size={18} className="text-[#53605d]" aria-hidden />}
+            {hasRejectionReasons ? (
+              <button
+                type="button"
+                onClick={() => setRejectionModalOpen(true)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+              >
+                <CircleAlert size={14} aria-hidden />
+                <span>عرض سبب الرفض</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setQualificationOpen((prev) => !prev)}
+              aria-label={qualificationOpen ? "طي مسار التأهيل" : "فتح مسار التأهيل"}
+              className="flex size-8 items-center justify-center rounded-lg text-[#53605d] transition hover:bg-[#f0f5f2]"
+            >
+              {qualificationOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+            </button>
           </div>
-        </button>
+        </div>
         {qualificationOpen ? (
           qualification.steps.length ? <ol className="divide-y divide-[#e5ebe9]">{qualification.steps.map((step, index) => {
-            const presentation = stepPresentation(step.status);
+            const effectiveStatus = step.status === "pending" && qualification.status !== "pending" ? qualification.status : step.status;
+            const effectiveLabel = step.status === "pending" && qualification.status === "rejected" ? "مرفوض" : step.status === "pending" && qualification.status === "accepted" ? "معتمد" : (step.status_label || (step.is_completed ? "الحالة غير متاحة" : "غير مكتمل"));
+            const presentation = stepPresentation(effectiveStatus);
             const isSubmitted = step.is_completed || Boolean(step.submitted_at);
-            return <li key={step.slug} className="flex gap-4 p-5"><div className="flex shrink-0 flex-col items-center"><span className={`flex size-8 items-center justify-center rounded-full ${presentation.className}`}>{presentation.icon}</span>{index < qualification.steps.length - 1 ? <span className="mt-2 min-h-5 w-px flex-1 bg-[#dfe8e4]" /> : null}</div><article className="min-w-0 flex-1"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div className="min-w-0"><h3 className="break-words font-semibold text-[#181d1c]">{step.title}</h3></div><span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${presentation.className}`}>{step.status_label || (step.is_completed ? "الحالة غير متاحة" : "غير مكتمل")}</span></div>{step.value ? <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-[#f7faf8] p-3 text-sm leading-6 text-[#3e4947]">{step.value}</p> : null}{step.rejection_reason ? <p className="mt-3 rounded-lg border border-[#f0d6d1] bg-[#fff7f5] p-3 text-sm leading-6 text-[#8b3830]">ملاحظة المراجعة: {step.rejection_reason}</p> : null}<div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#687371]">{step.submitted_at ? <span>تاريخ التسليم: {formatDate(step.submitted_at)}</span> : null}{step.file_url ? <button type="button" disabled={loadingFileSlug === step.slug} onClick={() => void openQualificationFile(step.slug, step.title)} className="inline-flex items-center gap-1 rounded-lg border border-[#d7e1de] px-3 py-2 font-medium text-[#006b62] hover:bg-[#f3f8f6] disabled:cursor-wait disabled:opacity-60">{loadingFileSlug === step.slug ? <RotateCcw size={14} className="animate-spin" aria-hidden /> : <FileText size={14} aria-hidden />}{loadingFileSlug === step.slug ? "جارٍ تحميل الوثيقة" : "عرض الوثيقة"}</button> : null}{isSubmitted ? <button type="button" onClick={() => setReviewStep(step)} className="inline-flex items-center gap-1 rounded-lg bg-[#006b62] px-3 py-2 font-semibold text-white hover:bg-[#00574f]">{step.status === "accepted" || step.status === "rejected" ? "تعديل مراجعة الخطوة" : "مراجعة الخطوة"}</button> : <span className="rounded-lg bg-[#f0f5f2] px-3 py-2 text-[#687371]">بانتظار تسليم المعلم</span>}</div></article></li>;
+            return <li key={step.slug} className="flex gap-4 p-5"><div className="flex shrink-0 flex-col items-center"><span className={`flex size-8 items-center justify-center rounded-full ${presentation.className}`}>{presentation.icon}</span>{index < qualification.steps.length - 1 ? <span className="mt-2 min-h-5 w-px flex-1 bg-[#dfe8e4]" /> : null}</div><article className="min-w-0 flex-1"><div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start"><div className="min-w-0"><h3 className="break-words font-semibold text-[#181d1c]">{step.title}</h3></div><span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${presentation.className}`}>{effectiveLabel}</span></div>{step.value ? <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-[#f7faf8] p-3 text-sm leading-6 text-[#3e4947]">{step.value}</p> : null}{step.rejection_reason ? <p className="mt-3 rounded-lg border border-[#f0d6d1] bg-[#fff7f5] p-3 text-sm leading-6 text-[#8b3830]">ملاحظة المراجعة: {step.rejection_reason}</p> : null}<div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#687371]">{step.submitted_at ? <span>تاريخ التسليم: {formatDate(step.submitted_at)}</span> : null}{step.file_url ? <button type="button" disabled={loadingFileSlug === step.slug} onClick={() => void openQualificationFile(step.slug, step.title)} className="inline-flex items-center gap-1 rounded-lg border border-[#d7e1de] px-3 py-2 font-medium text-[#006b62] hover:bg-[#f3f8f6] disabled:cursor-wait disabled:opacity-60">{loadingFileSlug === step.slug ? <RotateCcw size={14} className="animate-spin" aria-hidden /> : <FileText size={14} aria-hidden />}{loadingFileSlug === step.slug ? "جارٍ تحميل الوثيقة" : "عرض الوثيقة"}</button> : null}{isSubmitted && qualification.status === "pending" ? <button type="button" onClick={() => setReviewStep(step)} className="inline-flex items-center gap-1 rounded-lg bg-[#006b62] px-3 py-2 font-semibold text-white hover:bg-[#00574f]">{step.status === "accepted" || step.status === "rejected" ? "تعديل مراجعة الخطوة" : "مراجعة الخطوة"}</button> : !isSubmitted ? <span className="rounded-lg bg-[#f0f5f2] px-3 py-2 text-[#687371]">بانتظار تسليم المعلم</span> : null}</div></article></li>;
           })}</ol> : <div className="p-8 text-center text-sm text-[#687371]">لا توجد عناصر تأهيل في الاستجابة الحالية.</div>
         ) : null}
       </section>
-
-      {qualification.rejection_reason ? <section className="mt-5 rounded-xl border border-[#f0d6d1] bg-[#fff7f5] p-5"><h2 className="font-semibold text-[#8b3830]">ملاحظة المراجعة</h2><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#6f403a]">{qualification.rejection_reason}</p></section> : null}
 
       <section className="mt-5 overflow-hidden rounded-xl border border-[#d7e1de] bg-white">
         <div className="flex flex-col justify-between gap-3 border-b border-[#e5ebe9] p-5 sm:flex-row sm:items-center">
@@ -466,6 +495,71 @@ export default function OrganizationTeacherQualificationDetailsPage({ teacherSlu
       {confirmApproval ? <QualificationApprovalModal teacherName={qualification.name} busy={busy} uncertain={uncertainApproval} onRefresh={() => void refreshApprovalStatus()} onClose={() => { setConfirmApproval(false); setUncertainApproval(false); }} onConfirm={() => void approveQualification()} /> : null}
       {reviewStep ? <QualificationStepReviewModal stepTitle={reviewStep.title} currentStatus={reviewStep.status_label || "الحالة غير متاحة"} busy={busy} onClose={() => setReviewStep(null)} onConfirm={(status, reason) => void submitStepReview(status, reason)} /> : null}
       {stagesModalOpen ? <OrganizationTeacherFoundationStagesModal teacherSlug={teacherSlug} teacherName={qualification.name} onClose={() => setStagesModalOpen(false)} /> : null}
+      {rejectionModalOpen ? (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setRejectionModalOpen(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="qualification-rejection-reasons-title"
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#d7e1de] bg-white shadow-2xl"
+          >
+            <header className="flex items-center justify-between border-b border-[#e5ebe9] px-5 py-4">
+              <h2 id="qualification-rejection-reasons-title" className="text-base font-bold text-[#181d1c]">
+                أسباب رفض متطلبات التأهيل
+              </h2>
+              <button
+                type="button"
+                onClick={() => setRejectionModalOpen(false)}
+                aria-label="إغلاق"
+                className="rounded-full p-1.5 text-[#53605d] hover:bg-[#f0f5f2]"
+              >
+                <X size={18} aria-hidden />
+              </button>
+            </header>
+            <div className="max-h-[70vh] space-y-4 overflow-y-auto p-5">
+              {generalRejectionReason && stepRejectionReasons.length === 0 ? (
+                <div className="rounded-xl border border-[#f0d6d1] bg-[#fff7f5] p-4">
+                  <p className="text-xs font-bold text-[#8b3830]">سبب الرفض العام</p>
+                  <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-[#6f403a]">
+                    {generalRejectionReason}
+                  </p>
+                </div>
+              ) : null}
+
+              {stepRejectionReasons.length > 0 ? (
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold text-[#3e4947]">أسباب رفض العناصر الفردية</p>
+                  {stepRejectionReasons.map((item) => (
+                    <div
+                      key={item.slug}
+                      className="rounded-xl border border-[#f0d6d1] bg-[#fff7f5] p-3.5"
+                    >
+                      <p className="text-xs font-bold text-[#8b3830]">{item.title}</p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#6f403a]">
+                        {item.reason}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <footer className="flex justify-end border-t border-[#e5ebe9] bg-[#fbfdfc] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setRejectionModalOpen(false)}
+                className="rounded-xl border border-[#d4dfdc] bg-white px-4 py-2 text-sm font-semibold text-[#181d1c] hover:bg-[#f4f8f7]"
+              >
+                إغلاق
+              </button>
+            </footer>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }
