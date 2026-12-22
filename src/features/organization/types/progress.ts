@@ -217,6 +217,8 @@ export type OrganizationStudentCorrectionsResponse = {
 export type OrganizationStudentStageExam = {
   quiz_id: number;
   type: string;
+  category?: string | null;
+  title?: string | null;
   status: string;
   score: number | null;
   attempt_slug: string | null;

@@ -114,6 +114,10 @@ function stageStatusBadge(status: string) {
 
 function examTypeLabel(type: string) {
   switch (type) {
+    case "performance_task":
+      return "مهمة أدائية";
+    case "assessment":
+      return "تقويم";
     case "lesson_quiz":
       return "اختبار درس";
     case "content_quiz":
@@ -125,6 +129,16 @@ function examTypeLabel(type: string) {
     default:
       return type;
   }
+}
+
+function examSortOrder(exam: { type: string; category?: string | null }) {
+  if (exam.type === "lesson_quiz" || exam.type === "content_quiz") {
+    return 0;
+  }
+  if (exam.category === "performance_task" || exam.type === "performance_task") {
+    return 1;
+  }
+  return 2;
 }
 
 function examStatusBadge(status: string) {
@@ -550,7 +564,9 @@ export default function OrganizationStudentsProgressPage({ organizationName }: {
                                         لا توجد اختبارات في هذه المرحلة.
                                       </p>
                                     ) : (
-                                      stage.exams.map((exam) => {
+                                      [...stage.exams]
+                                        .sort((a, b) => examSortOrder(a) - examSortOrder(b))
+                                        .map((exam) => {
                                         const eBadge = examStatusBadge(exam.status);
                                         return (
                                           <div
