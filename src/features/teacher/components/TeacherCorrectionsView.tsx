@@ -220,8 +220,8 @@ export default function TeacherCorrectionsView({
           </div>
         ) : (
           <>
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full border-collapse text-right">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[780px] border-collapse text-right">
                 <thead>
                   <tr className="border-b border-[#E8F1EF] bg-[#F1F6F5] text-xs font-bold text-[#4B5563]">
                     <th className="px-5 py-3.5">الطالب</th>
@@ -325,65 +325,6 @@ export default function TeacherCorrectionsView({
                   })}
                 </tbody>
               </table>
-            </div>
-
-            <div className="flex flex-col gap-3 p-4 md:hidden">
-              {data.items.map((item) => {
-                const badge = getCorrectionStatusBadge(
-                  item.needs_review,
-                  item.passed,
-                  item.status,
-                );
-                return (
-                  <div
-                    key={item.slug}
-                    className="flex flex-col gap-2.5 rounded-2xl border border-[#E8F1EF] bg-[#FAFDFC] p-4"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-bold text-[#171717]">
-                          {item.student?.name ?? "طالب"}
-                        </p>
-                        <p className="text-xs font-semibold text-[#4B5563]">
-                          {item.title}
-                        </p>
-                      </div>
-                      <span
-                        className={cn(
-                          "rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-                          badge.pill,
-                        )}
-                      >
-                        {item.status_label}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6B7280]">
-                      <span>
-                        {SUBMISSION_TYPE_LABELS[item.submission_type] ??
-                          item.submission_type}
-                      </span>
-                      <span>•</span>
-                      <span>
-                        {TEMPLATE_TYPE_LABELS[item.template_type] ??
-                          item.template_type}
-                      </span>
-                      <span>•</span>
-                      <span className="font-bold text-[#171717]">
-                        {item.score}%
-                      </span>
-                    </div>
-
-                    <Link
-                      href={`/teacher/corrections/${item.slug}`}
-                      className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white"
-                    >
-                      <Eye className="size-3.5" aria-hidden />
-                      <span>{badge.isPending ? "مراجعة وتصحيح" : "عرض"}</span>
-                    </Link>
-                  </div>
-                );
-              })}
             </div>
           </>
         )}

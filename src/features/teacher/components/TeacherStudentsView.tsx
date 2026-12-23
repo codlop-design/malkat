@@ -383,8 +383,8 @@ export default function TeacherStudentsView({
           </div>
         ) : (
           <>
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full border-collapse text-right">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[820px] border-collapse text-right">
                 <thead>
                   <tr className="border-b border-[#E8F1EF] bg-[#F1F6F5] text-xs font-bold text-[#4B5563]">
                     <th className="px-5 py-3.5">اسم الطالب</th>
@@ -510,98 +510,6 @@ export default function TeacherStudentsView({
                   })}
                 </tbody>
               </table>
-            </div>
-
-            <div className="flex flex-col gap-3 p-4 md:hidden">
-              {data.items.map((student) => {
-                const isToggling = togglingSlug === student.slug;
-                return (
-                  <div
-                    key={student.slug}
-                    className="flex flex-col gap-3 rounded-2xl border border-[#E8F1EF] bg-[#FAFDFC] p-4"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h2 className="text-sm font-bold text-[#171717]">
-                          {student.name}
-                        </h2>
-                        <p className="mt-0.5 text-xs text-[#6B7280]" dir="ltr">
-                          {student.email}
-                          {student.full_phone ? ` • ${student.full_phone}` : ""}
-                        </p>
-                      </div>
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-                          student.is_active
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-rose-100 text-rose-700",
-                        )}
-                      >
-                        {student.is_active ? (
-                          <CheckCircle2 className="size-3" aria-hidden />
-                        ) : null}
-                        <span>{student.is_active ? "نشط" : "موقوف"}</span>
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-[#4B5563]">
-                      <span>{student.current_stage ?? "لم يبدأ بعد"}</span>
-                      <span className="font-bold text-primary">
-                        {student.progress_percentage}%
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <Link
-                        href={`/teacher/students/${student.slug}`}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#D9E5E3] bg-white px-3 py-1.5 text-xs font-bold text-primary"
-                      >
-                        <Eye className="size-3.5" aria-hidden />
-                        <span>متابعة</span>
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => openStagesModal(student)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#D9E5E3] bg-white px-3 py-1.5 text-xs font-bold text-[#0F4C46]"
-                      >
-                        <Layers className="size-3.5" aria-hidden />
-                        <span>عرض المراحل</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!isQualified}
-                        onClick={() => {
-                          setEditingStudent(student);
-                          setModalOpen(true);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#D9E5E3] bg-white px-3 py-1.5 text-xs font-bold text-[#0F4C46] disabled:opacity-50"
-                      >
-                        <Edit3 className="size-3.5" aria-hidden />
-                        <span>تعديل</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!isQualified || isToggling}
-                        onClick={() => void handleToggleStatus(student)}
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold disabled:opacity-50",
-                          student.is_active
-                            ? "border-rose-200 bg-rose-50 text-rose-700"
-                            : "border-emerald-200 bg-emerald-50 text-emerald-700",
-                        )}
-                      >
-                        {isToggling ? (
-                          <BookLoader size="xs" showLabel={false} label="جارٍ تحديث الحالة" />
-                        ) : (
-                          <Power className="size-3.5" aria-hidden />
-                        )}
-                        <span>{student.is_active ? "إيقاف" : "تفعيل"}</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </>
         )}
