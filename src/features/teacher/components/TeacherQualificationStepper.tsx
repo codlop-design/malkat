@@ -41,7 +41,7 @@ export default function TeacherQualificationStepper({
           type="button"
           onClick={() => setActiveStep(1)}
           className={cn(
-            "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-right transition",
+            "flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-right transition",
             activeStep === 1
               ? "border-[#0F4C46] bg-[#eef7f6] text-[#0F4C46]"
               : "border-transparent bg-[#f7faf9] text-[#53605d] hover:bg-[#eff5f3]",
@@ -80,7 +80,7 @@ export default function TeacherQualificationStepper({
           type="button"
           onClick={() => setActiveStep(2)}
           className={cn(
-            "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-right transition",
+            "flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-right transition",
             activeStep === 2
               ? "border-[#0F4C46] bg-[#eef7f6] text-[#0F4C46]"
               : "border-transparent bg-[#f7faf9] text-[#53605d] hover:bg-[#eff5f3]",

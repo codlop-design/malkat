@@ -2,6 +2,7 @@
 
 import {
   AlertCircle,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -306,33 +307,47 @@ export default function OrganizationTeacherFoundationCorrectionsPage({
             searchPlaceholder="ابحث عن معلم..."
           />
 
-          <select
-            value={filters.course_slug}
-            onChange={(e) =>
-              updateQuery({ course_slug: e.target.value || undefined })
-            }
-            className={inputClass}
-          >
-            <option value="">كل البرامج</option>
-            {courses.map((course) => (
-              <option key={course.slug} value={course.slug}>
-                {course.title}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={filters.course_slug}
+              onChange={(e) =>
+                updateQuery({ course_slug: e.target.value || undefined })
+              }
+              className={`${inputClass} appearance-none pl-10`}
+            >
+              <option value="">كل البرامج</option>
+              {courses.map((course) => (
+                <option key={course.slug} value={course.slug}>
+                  {course.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#53605d]"
+              aria-hidden
+            />
+          </div>
 
-          <select
-            value={filters.status}
-            onChange={(e) =>
-              updateQuery({ status: e.target.value || undefined })
-            }
-            className={inputClass}
-          >
-            <option value="">كل الحالات</option>
-            <option value="pending">بانتظار التصحيح</option>
-            <option value="passed">ناجح / مقبول</option>
-            <option value="failed">راسب / مرفوض</option>
-          </select>
+          <div className="relative">
+            <select
+              value={filters.status}
+              onChange={(e) =>
+                updateQuery({ status: e.target.value || undefined })
+              }
+              className={`${inputClass} appearance-none pl-10`}
+            >
+              <option value="">كل الحالات</option>
+              <option value="pending">بانتظار التصحيح</option>
+              <option value="passed">ناجح / مقبول</option>
+              <option value="failed">راسب / مرفوض</option>
+            </select>
+            <ChevronDown
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#53605d]"
+              aria-hidden
+            />
+          </div>
         </div>
       </section>
 
@@ -375,16 +390,16 @@ export default function OrganizationTeacherFoundationCorrectionsPage({
       ) : (
         <section className="overflow-hidden rounded-3xl border border-[#bdc9c6] bg-white shadow-xs">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-right text-sm">
-              <thead className="border-b border-[#d8e2df] bg-[#f4f8f6] text-xs font-bold text-[#3e4946]">
+            <table className="w-full min-w-[960px] text-right text-sm">
+              <thead className="whitespace-nowrap border-b border-[#d8e2df] bg-[#f4f8f6] text-xs font-bold text-[#3e4946]">
                 <tr>
-                  <th className="px-4 py-3.5">الاختبار</th>
-                  <th className="px-4 py-3.5">المعلم</th>
-                  <th className="px-4 py-3.5">البرنامج / المرحلة</th>
-                  <th className="px-4 py-3.5">تاريخ التسليم</th>
-                  <th className="px-4 py-3.5">الدرجة</th>
-                  <th className="px-4 py-3.5">الحالة</th>
-                  <th className="px-4 py-3.5">إجراء</th>
+                  <th className="px-4 py-2.5">الاختبار</th>
+                  <th className="px-4 py-2.5">المعلم</th>
+                  <th className="px-4 py-2.5">البرنامج / المرحلة</th>
+                  <th className="px-4 py-2.5">تاريخ التسليم</th>
+                  <th className="px-4 py-2.5">الدرجة</th>
+                  <th className="px-4 py-2.5">الحالة</th>
+                  <th className="px-4 py-2.5">إجراء</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#edf2f0]">
@@ -395,10 +410,10 @@ export default function OrganizationTeacherFoundationCorrectionsPage({
 
                   return (
                     <tr key={item.slug} className="hover:bg-[#f9fcfb]">
-                      <td className="px-4 py-3.5 font-bold text-[#181d1c]">
+                      <td className="px-4 py-2.5 font-bold text-[#181d1c]">
                         {item.title || item.quiz_title || "اختبار التأسيس"}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-2.5">
                         {item.teacher ? (
                           <Link
                             href={`/organization/teacher-qualifications/${encodeURIComponent(item.teacher.slug)}`}
@@ -410,7 +425,7 @@ export default function OrganizationTeacherFoundationCorrectionsPage({
                           "—"
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[#3e4946]">
+                      <td className="px-4 py-2.5 text-xs text-[#3e4946]">
                         <div>{item.course?.title ?? "—"}</div>
                         {item.stage?.title ? (
                           <div className="text-[#69726f]">
@@ -418,25 +433,25 @@ export default function OrganizationTeacherFoundationCorrectionsPage({
                           </div>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[#3e4946]">
+                      <td className="px-4 py-2.5 text-xs whitespace-nowrap text-[#3e4946]">
                         {item.submitted_at
                           ? formatTeacherDateTime(item.submitted_at)
                           : "—"}
                       </td>
-                      <td className="px-4 py-3.5 font-semibold">
+                      <td className="px-4 py-2.5 font-semibold whitespace-nowrap">
                         {item.score != null ? `${item.score}%` : "—"}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-2.5 whitespace-nowrap">
                         <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${statusColor(item.status)}`}
+                          className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${statusColor(item.status)}`}
                         >
                           {item.status_label}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-2.5 whitespace-nowrap">
                         <Link
                           href={detailHref}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#00655c] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#00524a]"
+                          className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl bg-[#00655c] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#00524a]"
                         >
                           <Eye className="size-3.5" aria-hidden />
                           <span>

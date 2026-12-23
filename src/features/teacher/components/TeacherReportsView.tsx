@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BarChart3,
+  ChevronDown,
   ClipboardCheck,
   Clock,
   Filter,
@@ -163,19 +164,22 @@ export default function TeacherReportsView({
               >
                 البرنامج
               </label>
-              <select
-                id="report-course-filter"
-                value={courseSlug}
-                onChange={(e) => setCourseSlug(e.target.value)}
-                className="h-10 w-full cursor-pointer rounded-xl border border-[#D9E5E3] bg-white px-3.5 text-xs font-semibold text-[#171717] outline-none transition hover:border-primary/60 focus:border-primary"
-              >
-                <option value="">كل البرامج</option>
-                {availableCourses.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="report-course-filter"
+                  value={courseSlug}
+                  onChange={(e) => setCourseSlug(e.target.value)}
+                  className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-[#D9E5E3] bg-white pr-3.5 pl-9 text-xs font-semibold text-[#171717] outline-none transition hover:border-primary/60 focus:border-primary"
+                >
+                  <option value="">كل البرامج</option>
+                  {availableCourses.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#53605d]" aria-hidden />
+              </div>
             </div>
           ) : null}
 
@@ -363,10 +367,10 @@ export default function TeacherReportsView({
                         {row.name}
                       </Link>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[#4B5563]">
+                    <td className="px-4 py-2.5 text-xs text-[#4B5563]">
                       {row.current_stage ?? "لم يبدأ بعد"}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-2.5">
                       <div className="flex max-w-[180px] items-center gap-2">
                         <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E5EFED]">
                           <div
@@ -381,7 +385,7 @@ export default function TeacherReportsView({
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-center">
+                    <td className="px-4 py-2.5 text-center">
                       <span className="inline-flex min-w-7 justify-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
                         {row.pending_submissions > 0
                           ? row.pending_submissions
