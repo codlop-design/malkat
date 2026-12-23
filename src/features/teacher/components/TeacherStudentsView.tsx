@@ -384,13 +384,13 @@ export default function TeacherStudentsView({
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[820px] border-collapse text-right">
+              <table className="w-full min-w-[980px] border-collapse text-right">
                 <thead>
-                  <tr className="border-b border-[#E8F1EF] bg-[#F1F6F5] text-xs font-bold text-[#4B5563]">
+                  <tr className="whitespace-nowrap border-b border-[#E8F1EF] bg-[#F1F6F5] text-xs font-bold text-[#4B5563]">
                     <th className="px-5 py-3.5">اسم الطالب</th>
-                    <th className="px-4 py-3.5">البريد الإلكتروني / الجوال</th>
-                    <th className="px-4 py-3.5">المرحلة والإنجاز</th>
-                    <th className="px-4 py-3.5 text-center">الحالة</th>
+                    <th className="px-4 py-2.5">البريد الإلكتروني / الجوال</th>
+                    <th className="px-4 py-2.5">المرحلة والإنجاز</th>
+                    <th className="px-4 py-2.5 text-center">الحالة</th>
                     <th className="px-5 py-3.5 text-left">الإجراءات</th>
                   </tr>
                 </thead>
@@ -454,7 +454,7 @@ export default function TeacherStudentsView({
                           </span>
                         </td>
 
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"

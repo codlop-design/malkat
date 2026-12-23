@@ -9,6 +9,7 @@ import { useForm, useWatch } from "react-hook-form";
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
@@ -170,11 +171,14 @@ function StudentModal({
           <label className="block text-sm font-semibold text-[#181d1c]">رقم الجوال <span className="text-rose-600">*</span><div className="mt-2 flex overflow-hidden rounded-xl border border-[#bdc9c6] focus-within:border-[#007c70]"><input {...register("phone", { setValueAs: (value: unknown) => typeof value === "string" ? value.replace(/\D/g, "").slice(0, 9) : "" })} type="tel" inputMode="numeric" dir="ltr" maxLength={9} disabled={saving} className="min-w-0 flex-1 px-4 py-3 text-left text-sm outline-none" placeholder="5XXXXXXXX" /><span dir="ltr" className="border-r border-[#d4dfdc] bg-[#f1f6f5] px-4 py-3 text-sm">+966</span></div>{errors.phone ? <span className="mt-1 block text-xs font-normal text-rose-600">{errors.phone.message}</span> : null}</label>
 
           <label className="block text-sm font-semibold text-[#181d1c]">اختيار المعلم <span className={!student ? "text-rose-600" : "text-[#687371]"}>{student ? "(اختياري عند الإبقاء على الإسناد الحالي)" : "*"}</span>
-            <select value={selectedTeacherSlug} onChange={(event) => chooseTeacher(event.target.value)} disabled={saving || loadingLookups} className={`${inputClass} mt-2`}>
-              <option value="">{student ? student.teacher ? "الإبقاء على المعلم الحالي" : `${organizationName} — الإسناد الحالي` : "اختَر المعلم"}</option>
-              {student?.teacher && !availableTeachers.some((teacher) => teacher.slug === student.teacher?.slug) ? <option value={student.teacher.slug}>{student.teacher.name} — الإسناد الحالي</option> : null}
-              {availableTeachers.map((teacher) => <option key={teacher.slug} value={teacher.slug}>{teacher.name} — {teacher.students_count} طالب مسند</option>)}
-            </select>
+            <span className="relative mt-2 block">
+              <select value={selectedTeacherSlug} onChange={(event) => chooseTeacher(event.target.value)} disabled={saving || loadingLookups} className={`${inputClass} appearance-none pl-10`}>
+                <option value="">{student ? student.teacher ? "الإبقاء على المعلم الحالي" : `${organizationName} — الإسناد الحالي` : "اختَر المعلم"}</option>
+                {student?.teacher && !availableTeachers.some((teacher) => teacher.slug === student.teacher?.slug) ? <option value={student.teacher.slug}>{student.teacher.name} — الإسناد الحالي</option> : null}
+                {availableTeachers.map((teacher) => <option key={teacher.slug} value={teacher.slug}>{teacher.name} — {teacher.students_count} طالب مسند</option>)}
+              </select>
+              <ChevronDown size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#53605d]" aria-hidden />
+            </span>
             {!student ? <p className="mt-1 text-xs leading-5 text-[#687371]">اختر معلمًا نشطًا ومعتمدًا لإسناد الطالب إليه.</p> : student.teacher ? <p className="mt-1 text-xs leading-5 text-[#687371]">اترك المعلم الحالي أو اختر معلمًا آخر.</p> : <p className="mt-1 text-xs leading-5 text-[#687371]">الطالب مسند حاليًا إلى {organizationName}. يمكنك اختيار معلم لإسناده إليه.</p>}
             {errors.teacher_slug ? <span className="mt-1 block text-xs font-normal text-rose-600">{errors.teacher_slug.message}</span> : null}
           </label>
@@ -409,7 +413,7 @@ export default function OrganizationStudentsPage({
               <form className="flex w-full gap-2 sm:w-[318px]" onSubmit={applySearch}><label className="relative flex-1"><span className="sr-only">ابحث باسم الطالب أو البريد أو الجوال</span><Search size={17} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#687371]" aria-hidden /><input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="بحث باسم الطالب أو البريد أو الجوال" className={`${inputClass} h-[42px] py-2 pr-10`} /></label>
               </form>
               {lookups.status === "success" ? <label className="sr-only" htmlFor="student-teacher-filter">تصفية حسب المعلم</label> : null}
-              {lookups.status === "success" ? <select id="student-teacher-filter" value={teacherSlug} onChange={(event) => { setTeacherSlug(event.target.value); setPage(1); }} className="h-[42px] min-w-44 rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] px-3 text-sm outline-none focus:border-[#007c70]"><option value="">كل المعلمين</option>{lookups.teachers.map((teacher) => <option key={teacher.slug} value={teacher.slug}>{teacher.name}</option>)}</select> : null}
+              {lookups.status === "success" ? <span className="relative block w-full sm:w-auto"><select id="student-teacher-filter" value={teacherSlug} onChange={(event) => { setTeacherSlug(event.target.value); setPage(1); }} className="h-[42px] w-full min-w-44 appearance-none rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] pr-3 pl-9 text-sm outline-none focus:border-[#007c70]"><option value="">كل المعلمين</option>{lookups.teachers.map((teacher) => <option key={teacher.slug} value={teacher.slug}>{teacher.name}</option>)}</select><ChevronDown size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#53605d]" aria-hidden /></span> : null}
             </div>
             <div role="group" aria-label="فلترة حالة الحساب" className="inline-flex max-w-full items-center gap-1 self-start overflow-x-auto rounded-2xl border border-[#bdc9c6] bg-[#f0f5f2] p-1.5 sm:self-auto">{([ ["all", "الكل"], ["active", "نشط"], ["inactive", "موقوف"] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setPage(1); }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${filter === value ? "bg-[#00655c] text-white" : "text-[#454f4d] hover:bg-white/70"}`}>{label}</button>)}</div>
           </div>

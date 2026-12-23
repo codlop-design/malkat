@@ -3,6 +3,7 @@
 import {
   AlertCircle,
   Award,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -172,41 +173,47 @@ export default function TeacherCorrectionsView({
           </form>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={submissionType}
-              onChange={(e) => {
-                const next = e.target.value;
-                setSubmissionType(next);
-                void loadPage(1, search, next, templateType);
-              }}
-              aria-label="تصفية حسب نوع التسليم"
-              className="rounded-full border border-[#D9E5E3] bg-[#FAFDFC] px-4 py-2 text-xs font-bold text-[#374151] outline-none focus:border-primary"
-            >
-              <option value="">كل التصنيفات</option>
-              <option value="assessment">تقويم</option>
-              <option value="performance_task">مهمة أدائية</option>
-              <option value="final_assessment">تقويم نهائي</option>
-            </select>
+            <div className="relative flex-1 sm:flex-initial">
+              <select
+                value={submissionType}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setSubmissionType(next);
+                  void loadPage(1, search, next, templateType);
+                }}
+                aria-label="تصفية حسب نوع التسليم"
+                className="w-full appearance-none rounded-full border border-[#D9E5E3] bg-[#FAFDFC] py-2 pr-4 pl-9 text-xs font-bold text-[#374151] outline-none focus:border-primary"
+              >
+                <option value="">كل التصنيفات</option>
+                <option value="assessment">تقويم</option>
+                <option value="performance_task">مهمة أدائية</option>
+                <option value="final_assessment">تقويم نهائي</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#53605d]" aria-hidden />
+            </div>
 
-            <select
-              value={templateType}
-              onChange={(e) => {
-                const next = e.target.value;
-                setTemplateType(next);
-                void loadPage(1, search, submissionType, next);
-              }}
-              aria-label="تصفية حسب قالب التسليم"
-              className="rounded-full border border-[#D9E5E3] bg-[#FAFDFC] px-4 py-2 text-xs font-bold text-[#374151] outline-none focus:border-primary"
-            >
-              <option value="">كل القوالب</option>
-              <option value="mcq">اختيار من متعدد</option>
-              <option value="essay">سؤال مقالي</option>
-              <option value="text">نص</option>
-              <option value="image">صورة</option>
-              <option value="audio">صوت</option>
-              <option value="file">ملف</option>
-              <option value="video">فيديو</option>
-            </select>
+            <div className="relative flex-1 sm:flex-initial">
+              <select
+                value={templateType}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setTemplateType(next);
+                  void loadPage(1, search, submissionType, next);
+                }}
+                aria-label="تصفية حسب قالب التسليم"
+                className="w-full appearance-none rounded-full border border-[#D9E5E3] bg-[#FAFDFC] py-2 pr-4 pl-9 text-xs font-bold text-[#374151] outline-none focus:border-primary"
+              >
+                <option value="">كل القوالب</option>
+                <option value="mcq">اختيار من متعدد</option>
+                <option value="essay">سؤال مقالي</option>
+                <option value="text">نص</option>
+                <option value="image">صورة</option>
+                <option value="audio">صوت</option>
+                <option value="file">ملف</option>
+                <option value="video">فيديو</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[#53605d]" aria-hidden />
+            </div>
           </div>
         </div>
 
@@ -221,14 +228,14 @@ export default function TeacherCorrectionsView({
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] border-collapse text-right">
+              <table className="w-full min-w-[940px] border-collapse text-right">
                 <thead>
-                  <tr className="border-b border-[#E8F1EF] bg-[#F1F6F5] text-xs font-bold text-[#4B5563]">
+                  <tr className="whitespace-nowrap border-b border-[#E8F1EF] bg-[#F1F6F5] text-xs font-bold text-[#4B5563]">
                     <th className="px-5 py-3.5">الطالب</th>
-                    <th className="px-4 py-3.5">المهمة / المرحلة</th>
-                    <th className="px-4 py-3.5">النوع</th>
-                    <th className="px-4 py-3.5 text-center">النتيجة</th>
-                    <th className="px-4 py-3.5 text-center">الحالة</th>
+                    <th className="px-4 py-2.5">المهمة / المرحلة</th>
+                    <th className="px-4 py-2.5">النوع</th>
+                    <th className="px-4 py-2.5 text-center">النتيجة</th>
+                    <th className="px-4 py-2.5 text-center">الحالة</th>
                     <th className="px-5 py-3.5 text-right">الإجراء</th>
                   </tr>
                 </thead>
@@ -304,7 +311,7 @@ export default function TeacherCorrectionsView({
                           ) : null}
                         </td>
 
-                        <td className="px-5 py-4 text-right">
+                        <td className="px-5 py-4 text-right whitespace-nowrap">
                           <Link
                             href={`/teacher/corrections/${item.slug}`}
                             className={cn(

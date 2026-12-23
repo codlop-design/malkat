@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import {
   AlertCircle,
   Check,
+  ChevronDown,
   ChevronLeft,
   RotateCcw,
   Search,
@@ -743,17 +744,20 @@ export default function OrganizationTeacherQualificationsPage({ organizationName
                   </button>
                 ))}
               </div>
-              <select
-                value={foundationFilter}
-                onChange={(e) => setFoundationFilter(e.target.value as typeof foundationFilter)}
-                aria-label="تصفية حسب مسار التأسيس"
-                className="h-10 rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] px-3 text-xs font-medium text-[#181d1c] outline-none focus:border-[#007c70]"
-              >
-                <option value="all">كل حالات التأسيس</option>
-                <option value="in_progress">قيد التأسيس</option>
-                <option value="pending_review">بانتظار تصحيح التأسيس</option>
-                <option value="activated">مفعّل بالكامل</option>
-              </select>
+              <div className="relative w-full sm:w-auto">
+                <select
+                  value={foundationFilter}
+                  onChange={(e) => setFoundationFilter(e.target.value as typeof foundationFilter)}
+                  aria-label="تصفية حسب مسار التأسيس"
+                  className="h-10 w-full appearance-none rounded-xl border border-[#bdc9c6] bg-[#f0f5f2] pr-3 pl-9 text-xs font-medium text-[#181d1c] outline-none focus:border-[#007c70]"
+                >
+                  <option value="all">كل حالات التأسيس</option>
+                  <option value="in_progress">قيد التأسيس</option>
+                  <option value="pending_review">بانتظار تصحيح التأسيس</option>
+                  <option value="activated">مفعّل بالكامل</option>
+                </select>
+                <ChevronDown size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#53605d]" aria-hidden />
+              </div>
             </div>
           </div>
 

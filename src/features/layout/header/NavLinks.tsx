@@ -227,7 +227,7 @@ export default function NavLinks({
                 href={link.href}
                 onClick={onNavigate}
                 aria-current={isActive ? "page" : undefined}
-                className={`group flex items-center gap-3 rounded-xl px-4 py-3.5 text-base transition-colors active:scale-[0.98] ${
+                className={`group flex items-center gap-3 rounded-xl px-4 py-2.5 text-base transition-colors active:scale-[0.98] ${
                   isActive
                     ? "bg-[#E8F6F4] font-bold text-primary"
                     : "font-medium text-[#454545] hover:bg-[#FAFAFA]"
