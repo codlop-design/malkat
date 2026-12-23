@@ -1,4 +1,5 @@
 import { TEACHER_API_ENDPOINTS } from "@/src/constants/api";
+import type { OrganizationStudentStagesData } from "@/src/features/organization/types/progress";
 import { getTeacherApiErrorMessage } from "@/src/features/teacher/api/teacherApiErrors";
 import type {
   TeacherPagination,
@@ -184,4 +185,19 @@ export async function toggleTeacherStudentStatus(
       ),
     };
   }
+}
+
+export async function getTeacherStudentStages(
+  studentSlug: string,
+  signal?: AbortSignal,
+): Promise<OrganizationStudentStagesData> {
+  const { data } = await apiClient.get<{
+    success: boolean;
+    message: string;
+    data: OrganizationStudentStagesData;
+  }>(TEACHER_API_ENDPOINTS.studentStages(studentSlug), { signal });
+  if (!data.success || !data.data) {
+    throw new Error(data.message || "تعذر تحميل مراحل الطالب.");
+  }
+  return data.data;
 }
