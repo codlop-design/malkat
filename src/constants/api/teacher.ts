@@ -14,6 +14,8 @@ export const TEACHER_API_ENDPOINTS = {
   students: `${VERSION}/teacher/students`,
   studentBySlug: (studentSlug: string) =>
     `${VERSION}/teacher/students/${encodeURIComponent(studentSlug)}`,
+  studentStages: (studentSlug: string) =>
+    `${VERSION}/teacher/students/${encodeURIComponent(studentSlug)}/stages`,
   studentToggleStatus: (studentSlug: string) =>
     `${VERSION}/teacher/students/${encodeURIComponent(studentSlug)}/toggle-status`,
   corrections: `${VERSION}/teacher/corrections`,
