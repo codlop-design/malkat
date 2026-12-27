@@ -87,14 +87,12 @@ function examStatusBadge(status: string) {
   }
 }
 
-export default function OrganizationTeacherFoundationStagesModal({
+export function TeacherFoundationStagesContent({
   teacherSlug,
-  teacherName,
-  onClose,
+  showSummary = true,
 }: {
   teacherSlug: string;
-  teacherName: string;
-  onClose: () => void;
+  showSummary?: boolean;
 }) {
   const [state, setState] = useState<ModalState>({ status: "loading" });
   const [expandedStages, setExpandedStages] = useState<Record<string, boolean>>({});
@@ -128,111 +126,84 @@ export default function OrganizationTeacherFoundationStagesModal({
     return () => controller.abort();
   }, [loadStages, retry]);
 
-  return (
-    <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-3 sm:p-5"
-      dir="rtl"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="teacher-stages-modal-title"
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#d7e1de] bg-white shadow-2xl"
+  if (state.status === "loading") {
+    return (
+      <div className="flex min-h-40 items-center justify-center">
+        <BookLoader label="جارٍ تحميل مراحل المعلم" />
+      </div>
+    );
+  }
+
+  if (state.status === "error") {
+    return (
+      <div
+        role="alert"
+        className="flex min-h-40 flex-col items-center justify-center gap-3 text-center"
       >
-        <header className="flex items-center justify-between gap-3 border-b border-[#e5ebe9] px-5 py-4">
-          <div className="min-w-0">
-            <h2
-              id="teacher-stages-modal-title"
-              className="truncate text-lg font-bold text-[#181d1c]"
-            >
-              مراحل واختبارات التأسيس — {teacherName}
-            </h2>
-            <p className="mt-0.5 truncate text-xs text-[#687371]">
-              متابعة تقدم المعلم في البرامج التأسيسية
+        <AlertCircle className="size-9 text-[#a23e36]" aria-hidden />
+        <p className="max-w-md text-sm text-[#8b3830]">{state.message}</p>
+        <button
+          type="button"
+          onClick={() => setRetry((n) => n + 1)}
+          className="rounded-lg border border-[#bdc9c6] bg-white px-4 py-2 text-xs font-semibold text-[#00655c]"
+        >
+          إعادة المحاولة
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {showSummary ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
+            <p className="text-xs text-[#687371]">نسبة الإنجاز</p>
+            <p className="mt-1 text-lg font-bold text-[#00655c]">
+              {state.data.summary.progress_percentage}%
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#53605d] hover:bg-[#f0f5f2]"
+          <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
+            <p className="text-xs text-[#687371]">المراحل المكتملة</p>
+            <p className="mt-1 text-lg font-bold text-[#181d1c]">
+              {(() => {
+                const regularStages = state.data.courses
+                  .flatMap((c) => c.stages)
+                  .filter((s) => !s.is_final_stage);
+                const completed = regularStages.filter(
+                  (s) => resolveStageStatus(s) === "completed",
+                ).length;
+                return `${completed} / ${regularStages.length}`;
+              })()}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
+            <p className="text-xs text-[#687371]">الاختبارات المكتملة</p>
+            <p className="mt-1 text-lg font-bold text-[#181d1c]">
+              {state.data.summary.completed_exams} /{" "}
+              {state.data.summary.total_exams}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
+            <p className="text-xs text-[#687371]">بانتظار المراجعة</p>
+            <p className="mt-1 text-lg font-bold text-[#8f5400]">
+              {state.data.summary.pending_review_count}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {state.data.courses.length === 0 ? (
+        <div className="rounded-xl border border-[#dce6e2] bg-white p-6 text-center text-sm text-[#687371]">
+          لا توجد برامج تأسيس مسندة لهذا المعلم.
+        </div>
+      ) : (
+        state.data.courses.map((course) => (
+          <div
+            key={course.slug}
+            className="space-y-3 rounded-2xl border border-[#d7e1de] bg-white p-4 sm:p-5"
           >
-            <X size={18} aria-hidden />
-          </button>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-y-auto bg-[#f7faf9] p-4 sm:p-6">
-          {state.status === "loading" ? (
-            <div className="flex min-h-60 items-center justify-center">
-              <BookLoader label="جارٍ تحميل مراحل المعلم" />
-            </div>
-          ) : state.status === "error" ? (
-            <div
-              role="alert"
-              className="flex min-h-60 flex-col items-center justify-center gap-3 text-center"
-            >
-              <AlertCircle className="size-9 text-[#a23e36]" aria-hidden />
-              <p className="max-w-md text-sm text-[#8b3830]">{state.message}</p>
-              <button
-                type="button"
-                onClick={() => setRetry((n) => n + 1)}
-                className="rounded-lg border border-[#bdc9c6] bg-white px-4 py-2 text-xs font-semibold text-[#00655c]"
-              >
-                إعادة المحاولة
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
-                  <p className="text-xs text-[#687371]">نسبة الإنجاز</p>
-                  <p className="mt-1 text-lg font-bold text-[#00655c]">
-                    {state.data.summary.progress_percentage}%
-                  </p>
-                </div>
-                <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
-                  <p className="text-xs text-[#687371]">المراحل المكتملة</p>
-                  <p className="mt-1 text-lg font-bold text-[#181d1c]">
-                    {(() => {
-                      const regularStages = state.data.courses
-                        .flatMap((c) => c.stages)
-                        .filter((s) => !s.is_final_stage);
-                      const completed = regularStages.filter(
-                        (s) => resolveStageStatus(s) === "completed",
-                      ).length;
-                      return `${completed} / ${regularStages.length}`;
-                    })()}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
-                  <p className="text-xs text-[#687371]">الاختبارات المكتملة</p>
-                  <p className="mt-1 text-lg font-bold text-[#181d1c]">
-                    {state.data.summary.completed_exams} /{" "}
-                    {state.data.summary.total_exams}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-[#dce6e2] bg-white p-3.5 text-center">
-                  <p className="text-xs text-[#687371]">بانتظار المراجعة</p>
-                  <p className="mt-1 text-lg font-bold text-[#8f5400]">
-                    {state.data.summary.pending_review_count}
-                  </p>
-                </div>
-              </div>
-
-              {state.data.courses.length === 0 ? (
-                <div className="rounded-xl border border-[#dce6e2] bg-white p-8 text-center text-sm text-[#687371]">
-                  لا توجد برامج تأسيس مسندة لهذا المعلم.
-                </div>
-              ) : (
-                state.data.courses.map((course) => (
-                  <div
-                    key={course.slug}
-                    className="space-y-3 rounded-2xl border border-[#d7e1de] bg-white p-4 sm:p-5"
-                  >
-                    <h3 className="text-base font-bold text-[#181d1c]">
+            <h3 className="text-base font-bold text-[#181d1c]">
                       {course.title}
                     </h3>
                     <div className="space-y-3">
@@ -384,8 +355,57 @@ export default function OrganizationTeacherFoundationStagesModal({
                   </div>
                 ))
               )}
-            </div>
-          )}
+    </div>
+  );
+}
+
+export default function OrganizationTeacherFoundationStagesModal({
+  teacherSlug,
+  teacherName,
+  onClose,
+}: {
+  teacherSlug: string;
+  teacherName: string;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-3 sm:p-5"
+      dir="rtl"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="teacher-stages-modal-title"
+        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#d7e1de] bg-white shadow-2xl"
+      >
+        <header className="flex items-center justify-between gap-3 border-b border-[#e5ebe9] px-5 py-4">
+          <div className="min-w-0">
+            <h2
+              id="teacher-stages-modal-title"
+              className="truncate text-lg font-bold text-[#181d1c]"
+            >
+              مراحل واختبارات التأسيس — {teacherName}
+            </h2>
+            <p className="mt-0.5 truncate text-xs text-[#687371]">
+              متابعة تقدم المعلم في البرامج التأسيسية
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#53605d] hover:bg-[#f0f5f2]"
+          >
+            <X size={18} aria-hidden />
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#f7faf9] p-4 sm:p-6">
+          <TeacherFoundationStagesContent teacherSlug={teacherSlug} showSummary />
         </div>
       </section>
     </div>
