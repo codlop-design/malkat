@@ -5,6 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
+  LockKeyhole,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -16,16 +17,29 @@ import { cn } from "@/src/lib/utils";
 type TeacherDashboardOverviewProps = {
   summary: TeacherDashboardSummary | null;
   teacherName: string;
+  foundationTitle?: string | null;
+  hasSubmittedQualification?: boolean;
 };
 
 function isQualificationApproved(status: string | null): boolean {
   return status === "accepted" || status === "approved";
 }
 
+function formatStudentsCount(count: number): string {
+  if (count === 1) return "طالب واحد";
+  if (count === 2) return "طالبان";
+  const mod100 = count % 100;
+  if (mod100 >= 3 && mod100 <= 10) return `${count} طلاب`;
+  return `${count} طالب`;
+}
+
 export default function TeacherDashboardOverview({
   summary,
   teacherName,
+  foundationTitle,
+  hasSubmittedQualification = true,
 }: TeacherDashboardOverviewProps) {
+  const foundationLabel = foundationTitle?.trim() || "مسار التأسيس";
   if (!summary) {
     return (
       <div className="rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xs">
@@ -45,15 +59,30 @@ export default function TeacherDashboardOverview({
   }
 
   const isApproved = isQualificationApproved(summary.qualification_status);
+  const isFoundationDone = Boolean(summary.foundation?.is_fully_activated);
+  const isFullyActivated = isApproved && isFoundationDone;
+  const isProgramFinished =
+    isFullyActivated &&
+    summary.students_count > 0 &&
+    summary.overall_progress_percentage >= 100;
   const primaryCourse = summary.courses[0] ?? null;
   const courseContext = primaryCourse
     ? `في «${primaryCourse.title}»`
     : "في برنامجك";
-  const heroDescription = isApproved
-    ? `معتمد ${courseContext} — يمكنك إضافة الطلاب، متابعتهم، وتصحيح التسليمات.`
+  const step2Label = isApproved
+    ? "معتمد"
     : summary.qualification_status === "rejected"
-      ? `توجد متطلبات مرفوضة ${courseContext} — عدّلها لتفعيل إدارة الطلاب والتصحيح.`
-      : `${summary.qualification_status_label ?? "قيد التأهيل"} ${courseContext} — أكمل التأهيل لتفعيل إدارة الطلاب والتصحيح.`;
+      ? summary.qualification_status_label || "مرفوض"
+      : hasSubmittedQualification
+        ? summary.qualification_status_label || "قيد المراجعة"
+        : "بانتظار رفع البيانات";
+  const heroDescription = isFullyActivated
+    ? `معتمد ومفعّل ${courseContext} — يمكنك إضافة الطلاب، متابعتهم، وتصحيح التسليمات.`
+    : isApproved
+      ? `تم اعتماد بيانات التأهيل ${courseContext} — استكمل مسار التأسيس لتفعيل إدارة الطلاب والتصحيح.`
+      : summary.qualification_status === "rejected"
+        ? `توجد متطلبات مرفوضة ${courseContext} — عدّلها للانتقال إلى مسار التأسيس.`
+        : `${step2Label} ${courseContext} — أكمل بيانات التأهيل أولاً ثم مسار التأسيس.`;
   const studentCapacityPct =
     summary.max_students > 0
       ? Math.min(
@@ -61,6 +90,64 @@ export default function TeacherDashboardOverview({
           Math.round((summary.students_count / summary.max_students) * 100),
         )
       : 0;
+
+  const wizardSteps = [
+    {
+      num: "1",
+      title: "التسجيل",
+      subtitle: "مكتمل",
+      state: "done" as const,
+      href: null as string | null,
+    },
+    {
+      num: "2",
+      title: "بيانات التأهيل",
+      subtitle: step2Label,
+      state: isApproved
+        ? ("done" as const)
+        : summary.qualification_status === "rejected"
+          ? ("rejected" as const)
+          : ("active" as const),
+      href: "/teacher/qualification?step=1",
+    },
+    {
+      num: "3",
+      title: foundationLabel,
+      subtitle: !isApproved
+        ? "بانتظار بيانات التأهيل"
+        : summary.foundation
+          ? `${summary.foundation.status_label} (${summary.foundation.progress_percentage}%)`
+          : "متاح الآن",
+      state: isFoundationDone
+        ? ("done" as const)
+        : isApproved
+          ? ("active" as const)
+          : ("locked" as const),
+      href: "/teacher/qualification?step=2",
+    },
+    {
+      num: "4",
+      title: "إدارة الطلاب",
+      subtitle: !isFullyActivated
+        ? "بعد إتمام التأسيس"
+        : summary.students_count > 0
+          ? `${formatStudentsCount(summary.students_count)} (${summary.overall_progress_percentage}%)`
+          : "مفعّل بالكامل",
+      state: isProgramFinished
+        ? ("done" as const)
+        : isFullyActivated
+          ? ("active" as const)
+          : ("locked" as const),
+      href: isFullyActivated ? "/teacher/students" : null,
+    },
+    {
+      num: "5",
+      title: "انتهاء البرنامج",
+      subtitle: isProgramFinished ? "مكتمل (100%)" : "بانتظار إتمام الطلاب",
+      state: isProgramFinished ? ("done" as const) : ("locked" as const),
+      href: isProgramFinished ? "/teacher/reports" : null,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,7 +173,13 @@ export default function TeacherDashboardOverview({
                 ) : (
                   <AlertCircle className="size-3.5" aria-hidden />
                 )}
-                <span>{isApproved ? "معتمد" : "غير مؤهل"}</span>
+                <span>
+                  {isFullyActivated
+                    ? "معتمد ومفعّل"
+                    : isApproved
+                      ? "قيد التأسيس"
+                      : "غير مؤهل"}
+                </span>
               </span>
             </div>
             <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
@@ -118,48 +211,101 @@ export default function TeacherDashboardOverview({
         </div>
       </div>
 
-      {summary.foundation ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#D8E7E4] bg-white p-5 shadow-xs sm:p-6">
-          <div className="flex items-center gap-3.5">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#E8F6F4] text-[#0F4C46]">
-              <BookOpen className="size-6" aria-hidden />
-            </span>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold text-[#171717]">
-                  الخطوة الثانية: مسار التأسيس
-                </h2>
-                <span
-                  className={cn(
-                    "rounded-full px-2.5 py-0.5 text-xs font-bold",
-                    summary.foundation.is_fully_activated
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-amber-100 text-amber-800",
-                  )}
+      <section
+        aria-label="خطوات تفعيل حساب المعلم"
+        className="rounded-3xl border border-[#D8E7E4] bg-white px-1 py-4 shadow-xs sm:px-4 sm:py-6"
+      >
+        <div className="relative w-full">
+          <div
+            aria-hidden
+            className="absolute top-3.5 right-[10%] left-[10%] h-[2px] bg-[#DFE6E4] sm:top-5 sm:h-[3px]"
+          />
+          <div
+            aria-hidden
+            className="absolute top-3.5 right-[10%] h-[2px] bg-[#008075] transition-all duration-300 sm:top-5 sm:h-[3px]"
+            style={{
+              width: isProgramFinished
+                ? "80%"
+                : isFullyActivated
+                  ? "60%"
+                  : isApproved
+                    ? "40%"
+                    : "20%",
+            }}
+          />
+
+          <ol className="relative grid grid-cols-5 gap-1 sm:gap-2">
+            {wizardSteps.map((step) => {
+              const isDone = step.state === "done";
+              const isRejected = step.state === "rejected";
+              const isActive = step.state === "active";
+              const inner = (
+                <>
+                  <span
+                    className={cn(
+                      "flex size-7 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs ring-2 ring-white transition sm:size-10 sm:text-sm sm:ring-4",
+                      step.href && "group-hover:scale-105",
+                      isDone || isActive
+                        ? "bg-[#008075]"
+                        : isRejected
+                          ? "bg-rose-600"
+                          : "bg-[#CBD5D2]",
+                    )}
+                  >
+                    {isDone ? (
+                      <CheckCircle2 className="size-3.5 sm:size-5" aria-hidden />
+                    ) : (
+                      step.num
+                    )}
+                  </span>
+                  <span
+                    className={cn(
+                      "mt-2 text-[10px] leading-tight font-bold sm:mt-3 sm:text-sm",
+                      step.state === "locked"
+                        ? "text-[#8C9895]"
+                        : "text-[#17211f]",
+                    )}
+                  >
+                    {step.title}
+                  </span>
+                  <span
+                    className={cn(
+                      "mt-0.5 hidden text-[9px] leading-tight font-medium min-[401px]:block sm:text-[11px]",
+                      isRejected
+                        ? "text-rose-600"
+                        : isDone
+                          ? "text-[#008075]"
+                          : isActive
+                            ? "text-[#53605d]"
+                            : "text-[#9AA5A2]",
+                    )}
+                  >
+                    {step.subtitle}
+                  </span>
+                </>
+              );
+
+              return (
+                <li
+                  key={step.num}
+                  className="flex flex-col items-center text-center"
                 >
-                  {summary.foundation.status_label}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-[#53605d]">
-                البرامج المكتملة: {summary.foundation.completed_courses_count} /{" "}
-                {summary.foundation.total_courses_count} • نسبة الإنجاز:{" "}
-                {summary.foundation.progress_percentage}%
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/teacher/qualification?step=2"
-            className="inline-flex items-center gap-2 rounded-full bg-[#0F4C46] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#0c3c37]"
-          >
-            <span>
-              {summary.foundation.is_fully_activated
-                ? "عرض مسار التأسيس"
-                : "استكمال مسار التأسيس"}
-            </span>
-            <ArrowLeft className="size-4" aria-hidden />
-          </Link>
+                  {step.href ? (
+                    <Link
+                      href={step.href}
+                      className="group flex flex-col items-center focus:outline-none"
+                    >
+                      {inner}
+                    </Link>
+                  ) : (
+                    <div className="flex flex-col items-center">{inner}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
         </div>
-      ) : null}
+      </section>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-3xl border border-[#E5EFED] bg-white p-5 shadow-xs">

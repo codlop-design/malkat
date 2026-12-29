@@ -53,6 +53,95 @@ export default function StudentCourseLearningPage({
   const finalEvaluationHref = finalExam?.has_quiz
     ? `/${preview ?? "student"}/courses/${encodeURIComponent(course.slug)}/final-assessment`
     : null;
+  const canOpenFinal = Boolean(
+    finalEvaluationHref &&
+      (!finalEvaluationLocked ||
+        finalExam?.needs_review ||
+        finalEvaluationPassed ||
+        finalExam?.status === "rejected"),
+  );
+
+  const allStagesDone =
+    stages.length > 0 && stages.every((stage) => stage.status === "completed");
+  const stagesProgress =
+    stages.length > 0
+      ? Math.round(
+          stages.reduce((acc, stage) => acc + stage.progressPercentage, 0) /
+            stages.length,
+        )
+      : progress;
+  const anyStageRejected = stages.some((stage) => stage.status === "rejected");
+
+  const wizardSteps = [
+    {
+      key: "enroll",
+      num: "1",
+      title: "التسجيل",
+      subtitle: "مكتمل",
+      state: "done" as const,
+      href: null as string | null,
+    },
+    {
+      key: "stages",
+      num: "2",
+      title: "المراحل",
+      subtitle: allStagesDone ? "مكتمل (100%)" : `${stagesProgress}%`,
+      state: allStagesDone
+        ? ("done" as const)
+        : anyStageRejected
+          ? ("rejected" as const)
+          : ("active" as const),
+      href: "#course-stages-title",
+    },
+    ...(finalExam
+      ? [
+          {
+            key: "final-exam",
+            num: "3",
+            title: "التقييم النهائي",
+            subtitle: finalEvaluationPassed
+              ? "مكتمل"
+              : finalExam.needs_review
+                ? "قيد المراجعة"
+                : finalEvaluationLocked && !canOpenFinal
+                  ? "مغلق"
+                  : finalExam.status_label || "متاح",
+            state: finalEvaluationPassed
+              ? ("done" as const)
+              : finalExam.status === "rejected"
+                ? ("rejected" as const)
+                : canOpenFinal
+                  ? ("active" as const)
+                  : ("locked" as const),
+            href: canOpenFinal ? finalEvaluationHref : null,
+          },
+        ]
+      : []),
+    {
+      key: "certificate",
+      num: String(finalExam ? 4 : 3),
+      title: "الشهادة",
+      subtitle: finalEvaluationPassed || progress === 100 ? "متاحة الآن" : "بعد الاجتياز",
+      state: finalEvaluationPassed || progress === 100 ? ("done" as const) : ("locked" as const),
+      href:
+        !preview && (finalEvaluationPassed || progress === 100)
+          ? `/student/certificates/${encodeURIComponent(course.slug)}`
+          : null,
+    },
+  ];
+
+  const halfStepPct = 50 / wizardSteps.length;
+  const totalSpanPct = 100 - 100 / wizardSteps.length;
+  let lastReachedIdx = 0;
+  wizardSteps.forEach((step, idx) => {
+    if (step.state === "done" || step.state === "active" || step.state === "rejected") {
+      lastReachedIdx = idx;
+    }
+  });
+  const activeTrackPct =
+    wizardSteps.length > 1
+      ? (lastReachedIdx / (wizardSteps.length - 1)) * totalSpanPct
+      : 0;
 
   return (
     <div className="min-h-screen bg-[#fafafa] pb-12 pt-5 sm:pt-7" dir="rtl">
@@ -144,6 +233,98 @@ export default function StudentCourseLearningPage({
                 className="size-full object-cover"
               />
             ) : null}
+          </div>
+        </section>
+
+        <section
+          aria-label="خطوات إتمام المساق"
+          className="mt-6 rounded-3xl border border-[#d8e7e4] bg-white px-1 py-4 shadow-xs sm:px-4 sm:py-6"
+        >
+          <div className="relative w-full">
+            <div
+              aria-hidden
+              className="absolute top-3.5 h-[2px] bg-[#dfe6e4] sm:top-5 sm:h-[3px]"
+              style={{
+                right: `${halfStepPct}%`,
+                left: `${halfStepPct}%`,
+              }}
+            />
+            <div
+              aria-hidden
+              className="absolute top-3.5 h-[2px] bg-[#008075] transition-all duration-300 sm:top-5 sm:h-[3px]"
+              style={{
+                right: `${halfStepPct}%`,
+                width: `${activeTrackPct}%`,
+              }}
+            />
+            <ol
+              className="relative grid gap-1 sm:gap-2"
+              style={{
+                gridTemplateColumns: `repeat(${wizardSteps.length}, minmax(0, 1fr))`,
+              }}
+            >
+              {wizardSteps.map((step) => {
+                const isDone = step.state === "done";
+                const isRejected = step.state === "rejected";
+                const isActive = step.state === "active";
+                const inner = (
+                  <>
+                    <span
+                      className={`flex size-7 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs ring-2 ring-white transition sm:size-10 sm:text-sm sm:ring-4 ${
+                        step.href ? "group-hover:scale-105" : ""
+                      } ${
+                        isDone || isActive
+                          ? "bg-[#008075]"
+                          : isRejected
+                            ? "bg-rose-600"
+                            : "bg-[#cbd5d2]"
+                      }`}
+                    >
+                      {isDone ? (
+                        <Check aria-hidden="true" className="size-3.5 sm:size-5" />
+                      ) : (
+                        step.num
+                      )}
+                    </span>
+                    <span
+                      className={`mt-2 line-clamp-2 text-[10px] leading-tight font-bold sm:mt-3 sm:text-sm ${
+                        step.state === "locked" ? "text-[#8c9895]" : "text-[#17211f]"
+                      }`}
+                    >
+                      {step.title}
+                    </span>
+                    <span
+                      className={`mt-0.5 hidden text-[9px] leading-tight font-medium min-[401px]:block sm:text-[11px] ${
+                        isRejected
+                          ? "text-rose-600"
+                          : isDone
+                            ? "text-[#008075]"
+                            : isActive
+                              ? "text-[#53605d]"
+                              : "text-[#9aa5a2]"
+                      }`}
+                    >
+                      {step.subtitle}
+                    </span>
+                  </>
+                );
+
+                return (
+                  <li key={step.key} className="flex flex-col items-center text-center">
+                    {step.href ? (
+                      <Link
+                        href={step.href}
+                        className="group flex flex-col items-center focus:outline-none"
+                      >
+                        {inner}
+                      </Link>
+                    ) : (
+                      <div className="flex flex-col items-center">{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </section>
 

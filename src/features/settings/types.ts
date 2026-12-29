@@ -31,6 +31,7 @@ export interface SiteSettings {
   description: string;
   privacy_policy: string;
   terms_and_conditions: string;
+  teacher_foundation_title?: string | null;
   location: SiteSettingsLocation;
   meta: SiteSettingsMeta;
   contacts: SiteSettingsContacts;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { getSettings } from "@/src/features/settings/api/getSettings";
 import { getTeacherFoundation } from "@/src/features/teacher/api/foundationServer";
 import { getTeacherQualification } from "@/src/features/teacher/api/qualificationServer";
 import TeacherQualificationStepper from "@/src/features/teacher/components/TeacherQualificationStepper";
@@ -18,9 +19,10 @@ export default async function TeacherQualificationPage({
   searchParams,
 }: PageProps) {
   const query = await searchParams;
-  const [qualification, foundation] = await Promise.all([
+  const [qualification, foundation, settings] = await Promise.all([
     getTeacherQualification(),
     getTeacherFoundation(),
+    getSettings(),
   ]);
 
   const isStep1Accepted =
@@ -36,6 +38,7 @@ export default async function TeacherQualificationPage({
       initialStep={initialStep}
       qualification={qualification}
       foundation={foundation}
+      foundationTitle={settings?.teacher_foundation_title}
     />
   );
 }

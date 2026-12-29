@@ -3,6 +3,7 @@
 import { Award, BookOpen, CheckCircle2, LockKeyhole } from "lucide-react";
 import { useState } from "react";
 
+import { useSettings } from "@/src/features/settings/components/SettingsProvider";
 import TeacherFoundationView from "@/src/features/teacher/components/TeacherFoundationView";
 import TeacherQualificationView from "@/src/features/teacher/components/TeacherQualificationView";
 import type {
@@ -19,14 +20,21 @@ type TeacherQualificationStepperProps = {
     data: TeacherFoundationData | null;
     message?: string;
   };
+  foundationTitle?: string | null;
 };
 
 export default function TeacherQualificationStepper({
   initialStep,
   qualification,
   foundation,
+  foundationTitle,
 }: TeacherQualificationStepperProps) {
   const [activeStep, setActiveStep] = useState<1 | 2>(initialStep);
+  const settings = useSettings();
+  const foundationLabel =
+    foundationTitle?.trim() ||
+    settings?.teacher_foundation_title?.trim() ||
+    "مسار التأسيس للبرنامج";
 
   const step1Accepted =
     qualification?.status === "accepted" ||
@@ -112,7 +120,7 @@ export default function TeacherQualificationStepper({
                 الخطوة الثانية
               </p>
               <p className="text-sm font-bold text-[#17211f]">
-                مسار التأسيس للبرنامج
+                {foundationLabel}
               </p>
             </div>
           </div>
