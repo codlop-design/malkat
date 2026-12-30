@@ -19,7 +19,7 @@ export default function HeroSection({ content }: HeroSectionProps) {
   }
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF8F0] via-[#FFF9F2] to-[#FFFDF9] py-12 md:py-16 lg:py-20">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF8F0] via-[#FFF9F2] to-[#FFFDF9] py-5 md:py-5 lg:py-5">
       {/* Ambient background glows */}
       <div
         aria-hidden
@@ -63,9 +63,9 @@ export default function HeroSection({ content }: HeroSectionProps) {
       </div>
 
       <div className="relative z-10 container">
-        <div className="flex flex-col-reverse items-center justify-between gap-10 md:flex-row md:gap-8 lg:gap-12">
+        <div className="flex flex-col-reverse items-center justify-between gap-6 md:flex-row md:gap-8 lg:gap-10">
           <motion.div
-            className="flex max-w-[540px] flex-col items-center gap-6 text-center md:items-start md:text-start"
+            className="flex max-w-[850px] flex-col items-center gap-4 text-center md:items-start md:gap-5 md:text-start"
             initial={shouldReduceMotion ? "visible" : "hidden"}
             animate="visible"
             variants={staggerContainer(0.12, 0.08)}
@@ -87,7 +87,7 @@ export default function HeroSection({ content }: HeroSectionProps) {
 
             <motion.p
               variants={fadeUp}
-              className="max-w-[490px] text-base leading-relaxed text-[#525252] sm:text-lg md:text-[21px]"
+              className="max-w-[850px] text-base leading-relaxed text-[#525252] sm:text-lg md:text-[21px]"
             >
               {content.description}
             </motion.p>
@@ -157,12 +157,12 @@ export default function HeroSection({ content }: HeroSectionProps) {
               delay: 0.25,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="relative flex w-full max-w-[440px] items-center justify-center md:max-w-[500px] lg:max-w-[580px]"
+            className="relative flex w-full max-w-[260px] items-center justify-center sm:max-w-[300px] md:max-w-[340px] lg:max-w-[380px]"
           >
             {/* Soft radial halo behind illustration */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-primary/15 via-[#FDE6C4]/50 to-transparent blur-2xl"
+              className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-primary/15 via-[#FDE6C4]/50 to-transparent blur-2xl"
             />
             <motion.div
               animate={shouldReduceMotion ? undefined : { y: [0, -10, 0] }}
@@ -172,8 +172,8 @@ export default function HeroSection({ content }: HeroSectionProps) {
               <Image
                 src={content.image || "/hero.png"}
                 alt={content.title}
-                width={640}
-                height={640}
+                width={480}
+                height={480}
                 className="h-auto w-full object-contain drop-shadow-[0_20px_36px_rgba(0,0,0,0.08)]"
                 priority
               />

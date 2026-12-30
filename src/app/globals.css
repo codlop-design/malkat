@@ -344,7 +344,23 @@ input[type="number"] {
   0%, 60%, 100% { opacity: .45; transform: translateY(0); }
   30% { opacity: 1; transform: translateY(-3px); }
 }
+@keyframes marquee-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes marquee-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.animate-marquee-left {
+  animation: marquee-left 28s linear infinite;
+}
+.animate-marquee-right {
+  animation: marquee-right 28s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   .flip-loader__sheet,
-  .loading-dots span { animation: none; }
+  .loading-dots span,
+  .animate-marquee-left,
+  .animate-marquee-right { animation: none; }
 }

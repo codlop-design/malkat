@@ -41,7 +41,7 @@ export default function VisionSection({ messages }: VisionSectionProps) {
 
       <div className="relative z-10 container">
         <motion.header
-          className="mx-auto mb-12 flex max-w-3xl flex-col items-center gap-3.5 text-center md:mb-14"
+          className="mx-auto mb-8 flex max-w-3xl flex-col items-center gap-3.5 text-center md:mb-8"
           initial={shouldReduceMotion ? "visible" : "hidden"}
           whileInView="visible"
           viewport={motionViewport}

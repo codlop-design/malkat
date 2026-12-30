@@ -9,9 +9,18 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: IMAGE_ORIGIN,
+        hostname: "malkat-dashboard.codlop.sa",
         pathname: "/**",
       },
+      ...(IMAGE_ORIGIN !== "malkat-dashboard.codlop.sa"
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: IMAGE_ORIGIN,
+              pathname: "/**",
+            },
+          ]
+        : []),
       {
         protocol: "http",
         hostname: "127.0.0.1",

@@ -28,33 +28,33 @@ export default function ImpactStatCard({
   const FallbackIcon = FALLBACK_ICONS[index % FALLBACK_ICONS.length] ?? User;
 
   return (
-    <article className="group relative flex h-full flex-col items-center justify-center overflow-hidden rounded-[20px] border border-white/15 bg-white/8 px-3.5 py-5 text-center backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-white/30 hover:bg-white/14 hover:shadow-[0_20px_48px_rgba(0,0,0,0.22)] sm:rounded-[24px] sm:px-6 sm:py-8 md:rounded-[28px] md:py-10">
+    <article className="group relative flex h-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/12 bg-white/6 px-3 py-4 text-center backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/12 hover:shadow-[0_14px_32px_rgba(0,0,0,0.2)] sm:px-4 sm:py-5">
       {/* Hover shimmer sweep */}
       <span
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 -translate-x-[150%] -skew-x-12 bg-linear-to-r from-transparent via-white/18 to-transparent opacity-0 transition-all duration-700 ease-out group-hover:translate-x-[280%] group-hover:opacity-100 motion-reduce:hidden"
       />
 
-      <div className="relative z-1 mb-3.5 flex size-12 items-center justify-center rounded-xl border border-white/25 bg-primary bg-linear-to-br from-[#008075] to-[#005E56] shadow-[0_10px_24px_rgba(0,0,0,0.2)] ring-4 ring-white/10 transition-transform duration-300 group-hover:scale-105 sm:mb-5 sm:size-16 sm:rounded-2xl sm:ring-6">
+      <div className="relative z-1 mb-2.5 flex size-10 items-center justify-center rounded-xl border border-white/20 bg-primary bg-linear-to-br from-[#008075] to-[#005E56] shadow-[0_8px_18px_rgba(0,0,0,0.18)] ring-2 ring-white/10 transition-transform duration-300 group-hover:scale-105 sm:size-11">
         {icon ? (
           <Image
             src={icon}
             alt=""
-            width={30}
-            height={30}
-            className="size-6 object-contain sm:size-7.5"
+            width={22}
+            height={22}
+            className="size-5 object-contain sm:size-5.5"
             aria-hidden
           />
         ) : (
           <FallbackIcon
-            className="size-6 text-white sm:size-7.5"
+            className="size-5 text-white sm:size-5.5"
             strokeWidth={1.8}
             aria-hidden
           />
         )}
       </div>
 
-      <p className="relative z-1 text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[42px]">
+      <p className="relative z-1 text-2xl font-black tracking-tight text-white sm:text-3xl">
         <CountUp
           end={count}
           prefix="+"
@@ -65,17 +65,12 @@ export default function ImpactStatCard({
         />
       </p>
 
-      <span
-        aria-hidden
-        className="relative z-1 my-3 block h-0.5 w-7 rounded-full bg-[#8CE9DF]/55 transition-all duration-300 group-hover:w-14 group-hover:bg-[#8CE9DF] sm:my-4 sm:w-8"
-      />
-
-      <h3 className="relative z-1 mt-1 text-sm font-bold text-white sm:text-lg md:text-xl">
+      <h3 className="relative z-1 mt-1 text-xs font-semibold text-white/90 sm:text-sm">
         {title}
       </h3>
 
       {content ? (
-        <p className="relative z-1 mt-2.5 text-xs leading-[1.8] text-white/75 sm:mt-3.5 sm:text-sm md:text-base">
+        <p className="relative z-1 mt-1 line-clamp-2 text-[11px] leading-snug text-white/70">
           {content}
         </p>
       ) : null}
