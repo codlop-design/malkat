@@ -94,17 +94,16 @@ export default function HeroSection({ content }: HeroSectionProps) {
 
             <motion.div
               variants={fadeUp}
-              className="flex w-full flex-col items-center justify-center gap-3 pt-1 md:w-auto md:flex-row md:justify-start md:gap-4"
+              className="flex w-full flex-row flex-wrap items-center justify-center gap-2.5 pt-1 sm:gap-3 md:w-auto md:justify-start md:gap-4"
             >
               <motion.div
-                className="w-full md:w-auto"
                 whileHover={shouldReduceMotion ? undefined : { scale: 1.03, y: -2 }}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 400, damping: 22 }}
               >
                 <Link
                   href="/bundle-products"
-                  className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-primary px-7 py-3.5 text-[17px] font-semibold text-white shadow-[0_6px_18px_rgba(0,128,117,0.22)] transition-shadow duration-200 hover:shadow-[0_10px_26px_rgba(0,128,117,0.34)] md:w-auto"
+                  className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,128,117,0.22)] transition-shadow duration-200 hover:shadow-[0_10px_26px_rgba(0,128,117,0.34)] sm:px-6 sm:py-3 sm:text-base md:px-7 md:py-3.5 md:text-[17px]"
                 >
                   {!shouldReduceMotion && (
                     <motion.span
@@ -122,7 +121,7 @@ export default function HeroSection({ content }: HeroSectionProps) {
                   )}
                   <span className="relative z-10">استكشف المحتوى</span>
                   <ArrowLeft
-                    className="relative z-10 size-5 transition-transform duration-200 group-hover:-translate-x-1"
+                    className="relative z-10 size-4 transition-transform duration-200 group-hover:-translate-x-1 sm:size-5"
                     strokeWidth={2}
                     aria-hidden
                   />
@@ -130,14 +129,13 @@ export default function HeroSection({ content }: HeroSectionProps) {
               </motion.div>
 
               <motion.div
-                className="w-full md:w-auto"
                 whileHover={shouldReduceMotion ? undefined : { scale: 1.03, y: -2 }}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 400, damping: 22 }}
               >
                 <Link
                   href="/register-your-interest"
-                  className="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-full border border-black/80 bg-white/60 px-7 py-3.5 text-[17px] font-semibold text-[#171717] backdrop-blur-xs transition-all duration-300 hover:border-black hover:text-white hover:shadow-[0_8px_20px_rgba(0,0,0,0.12)] md:w-auto"
+                  className="group relative inline-flex items-center justify-center overflow-hidden rounded-full border border-black/80 bg-white/60 px-4 py-2.5 text-sm font-semibold text-[#171717] backdrop-blur-xs transition-all duration-300 hover:border-black hover:text-white hover:shadow-[0_8px_20px_rgba(0,0,0,0.12)] sm:px-6 sm:py-3 sm:text-base md:px-7 md:py-3.5 md:text-[17px]"
                 >
                   <span
                     aria-hidden

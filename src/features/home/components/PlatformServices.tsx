@@ -45,7 +45,7 @@ export default function PlatformServices({ content }: PlatformServicesProps) {
 
       <div className="relative z-10 container">
         <motion.div
-          className="mx-auto mb-6 flex max-w-3xl flex-col items-center gap-3 text-center md:mb-8"
+          className="mx-auto mb-3 flex max-w-3xl flex-col items-center gap-3 text-center md:mb-8"
           initial={shouldReduceMotion ? "visible" : "hidden"}
           whileInView="visible"
           viewport={motionViewport}

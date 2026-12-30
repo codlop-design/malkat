@@ -42,7 +42,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
       <div className="relative z-10 container">
         <div className="grid items-center gap-8 md:grid-cols-[1.25fr_0.75fr] md:gap-10 lg:gap-12">
           <motion.div
-            className="flex w-full max-w-[740px] flex-col items-start gap-5 text-right"
+            className="order-2 flex w-full max-w-[740px] flex-col items-center gap-5 text-center md:order-1 md:items-start md:text-right"
             initial={shouldReduceMotion ? "visible" : "hidden"}
             whileInView="visible"
             viewport={motionViewport}
@@ -62,7 +62,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
               </h2>
               <span
                 aria-hidden
-                className="block h-1 w-12 rounded-full bg-gradient-to-l from-primary to-primary/40"
+                className="mx-auto block h-1 w-12 rounded-full bg-gradient-to-l from-primary to-primary/40 md:mx-0"
               />
             </motion.div>
 
@@ -109,7 +109,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
               delay: 0.6,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="relative mx-auto w-full max-w-[360px] lg:max-w-[400px]"
+            className="relative order-1 mx-auto w-full max-w-[360px] md:order-2 lg:max-w-[400px]"
           >
             {/* Decorative soft frame behind image */}
             <div
