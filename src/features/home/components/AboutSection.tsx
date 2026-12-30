@@ -28,7 +28,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
   }
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FAFDFC] via-white to-[#F7FAF9] py-14 md:py-20">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#FAFDFC] via-white to-[#F7FAF9] py-6 md:py-8">
       {/* Subtle ambient background glows */}
       <div
         aria-hidden
@@ -40,9 +40,9 @@ export default function AboutSection({ content }: AboutSectionProps) {
       />
 
       <div className="relative z-10 container">
-        <div className="grid items-center gap-10 md:grid-cols-[1.05fr_0.95fr] md:gap-12 lg:gap-16">
+        <div className="grid items-center gap-8 md:grid-cols-[1.25fr_0.75fr] md:gap-10 lg:gap-12">
           <motion.div
-            className="flex max-w-[540px] flex-col items-start gap-5 text-right"
+            className="flex w-full max-w-[740px] flex-col items-start gap-5 text-right"
             initial={shouldReduceMotion ? "visible" : "hidden"}
             whileInView="visible"
             viewport={motionViewport}
@@ -57,7 +57,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
             </motion.span>
 
             <motion.div variants={slideInFromStart} className="space-y-3">
-              <h2 className="text-2xl font-bold leading-snug tracking-tight text-[#171717] sm:text-3xl lg:text-[36px]">
+              <h2 className="text-[32px] font-bold leading-[1.3] tracking-tight text-[#171717] sm:text-[40px] lg:text-[50px]">
                 {content.title}
               </h2>
               <span
@@ -68,7 +68,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
 
             <motion.p
               variants={slideInFromStart}
-              className="text-base leading-8 text-[#525252] sm:text-lg"
+              className="text-base leading-relaxed text-[#525252] sm:text-lg md:text-[21px]"
             >
               {content.description}
             </motion.p>
@@ -109,7 +109,7 @@ export default function AboutSection({ content }: AboutSectionProps) {
               delay: 0.6,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="relative mx-auto w-full max-w-[480px]"
+            className="relative mx-auto w-full max-w-[360px] lg:max-w-[400px]"
           >
             {/* Decorative soft frame behind image */}
             <div
@@ -117,13 +117,13 @@ export default function AboutSection({ content }: AboutSectionProps) {
               className="pointer-events-none absolute -inset-3 rounded-[32px] border border-dashed border-primary/20"
             />
             <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-tr from-[#E8F6F4] via-white to-[#FFF8F0] p-3 shadow-[0_20px_54px_rgba(14,63,58,0.1)] ring-1 ring-primary/10 sm:p-4">
-              <div className="overflow-hidden rounded-[20px]">
+              <div className="relative aspect-square w-full overflow-hidden rounded-[20px]">
                 <Image
                   src={content.image}
                   alt={content.title}
-                  width={500}
-                  height={500}
-                  className="h-auto w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
+                  fill
+                  sizes="(max-width: 768px) 380px, 420px"
+                  className="object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
                 />
               </div>
             </div>

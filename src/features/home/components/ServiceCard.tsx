@@ -19,10 +19,10 @@ export default function ServiceCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col items-center justify-center gap-5 overflow-hidden rounded-[24px] px-6 py-8 text-center transition-all duration-300 hover:-translate-y-1.5 md:rounded-[28px]",
+        "group relative flex h-full flex-col items-center justify-between gap-3.5 overflow-hidden rounded-[20px] px-5 py-5 text-center transition-all duration-300 hover:-translate-y-1",
         featured
-          ? "bg-[#008075] bg-linear-to-br from-[#008075] via-[#007369] to-[#0B4D47] px-7 py-10 text-white shadow-[0_20px_52px_rgba(0,128,117,0.28)] hover:shadow-[0_26px_64px_rgba(0,128,117,0.38)] md:py-12"
-          : "border border-[#E5ECEA] bg-white text-[#1F1F1F] shadow-[0_8px_28px_rgba(14,63,58,0.06)] hover:border-primary/30 hover:bg-[#FAFDFC] hover:shadow-[0_18px_44px_rgba(0,128,117,0.12)]",
+          ? "bg-[#008075] bg-linear-to-br from-[#008075] via-[#007369] to-[#0B4D47] text-white shadow-[0_14px_36px_rgba(0,128,117,0.24)] hover:shadow-[0_20px_44px_rgba(0,128,117,0.34)]"
+          : "border border-[#E5ECEA] bg-white text-[#1F1F1F] shadow-[0_6px_20px_rgba(14,63,58,0.06)] hover:border-primary/30 hover:bg-[#FAFDFC] hover:shadow-[0_14px_32px_rgba(0,128,117,0.12)]",
       )}
     >
       {/* Decorative rings on featured card */}
@@ -52,51 +52,51 @@ export default function ServiceCard({
 
       <Link
         href={href}
-        className="absolute inset-0 z-10 rounded-[24px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:rounded-[28px]"
+        className="absolute inset-0 z-10 rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         aria-label={title}
       />
 
       {featured ? (
-        <span className="relative z-1 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
-          <Sparkles className="size-3.5" strokeWidth={2} aria-hidden />
+        <span className="relative z-1 inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
+          <Sparkles className="size-3" strokeWidth={2} aria-hidden />
           <span>الأكثر تميزاً</span>
         </span>
       ) : null}
 
       <div
         className={cn(
-          "relative z-1 flex items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105",
+          "relative z-1 flex size-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105",
           featured
-            ? "size-20 bg-white shadow-[0_12px_28px_rgba(0,0,0,0.16)] ring-8 ring-white/15 md:size-24 md:rounded-3xl"
-            : "size-16 bg-primary shadow-[0_8px_20px_rgba(0,128,117,0.22)] ring-8 ring-[#E8F6F4]",
+            ? "bg-white shadow-[0_8px_20px_rgba(0,0,0,0.14)] ring-4 ring-white/15"
+            : "bg-primary shadow-[0_6px_16px_rgba(0,128,117,0.2)] ring-4 ring-[#E8F6F4]",
         )}
       >
         <Image
           src={image}
           alt=""
-          width={featured ? 44 : 28}
-          height={featured ? 44 : 28}
+          width={24}
+          height={24}
           className={cn(
-            "object-contain",
-            featured ? "size-10 md:size-11" : "size-7 brightness-0 invert",
+            "size-6 object-contain",
+            !featured && "brightness-0 invert",
           )}
           aria-hidden
         />
       </div>
 
-      <div className="relative z-1 flex flex-col items-center gap-2">
+      <div className="relative z-1 flex flex-col items-center gap-1.5">
         <h3
           className={cn(
-            "font-bold leading-snug",
-            featured ? "text-xl text-white md:text-2xl" : "text-lg text-[#171717] sm:text-xl",
+            "text-base font-bold leading-snug sm:text-lg",
+            featured ? "text-white" : "text-[#171717]",
           )}
         >
           {title}
         </h3>
         <p
           className={cn(
-            "leading-relaxed",
-            featured ? "max-w-xs text-sm text-white/85 md:text-base" : "text-sm text-[#616161]",
+            "text-xs leading-relaxed sm:text-sm",
+            featured ? "text-white/85" : "text-[#616161]",
           )}
         >
           {description}
@@ -105,7 +105,7 @@ export default function ServiceCard({
 
       <span
         className={cn(
-          "relative z-1 mt-1 inline-flex items-center gap-2 overflow-hidden rounded-full px-5 py-2 text-sm font-bold transition-all duration-300",
+          "relative z-1 mt-auto inline-flex items-center gap-1.5 overflow-hidden rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-300 sm:text-sm",
           featured
             ? "border border-white/80 bg-white text-primary shadow-md group-hover:border-white/40 group-hover:text-white"
             : "border border-primary/25 bg-[#F4FAF9] text-primary shadow-[0_2px_10px_rgba(0,128,117,0.06)] group-hover:border-primary group-hover:text-white group-hover:shadow-[0_8px_18px_rgba(0,128,117,0.22)]",

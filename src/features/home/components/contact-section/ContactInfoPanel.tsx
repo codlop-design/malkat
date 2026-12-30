@@ -20,13 +20,13 @@ export default function ContactInfoPanel() {
 
   return (
     <motion.div
-      className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-stretch"
+      className="flex flex-col gap-5"
       initial="hidden"
       whileInView="visible"
       viewport={motionViewport}
-      variants={staggerContainer(0.1, 0.1)}
+      variants={staggerContainer(0.08, 0.08)}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 divide-y divide-[#E5ECEA] overflow-hidden rounded-2xl border border-[#E5ECEA] bg-white shadow-[0_6px_24px_rgba(14,63,58,0.05)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-x-reverse lg:divide-[#E5ECEA]">
         {contactDetails.map((item) => (
           <ContactDetailCard key={item.label} item={item} />
         ))}

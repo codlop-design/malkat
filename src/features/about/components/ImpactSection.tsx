@@ -28,77 +28,65 @@ export default function ImpactSection({ impact }: ImpactSectionProps) {
       : "/impact.svg";
 
   return (
-    <section className="relative overflow-hidden bg-[#0B3B36] bg-linear-to-br from-[#0F524B] via-[#0B3B36] to-[#072925] py-16 text-white md:py-22">
+    <section className="relative overflow-hidden bg-[#0B3B36] bg-linear-to-br from-[#0F524B] via-[#0B3B36] to-[#072925] py-8 text-white md:py-10">
       {/* Ambient decorative glows & subtle rings */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-24 start-[8%] size-72 rounded-full bg-[#22B5A7]/18 blur-3xl"
+        className="pointer-events-none absolute -top-24 start-[8%] size-64 rounded-full bg-[#22B5A7]/18 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-24 end-[8%] size-80 rounded-full bg-[#008075]/25 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-20 end-[12%] hidden size-56 rounded-full border border-white/8 lg:block"
+        className="pointer-events-none absolute -bottom-24 end-[8%] size-72 rounded-full bg-[#008075]/25 blur-3xl"
       />
 
       <div className="relative z-10 container">
-        <motion.header
-          className="mx-auto mb-14 flex max-w-3xl flex-col items-center gap-5 text-center md:mb-16"
-          initial={shouldReduceMotion ? "visible" : "hidden"}
-          whileInView="visible"
-          viewport={motionViewport}
-          variants={staggerContainer(0.1, 0.04)}
-        >
-          <motion.div
-            variants={fadeUp}
-            className="flex size-16 items-center justify-center rounded-2xl bg-white shadow-[0_12px_28px_rgba(0,0,0,0.2)] ring-8 ring-white/15"
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+          <motion.header
+            className="flex flex-col items-center gap-2.5 text-center lg:max-w-[380px] lg:shrink-0 lg:items-start lg:text-start xl:max-w-[420px]"
+            initial={shouldReduceMotion ? "visible" : "hidden"}
+            whileInView="visible"
+            viewport={motionViewport}
+            variants={staggerContainer(0.1, 0.04)}
           >
-            <Image
-              src={iconSrc}
-              alt=""
-              width={36}
-              height={36}
-              className="size-9 object-contain"
-              unoptimized={iconSrc.startsWith("http")}
-            />
-          </motion.div>
+            <motion.div variants={fadeUp} className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_8px_20px_rgba(0,0,0,0.18)] ring-4 ring-white/15">
+                <Image
+                  src={iconSrc}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="size-6 object-contain"
+                  unoptimized={iconSrc.startsWith("http")}
+                />
+              </div>
 
-          <motion.h2
-            variants={fadeUp}
-            className="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl lg:text-4xl"
-          >
-            {impact.title}
-          </motion.h2>
-
-          <motion.span
-            aria-hidden
-            variants={fadeUp}
-            className="h-1 w-14 rounded-full bg-linear-to-r from-[#8CE9DF]/40 via-[#8CE9DF] to-[#8CE9DF]/40"
-          />
-
-          <motion.p
-            variants={fadeUp}
-            className="mt-1 max-w-2xl text-base leading-[1.95] text-white/80 md:text-lg"
-          >
-            {impact.content}
-          </motion.p>
-        </motion.header>
-
-        <motion.div
-          className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4 lg:gap-6"
-          initial={shouldReduceMotion ? "visible" : "hidden"}
-          whileInView="visible"
-          viewport={motionViewport}
-          variants={staggerContainer(0.1, 0.12)}
-        >
-          {impact.items.map((item, index) => (
-            <motion.div key={item.title} variants={fadeUp}>
-              <ImpactStatCard {...item} index={index} />
+              <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
+                {impact.title}
+              </h2>
             </motion.div>
-          ))}
-        </motion.div>
+
+            <motion.p
+              variants={fadeUp}
+              className="max-w-xl text-sm leading-relaxed text-white/80 md:text-base"
+            >
+              {impact.content}
+            </motion.p>
+          </motion.header>
+
+          <motion.div
+            className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
+            initial={shouldReduceMotion ? "visible" : "hidden"}
+            whileInView="visible"
+            viewport={motionViewport}
+            variants={staggerContainer(0.08, 0.08)}
+          >
+            {impact.items.map((item, index) => (
+              <motion.div key={item.title} variants={fadeUp}>
+                <ImpactStatCard {...item} index={index} />
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
       </div>
     </section>
   );

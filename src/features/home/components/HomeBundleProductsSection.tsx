@@ -29,7 +29,7 @@ export default function HomeBundleProductsSection({
 
   return (
     <section
-      className="bg-gradient-to-b from-white via-[#F9FBFA] to-white py-12 md:py-16"
+      className="bg-gradient-to-b from-white via-[#F9FBFA] to-white py-8 md:py-8"
       dir="rtl"
     >
       <div className="container space-y-10 md:space-y-12">

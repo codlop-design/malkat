@@ -2,13 +2,10 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
-import { Swiper, SwiperSlide } from "swiper/react";
 import { fadeUp, motionViewport, staggerContainer } from "@/src/lib/motion";
-import { cn } from "@/src/lib/utils";
 import { discoverItemHref } from "../data/discoverLinks";
 import type { HomeDiscoverSection } from "../types";
 import ServiceCard from "./ServiceCard";
-import "swiper/css";
 
 type PlatformServicesProps = {
   content?: HomeDiscoverSection | null;
@@ -25,9 +22,7 @@ export default function PlatformServices({ content }: PlatformServicesProps) {
 
   const services = content.items;
   const featured = services[FEATURED_INDEX];
-  const rightColumn = [services[0], services[1]].filter(Boolean);
-  const leftColumn = [services[3], services[4]].filter(Boolean);
-  const mobileServices = featured
+  const orderedServices = featured
     ? [
         { service: featured, originalIndex: FEATURED_INDEX },
         ...services
@@ -37,7 +32,7 @@ export default function PlatformServices({ content }: PlatformServicesProps) {
     : services.map((service, originalIndex) => ({ service, originalIndex }));
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#F7FAF9] via-[#F3F8F7] to-white py-16 md:py-24">
+    <section className="relative overflow-hidden bg-gradient-to-b from-[#F7FAF9] via-[#F3F8F7] to-white py-8 md:py-10">
       {/* Ambient decorative glows */}
       <div
         aria-hidden
@@ -48,9 +43,9 @@ export default function PlatformServices({ content }: PlatformServicesProps) {
         className="pointer-events-none absolute -bottom-24 end-[8%] size-80 rounded-full bg-[#FAD9B4]/25 blur-3xl"
       />
 
-      <div className="relative z-10 container overflow-hidden">
+      <div className="relative z-10 container">
         <motion.div
-          className="mx-auto mb-12 flex max-w-3xl flex-col items-center gap-3.5 text-center md:mb-14"
+          className="mx-auto mb-6 flex max-w-3xl flex-col items-center gap-3 text-center md:mb-8"
           initial={shouldReduceMotion ? "visible" : "hidden"}
           whileInView="visible"
           viewport={motionViewport}
@@ -90,74 +85,22 @@ export default function PlatformServices({ content }: PlatformServicesProps) {
           whileInView="visible"
           viewport={motionViewport}
           variants={fadeUp}
-          className="overflow-hidden lg:hidden"
+          className="overflow-x-auto overflow-y-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          <Swiper
-            spaceBetween={16}
-            slidesPerView={1.25}
-            breakpoints={{
-              540: { slidesPerView: 1.75, spaceBetween: 18 },
-              768: { slidesPerView: 2.2, spaceBetween: 20 },
-            }}
-            className="services-swiper overflow-visible! py-2!"
-          >
-            {mobileServices.map(({ service, originalIndex }) => (
-              <SwiperSlide key={service.title} className="h-auto!">
+          <div className="mx-auto flex w-max snap-x snap-mandatory items-stretch gap-4 py-2">
+            {orderedServices.map(({ service, originalIndex }) => (
+              <div
+                key={service.title}
+                className="w-[215px] shrink-0 snap-start sm:w-[230px]"
+              >
                 <ServiceCard
                   {...service}
                   href={discoverItemHref(originalIndex)}
                   featured={originalIndex === FEATURED_INDEX}
                 />
-              </SwiperSlide>
+              </div>
             ))}
-          </Swiper>
-        </motion.div>
-
-        <motion.div
-          className="hidden gap-6 lg:grid lg:grid-cols-3 lg:grid-rows-2"
-          initial={shouldReduceMotion ? "visible" : "hidden"}
-          whileInView="visible"
-          viewport={motionViewport}
-          variants={staggerContainer(0.1, 0.12)}
-        >
-          {rightColumn.map((service, index) => (
-            <motion.div
-              key={service.title}
-              variants={fadeUp}
-              className={cn(
-                "col-start-1",
-                index === 0 ? "row-start-1" : "row-start-2",
-              )}
-            >
-              <ServiceCard {...service} href={discoverItemHref(index)} />
-            </motion.div>
-          ))}
-
-          {featured ? (
-            <motion.div
-              variants={fadeUp}
-              className="col-start-2 row-span-2 row-start-1"
-            >
-              <ServiceCard
-                {...featured}
-                href={discoverItemHref(FEATURED_INDEX)}
-                featured
-              />
-            </motion.div>
-          ) : null}
-
-          {leftColumn.map((service, index) => (
-            <motion.div
-              key={service.title}
-              variants={fadeUp}
-              className={cn(
-                "col-start-3",
-                index === 0 ? "row-start-1" : "row-start-2",
-              )}
-            >
-              <ServiceCard {...service} href={discoverItemHref(index + 3)} />
-            </motion.div>
-          ))}
+          </div>
         </motion.div>
       </div>
     </section>

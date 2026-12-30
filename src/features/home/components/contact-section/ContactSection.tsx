@@ -5,7 +5,7 @@ import ContactSectionHeader from "./ContactSectionHeader";
 
 export default function ContactSection() {
   return (
-    <section className="relative overflow-hidden bg-linear-to-b from-white via-[#F4FAF9] to-[#FAFDFC] py-16 md:py-22">
+    <section className="relative overflow-hidden bg-linear-to-b from-white via-[#F4FAF9] to-[#FAFDFC] py-8 md:py-10">
       {/* Ambient decorative glows */}
       <div
         aria-hidden

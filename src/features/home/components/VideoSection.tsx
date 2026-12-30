@@ -17,7 +17,7 @@ export default function VideoSection({ src }: VideoSectionProps) {
   const activeSrc = failedSrc === src ? "/video.mp4" : src;
 
   return (
-    <section className="pt-12 pb-0">
+    <section className="pt-0 pb-0">
       <video
         key={activeSrc}
         src={activeSrc}
